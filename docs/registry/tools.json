@@ -9009,5 +9009,894 @@
     "maturity": "engine_tested",
     "limitations": "Supports field numbers 1 through 500.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.channel",
+    "display_name": "Extract RGB / Alpha / Luma channel",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Isolate the Red, Green, Blue, Alpha, or Rec.709 luminance channel as a grayscale or channel-tinted PNG.",
+    "aliases": [
+      "split rgb",
+      "alpha mask",
+      "grayscale channel"
+    ],
+    "tags": [
+      "image",
+      "color",
+      "png"
+    ],
+    "input_schema": "PNG, JPEG, or WebP image and target channel mode",
+    "output_schema": "Single-channel or tinted PNG copy",
+    "engine_id": "image.channel",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected file only",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Static images only; animated frames are flattened.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.halftone",
+    "display_name": "Halftone dot screen effect",
+    "category": "Images",
+    "icon": "contrast",
+    "capability_definition": "Render an area-sampled circular halftone dot raster in ink-on-paper or inverted dark mode.",
+    "aliases": [
+      "dot screen",
+      "newsprint raster"
+    ],
+    "tags": [
+      "image",
+      "effect",
+      "png"
+    ],
+    "input_schema": "Image file, cell size, polarity, and ink/background colors",
+    "output_schema": "Halftone dot-grid PNG image",
+    "engine_id": "image.halftone",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected file only",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Cell grid size is bounded from 3 to 48 px.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.pan",
+    "display_name": "Stereo balance & M/S width",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Adjust equal-power left/right stereo panning and Mid/Side stereo width on WAV audio (promotes mono inputs cleanly).",
+    "aliases": [
+      "stereo panner",
+      "mid side width"
+    ],
+    "tags": [
+      "audio",
+      "wav",
+      "stereo"
+    ],
+    "input_schema": "WAV file, pan percentage (-100 to +100), and width percentage (0 to 200)",
+    "output_schema": "Stereo 16-bit PCM WAV file",
+    "engine_id": "audio.pan",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected file only",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uncompressed PCM or IEEE-float WAV inputs up to 24 MiB. Mono or stereo input only.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.tremolo",
+    "display_name": "WAV LFO tremolo modulator",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Modulate WAV volume with a sine, triangle, or square low-frequency oscillator at configurable rate and depth.",
+    "aliases": [
+      "amplitude modulation",
+      "audio lfo"
+    ],
+    "tags": [
+      "audio",
+      "wav",
+      "modulation"
+    ],
+    "input_schema": "WAV file, LFO waveform, rate (Hz), and modulation depth (%)",
+    "output_schema": "Modulated 16-bit PCM WAV file",
+    "engine_id": "audio.tremolo",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected file only",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "LFO rate supports 0.2 to 40 Hz.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.scrollbar",
+    "display_name": "CSS custom scrollbar generator",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Generate standards-based scrollbar-width/scrollbar-color rules paired with WebKit scrollbar styling.",
+    "aliases": [
+      "webkit scrollbar css",
+      "scrollbar color"
+    ],
+    "tags": [
+      "design",
+      "css",
+      "ui"
+    ],
+    "input_schema": "Selector scope, thumb/track colors, width, and thumb border radius",
+    "output_schema": "Cross-browser CSS scrollbar snippet",
+    "engine_id": "design.scrollbar",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "WebKit pseudo-elements apply in Chromium and Safari; Firefox uses scrollbar-width/color.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.skeleton",
+    "display_name": "CSS shimmer skeleton loader",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Build responsive skeleton loading CSS with reduced-motion fallback for cards, text lines, and circular avatars.",
+    "aliases": [
+      "loading placeholder",
+      "shimmer animation"
+    ],
+    "tags": [
+      "design",
+      "css",
+      "a11y"
+    ],
+    "input_schema": "Variant shape, base/sheen colors, and shimmer cycle duration (ms)",
+    "output_schema": "CSS keyframes, class rules, and prefers-reduced-motion guard",
+    "engine_id": "design.skeleton",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Duration supports 300 to 5000 ms.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.tokens",
+    "display_name": "Design Tokens JSON <-> CSS vars",
+    "category": "Design",
+    "icon": "braces",
+    "capability_definition": "Convert nested W3C Design Tokens JSON ($value/$type) into flat :root CSS custom properties and back.",
+    "aliases": [
+      "style dictionary",
+      "css custom properties"
+    ],
+    "tags": [
+      "design",
+      "css",
+      "json"
+    ],
+    "input_schema": "Design Tokens JSON object or CSS :root variables block",
+    "output_schema": "CSS :root custom properties or structured Design Tokens JSON",
+    "engine_id": "design.tokens",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Alias references ({color.brand}) are emitted verbatim.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.glob",
+    "display_name": "POSIX glob pattern matcher",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Evaluate *, **, ?, character classes, and brace expansions ({js,ts}) against newline-separated file paths.",
+    "aliases": [
+      "glob tester",
+      "minimatch tester"
+    ],
+    "tags": [
+      "developer",
+      "files",
+      "cli"
+    ],
+    "input_schema": "Glob pattern(s) and candidate file paths (one per line)",
+    "output_schema": "Matched and unmatched file lists with counts",
+    "engine_id": "dev.glob",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Brace expansion is capped at 64 expanded patterns.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.ddl2ts",
+    "display_name": "SQL CREATE TABLE to TypeScript",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Parse SQL CREATE TABLE DDL column types and NOT NULL constraints into TypeScript interfaces or Draft 2020-12 JSON Schema.",
+    "aliases": [
+      "sql to interface",
+      "ddl schema"
+    ],
+    "tags": [
+      "developer",
+      "sql",
+      "typescript"
+    ],
+    "input_schema": "SQL CREATE TABLE (...) statements ending with semicolons",
+    "output_schema": "TypeScript interfaces or JSON Schema definitions",
+    "engine_id": "dev.ddl2ts",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Column-level types and inline NOT NULL/PRIMARY KEY are parsed.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.mdtoc",
+    "display_name": "Markdown Table of Contents builder",
+    "category": "Developer",
+    "icon": "lines",
+    "capability_definition": "Extract Markdown ATX headings outside fenced code blocks into indented anchor links with duplicate slug suffixes.",
+    "aliases": [
+      "markdown toc",
+      "heading anchors"
+    ],
+    "tags": [
+      "developer",
+      "markdown",
+      "docs"
+    ],
+    "input_schema": "Markdown document, list style, and max heading depth (1-6)",
+    "output_schema": "Indented Markdown link list",
+    "engine_id": "dev.mdtoc",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Extracts ATX headings (# .. ######).",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.hexdump",
+    "display_name": "Canonical hex dump encoder / parser",
+    "category": "Developer",
+    "icon": "hash",
+    "capability_definition": "Format UTF-8 text as an xxd-style offset, hex byte, and ASCII dump or decode a pasted hex dump back to UTF-8 text.",
+    "aliases": [
+      "xxd viewer",
+      "hex ascii dump"
+    ],
+    "tags": [
+      "developer",
+      "codec",
+      "hex"
+    ],
+    "input_schema": "UTF-8 text or canonical offset+hex+ASCII dump lines",
+    "output_schema": "Formatted hex dump or decoded UTF-8 string",
+    "engine_id": "codec.hexdump",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Line width supports 8 or 16 bytes; decode expects valid UTF-8 sequences.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.polyline",
+    "display_name": "Encoded Polyline GPS codec",
+    "category": "Developer",
+    "icon": "globe",
+    "capability_definition": "Encode lat, lon pairs into an Encoded Polyline string or decode polylines at 1e5/1e6 precision to coordinates and GeoJSON.",
+    "aliases": [
+      "polyline decoder",
+      "gps route encoder"
+    ],
+    "tags": [
+      "developer",
+      "codec",
+      "geo"
+    ],
+    "input_schema": "Encoded polyline string or newline-separated lat, lon coordinates",
+    "output_schema": "Decoded coordinates + GeoJSON LineString or encoded polyline",
+    "engine_id": "codec.polyline",
+    "implementation_path": "src/batch14a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports precision 5 (1e5) and precision 6 (1e6).",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.notices",
+    "display_name": "Third-party notices generator",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Compile dependency JSON arrays or lockfiles into grouped THIRD_PARTY_NOTICES.md with copyleft and missing-license flags.",
+    "aliases": [
+      "notice markdown",
+      "dependency license report"
+    ],
+    "tags": [
+      "developer",
+      "license",
+      "compliance"
+    ],
+    "input_schema": "JSON array of {name, version, license} objects or package-lock.json",
+    "output_schema": "Formatted notice file with distribution summary and review flags",
+    "engine_id": "dev.notices",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Audits license metadata fields present in pasted JSON without fetching registries.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.jsonpaths",
+    "display_name": "JSON leaf path inventory",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Enumerate every JSON leaf path in $.a.b[0] notation with its inferred value type and preview.",
+    "aliases": [
+      "json schema paths",
+      "enumerate json keys"
+    ],
+    "tags": [
+      "developer",
+      "json",
+      "data"
+    ],
+    "input_schema": "JSON document and null-inclusion setting",
+    "output_schema": "Enumerated leaf paths with runtime types and truncated values",
+    "engine_id": "dev.jsonpaths",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Stops enumerating after 2,000 leaf paths per run. Maximum depth 128, path length 1024 UTF-16 units.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "data.csvprofile",
+    "display_name": "CSV column profiler & summary",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Infer column types (integer, number, boolean, date, string), count nulls/uniques, and compute numeric min/max/mean/median.",
+    "aliases": [
+      "csv statistics",
+      "column profiler"
+    ],
+    "tags": [
+      "developer",
+      "csv",
+      "data"
+    ],
+    "input_schema": "CSV, semicolon, or TSV text with a header row",
+    "output_schema": "Per-column quality and summary statistics report",
+    "engine_id": "data.csvprofile",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Counts null/NA/empty strings uniformly as missing values. Up to 512 columns with uniform row width.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "data.ndjsonfilter",
+    "display_name": "NDJSON filter & field projector",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Filter JSON-lines records by dotted path predicate (=, !=, contains, >, <, exists) and project selected keys.",
+    "aliases": [
+      "jsonl filter",
+      "ndjson query"
+    ],
+    "tags": [
+      "developer",
+      "json",
+      "data"
+    ],
+    "input_schema": "NDJSON lines, property path, predicate operator, value, and optional projection",
+    "output_schema": "Filtered NDJSON lines",
+    "engine_id": "data.ndjsonfilter",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Input is bounded by 256 KiB.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.permissions",
+    "display_name": "Permissions-Policy builder & auditor",
+    "category": "Web",
+    "icon": "shield",
+    "capability_definition": "Build strict Permissions-Policy HTTP response headers or audit pasted headers for wildcard frame delegations.",
+    "aliases": [
+      "feature policy",
+      "browser permissions header"
+    ],
+    "tags": [
+      "web",
+      "security",
+      "http"
+    ],
+    "input_schema": "Permissions-Policy header value (audit) or feature scopes (build)",
+    "output_schema": "Formatted Permissions-Policy header or security audit findings",
+    "engine_id": "web.permissions",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Covers common structured-dictionary features.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.mime",
+    "display_name": "MIME type & compressibility lookup",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Look up standard Content-Type strings, default UTF-8 charset advice, and gzip/brotli compressibility by extension or MIME type.",
+    "aliases": [
+      "content-type lookup",
+      "file extension mime"
+    ],
+    "tags": [
+      "web",
+      "http",
+      "reference"
+    ],
+    "input_schema": "Extension (e.g. woff2) or MIME substring (e.g. application/wasm)",
+    "output_schema": "Matching MIME records with charset and compression guidance",
+    "engine_id": "web.mime",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Built-in table of common web, font, media, archive, and config types.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "net.cidr_merge",
+    "display_name": "IPv4 CIDR aggregator & overlap check",
+    "category": "Developer",
+    "icon": "net",
+    "capability_definition": "Collapse adjacent or overlapping IPv4 CIDR subnets into the smallest exact set of supernet CIDRs and report conflicts.",
+    "aliases": [
+      "summarize cidrs",
+      "merge subnets"
+    ],
+    "tags": [
+      "network",
+      "ipv4",
+      "security"
+    ],
+    "input_schema": "List of IPv4 CIDR ranges (e.g. 10.0.0.0/25, 10.0.0.128/25)",
+    "output_schema": "Minimal aggregated CIDR list and overlap warnings",
+    "engine_id": "net.cidr_merge",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports IPv4 /0 through /32 blocks.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.haversine",
+    "display_name": "GPS Haversine distance & bearing",
+    "category": "Math",
+    "icon": "globe",
+    "capability_definition": "Compute WGS-84 spherical great-circle distance (km, mi, nmi), initial compass bearing, and geographic midpoint.",
+    "aliases": [
+      "lat lon distance",
+      "compass bearing"
+    ],
+    "tags": [
+      "math",
+      "geo",
+      "navigation"
+    ],
+    "input_schema": "Two lat, lon points (newline-separated or dual input)",
+    "output_schema": "Distance in km/mi/nmi, bearing in degrees/cardinal, and midpoint",
+    "engine_id": "math.haversine",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses mean Earth radius 6,371.0088 km spherical approximation.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.sequences",
+    "display_name": "Arithmetic, geometric & Fibonacci series",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Compute nth terms, finite sums, infinite geometric convergence, and sequence listings for arithmetic, geometric, and Fibonacci series.",
+    "aliases": [
+      "progression sum",
+      "nth term calculator"
+    ],
+    "tags": [
+      "math",
+      "algebra"
+    ],
+    "input_schema": "Sequence type, starting value, difference/ratio, and count n (1-100)",
+    "output_schema": "Term a_n, partial sum S_n, S_infinity where applicable, and term list",
+    "engine_id": "math.sequences",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Generates up to 100 terms within IEEE-754 precision.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "eng.battery",
+    "display_name": "Battery Wh & runtime estimator",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Convert mAh capacity at nominal voltage to Watt-hours and estimate usable runtime under current load and converter efficiency.",
+    "aliases": [
+      "mah to wh",
+      "battery life calculator"
+    ],
+    "tags": [
+      "math",
+      "engineering",
+      "electronics"
+    ],
+    "input_schema": "Capacity (mAh), voltage (V), load draw (mA), and efficiency (%)",
+    "output_schema": "Energy (Wh/kJ), discharge wattage, C-rate, and estimated runtime",
+    "engine_id": "eng.battery",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Assumes constant average load and steady nominal voltage.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "everyday.splitbill",
+    "display_name": "Group bill & debt settlement splitter",
+    "category": "Everyday",
+    "icon": "dice",
+    "capability_definition": "Calculate equal or weighted shares with optional surcharge and compute minimal peer-to-peer reimbursement transfers.",
+    "aliases": [
+      "expense split",
+      "splitwise calculator"
+    ],
+    "tags": [
+      "everyday",
+      "finance"
+    ],
+    "input_schema": "Lines of \"Name: paid\" or \"Name: paid | weight\" plus optional surcharge %",
+    "output_schema": "Total, individual balances, and minimal settlement transfers",
+    "engine_id": "everyday.splitbill",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Values use currency-agnostic two-decimal rounding.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.box",
+    "display_name": "Unicode ASCII box frame generator",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Frame multi-line text inside aligned Single, Double, Rounded, Heavy, or ASCII box-drawing borders for comments and banners.",
+    "aliases": [
+      "ascii box",
+      "comment banner"
+    ],
+    "tags": [
+      "text",
+      "developer",
+      "formatting"
+    ],
+    "input_schema": "Text lines, border style, horizontal padding (0-8), and alignment",
+    "output_schema": "Box-framed text block",
+    "engine_id": "text.box",
+    "implementation_path": "src/batch14b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Counts Unicode code points; East Asian fullwidth glyphs may need monospace tuning.",
+    "last_verified": "2026-12-16"
   }
 ]

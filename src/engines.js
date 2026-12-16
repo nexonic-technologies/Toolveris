@@ -55,6 +55,8 @@ const b12a = typeof module !== 'undefined' ? require('./batch12a.js') : batch12a
 const b12b = typeof module !== 'undefined' ? require('./batch12b.js') : batch12b;
 const b13a = typeof module !== 'undefined' ? require('./batch13a.js') : batch13a;
 const b13b = typeof module !== 'undefined' ? require('./batch13b.js') : batch13b;
+const b14a = typeof module !== 'undefined' ? require('./batch14a.js') : batch14a;
+const b14b = typeof module !== 'undefined' ? require('./batch14b.js') : batch14b;
 const {fitImage, inspectImageBytes} = library;
 const engines = {
   ...library.handlers,
@@ -78,6 +80,8 @@ const engines = {
   ...b12b.handlers,
   ...b13a.handlers,
   ...b13b.handlers,
+  ...b14a.handlers,
+  ...b14b.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -132,6 +136,7 @@ async function processTool(id, s, options = {}) {
        'image.tilt', 'image.duotone', 'audio.dither', 'audio.dtmf',
        'image.noise', 'image.vignette', 'audio.bitcrush', 'audio.delay',
        'image.edges', 'image.split', 'audio.filter', 'audio.sweep',
+       'image.channel', 'image.halftone', 'audio.pan', 'audio.tremolo',
        'design.svg', 'web.sitemap', 'web.jsonld', 'dev.xml', 'dev.graphql', 'dev.css', 'dev.har'].includes(id))
     return engines[id](s, options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
@@ -140,4 +145,4 @@ async function processTool(id, s, options = {}) {
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b, b8a, b8b, b9a, b9b, b10a, b10b, b11a, b11b, b12a, b12b, b13a, b13b};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b, b8a, b8b, b9a, b9b, b10a, b10b, b11a, b11b, b12a, b12b, b13a, b13b, b14a, b14b};

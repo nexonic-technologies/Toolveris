@@ -185,7 +185,24 @@ const modes = {
   'eng.kinematics':['SUVAT 1D motion (u, a, t)','Projectile trajectory (v, angle)'],
   'everyday.pace':['5K','10K','1 mile','Half marathon (21.0975 km)','Marathon (42.195 km)','Custom km'],
   'text.titlecase':['Title Case (AP / Chicago)','Sentence case'],
-  'text.cut':['Comma (,)','Tab','Whitespace','Colon (:)','Pipe (|)']
+  'text.cut':['Comma (,)','Tab','Whitespace','Colon (:)','Pipe (|)'],
+  'image.channel':['Red grayscale','Green grayscale','Blue grayscale','Alpha mask','Luminance (Rec.709)','Red tinted','Green tinted','Blue tinted'],
+  'image.halftone':['Ink dots on light','Light dots on dark'],
+  'audio.tremolo':['Sine LFO','Triangle LFO','Square LFO'],
+  'design.scrollbar':['Custom element (.scroll)','Root scrollbar (:root)'],
+  'design.skeleton':['Card placeholder','Text lines','Avatar circle'],
+  'design.tokens':['Design Tokens JSON → CSS vars','CSS vars → Design Tokens JSON'],
+  'dev.ddl2ts':['TypeScript interfaces','JSON Schema (Draft 2020-12)'],
+  'dev.mdtoc':['Bullet list','Numbered list'],
+  'codec.hexdump':['Text → Hex dump','Hex dump → UTF-8 text'],
+  'codec.polyline':['Decode Polyline → Coords','Encode Coords → Polyline'],
+  'dev.notices':['Markdown (THIRD_PARTY_NOTICES.md)','Plain text summary'],
+  'dev.jsonpaths':['All leaf paths','Non-null leaves only'],
+  'data.csvprofile':['Comma (CSV)','Semicolon (;)','Tab (TSV)'],
+  'data.ndjsonfilter':['Equals (=)','Not equals (!=)','Contains','Greater than (>)','Less than (<)','Exists (non-null)'],
+  'web.permissions':['Build Permissions-Policy header','Audit header'],
+  'math.sequences':['Arithmetic (a + (n-1)d)','Geometric (a × r^(n-1))','Fibonacci-like (f0, f1)'],
+  'text.box':['Single line (┌─┐)','Double line (╔═╗)','Rounded (╭─╮)','Heavy (┏━┓)','ASCII (+-+)']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -268,7 +285,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity','dev.uritemplate','dev.jsonmerge','math.vector'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity','dev.uritemplate','dev.jsonmerge','math.vector','dev.glob','math.haversine'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -288,7 +305,9 @@ function edit(tool) {
     'text.similarity':['String A','String B'],
     'dev.uritemplate':['RFC 6570 URI template','JSON variables object'],
     'dev.jsonmerge':['Target JSON (A)','JSON Merge Patch (B)'],
-    'math.vector':['Vector A (x, y, z)','Vector B (x, y, z)']
+    'math.vector':['Vector A (x, y, z)','Vector B (x, y, z)'],
+    'dev.glob':['Glob patterns (one per line)','File paths (one per line)'],
+    'math.haversine':['Point A (lat, lon) or 2 lines','Point B (lat, lon, optional)']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -310,19 +329,19 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter'].includes(id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split','image.channel','image.halftone'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter','audio.pan','audio.tremolo'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
-  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep'].includes(id);
+  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep','audio.pan','audio.tremolo'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
     id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' || id === 'design.radius' || id === 'design.spacing' ||
-    id === 'design.filters' || id === 'design.clippath' || id === 'design.focusring' ||
+    id === 'design.filters' || id === 'design.clippath' || id === 'design.focusring' || id === 'design.scrollbar' || id === 'design.skeleton' ||
     id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
     id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
-    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' || id === 'math.distribution' ||
-    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'eng.kinematics' || id === 'everyday.pace' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
+    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' || id === 'math.distribution' || id === 'math.sequences' ||
+    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'eng.kinematics' || id === 'eng.battery' || id === 'everyday.pace' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
@@ -401,9 +420,71 @@ function edit(tool) {
     'design.filters':'CSS property','design.clippath':'Polygon shape','codec.uuencode':'Action',
     'data.csvfilter':'Filter rule','data.xmljson':'Direction','web.cachecontrol':'Action',
     'web.viewport':'Action','eng.kinematics':'Physics model','everyday.pace':'Distance preset',
-    'text.titlecase':'Casing rule','text.cut':'Delimiter'
+    'text.titlecase':'Casing rule','text.cut':'Delimiter',
+    'image.channel':'Channel','image.halftone':'Polarity','audio.tremolo':'LFO wave',
+    'design.scrollbar':'Selector scope','design.skeleton':'Variant','design.tokens':'Direction',
+    'dev.ddl2ts':'Output','dev.mdtoc':'List style','codec.hexdump':'Direction',
+    'codec.polyline':'Direction','dev.notices':'Output','dev.jsonpaths':'Null handling',
+    'data.csvprofile':'Delimiter','data.ndjsonfilter':'Predicate','web.permissions':'Action',
+    'math.sequences':'Sequence type','text.box':'Frame style'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.halftone') {
+    field('cellSize','Dot cell size (px)','number','8');
+    field('dotColor','Ink / dot color','color','#172640');
+    field('bgColor','Paper / background color','color','#ffffff');
+  }
+  if (id === 'audio.pan') {
+    field('pan','Stereo pan (-100 L to +100 R)','number','-35');
+    field('width','Stereo width (0–200%)','number','100');
+  }
+  if (id === 'audio.tremolo') {
+    field('rateHz','LFO rate (Hz)','number','5');
+    field('depth','Depth (%)','number','65');
+  }
+  if (id === 'design.scrollbar') {
+    field('thumbColor','Thumb color','color','#94a3b8');
+    field('trackColor','Track color','color','#f1f5f9');
+    field('widthPx','Width (px)','number','10');
+    field('radiusPx','Thumb radius (px)','number','999');
+  }
+  if (id === 'design.skeleton') {
+    field('baseColor','Base color','color','#e2e8f0');
+    field('sheenColor','Shimmer color','color','#f8fafc');
+    field('durationMs','Duration (ms)','number','1400');
+  }
+  if (id === 'design.tokens') field('prefix','CSS var prefix (optional)','text','');
+  if (id === 'dev.mdtoc') field('maxDepth','Max heading level (1–6)','number','4');
+  if (id === 'codec.hexdump') field('width','Bytes per line (8 or 16)','number','16');
+  if (id === 'codec.polyline') field('precision','Precision','select',['5 decimals (Google 1e5)','6 decimals (OSRM / 1e6)']);
+  if (id === 'data.ndjsonfilter') {
+    field('field','Property path (e.g. user.role)','text','status');
+    field('val','Comparison value','text','ok');
+    field('fields','Keep fields (comma-sep, optional)','text','');
+  }
+  if (id === 'web.permissions') {
+    field('camera','camera (build)','select',['Disabled ()','Self only (self)','Any (*)']);
+    field('microphone','microphone (build)','select',['Disabled ()','Self only (self)','Any (*)']);
+    field('geolocation','geolocation (build)','select',['Disabled ()','Self only (self)','Any (*)']);
+    field('payment','payment (build)','select',['Self only (self)','Disabled ()','Any (*)']);
+    field('usb','usb (build)','select',['Disabled ()','Self only (self)','Any (*)']);
+  }
+  if (id === 'math.sequences') {
+    field('a1','First term a1 (or f0)','number','2');
+    field('step','Difference d / ratio r (or f1)','number','3');
+    field('n','Term count n (1–100)','number','10');
+  }
+  if (id === 'eng.battery') {
+    field('mah','Capacity (mAh)','number','5000');
+    field('volts','Nominal voltage (V)','number','3.7');
+    field('loadMa','Average load (mA)','number','450');
+    field('eff','Usable efficiency (%)','number','85');
+  }
+  if (id === 'everyday.splitbill') field('tipPct','Tip / tax surcharge (%)','number','0');
+  if (id === 'text.box') {
+    field('align','Alignment','select',['Left','Center','Right']);
+    field('pad','Horizontal padding (spaces)','number','1');
+  }
   if (id === 'image.edges') field('strength','Edge strength (0.2–10)','number','1.5');
   if (id === 'image.split') {
     field('cols','Columns (1–8)','number','2');

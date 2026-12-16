@@ -59,48 +59,54 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 248')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 272')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),248);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),272);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,207);
+    assert.equal(check1,227);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 248')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 272')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 248')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 272')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 248')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 272')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
     assert.equal(check4,9);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra3'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 248')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 272')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check5 = await evaluate('('+smokeExtra3.toString()+')()');
     assert.equal(check5,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra4'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 248')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 272')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check6 = await evaluate('('+smokeExtra4.toString()+')()');
-    assert.equal(check6,4);
+    assert.equal(check6,8);
 
+    for (const name of ['channel.png','halftone.png']) {
+      const png = await waitForFile(resolve(folder,name));
+      assert.equal(png.readUInt32BE(0),0x89504e47);
+      assert.equal(png.readUInt32BE(16),24);
+      assert.equal(png.readUInt32BE(20),18);
+    }
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
     assert.equal(bytes.readUInt32BE(20),30);
@@ -173,7 +179,7 @@ try {
     const tileZip = await waitForFile(resolve(folder,'tiles.zip'));
     assert.equal(tileZip.readUInt32LE(0),0x04034b50);
     assert.match(await processTool('archive.inspect', new File([tileZip], 'tiles.zip')), /tile-r1-c1\.png .* CRC OK/);
-    for (const wavName of ['joined.wav','trimmed-silence.wav','gain.wav','normalized.wav','dithered.wav','dtmf.wav','bitcrushed.wav','delayed.wav','eq-filtered.wav','sweep.wav']) {
+    for (const wavName of ['joined.wav','trimmed-silence.wav','gain.wav','normalized.wav','dithered.wav','dtmf.wav','bitcrushed.wav','delayed.wav','eq-filtered.wav','sweep.wav','panned.wav','tremolo.wav']) {
       const w = await waitForFile(resolve(folder,wavName));
       assert.equal(w.toString('ascii',0,4),'RIFF');
       assert.equal(w.toString('ascii',8,12),'WAVE');
@@ -433,13 +439,33 @@ async function smoke() {
     ['Kinematics SUVAT & projectile','','Final velocity'],
     ['Running pace & race splits','','Pace: 5:00 /km'],
     ['Smart Title Case & Sentence case','hello from the API','Hello from the API'],
+    ["CSS custom scrollbar generator", "", "scrollbar-color: rgb(148, 163, 184)"],
+    ["CSS shimmer skeleton loader", "", "@keyframes toolveris-shimmer"],
+    ["Design Tokens JSON <-> CSS vars", "{\"space\":4}", "--space: 4;"],
+    ["POSIX glob pattern matcher", "*.js", "Matched: 1 / 2"],
+    ["SQL CREATE TABLE to TypeScript", "CREATE TABLE users (id INT);", "interface Users"],
+    ["Markdown Table of Contents builder", "# Start", "[Start](#start)"],
+    ["Canonical hex dump encoder / parser", "Hi", "48 69"],
+    ["Encoded Polyline GPS codec", "????", "Points decoded: 2"],
+    ["Third-party notices generator", "[{\"name\":\"pkg\",\"version\":\"1\",\"license\":\"MIT\"}]", "Packages audited: 1"],
+    ["JSON leaf path inventory", "{\"a\":1}", "$.a : number = 1"],
+    ["CSV column profiler & summary", "a,b\n1,2", "Rows: 1 · Columns: 2"],
+    ["NDJSON filter & field projector", "{\"status\":\"ok\"}", "\"status\":\"ok\""],
+    ["Permissions-Policy builder & auditor", "camera=()", "camera=()"],
+    ["MIME type & compressibility lookup", "png", "image/png"],
+    ["IPv4 CIDR aggregator & overlap check", "10.0.0.0/24", "10.0.0.0/24"],
+    ["GPS Haversine distance & bearing", "0,0\n0,1", "111.1951 km"],
+    ["Arithmetic, geometric & Fibonacci series", "", "Sum S_10: 155"],
+    ["Battery Wh & runtime estimator", "", "18.50 Wh"],
+    ["Group bill & debt settlement splitter", "A: 12\nB: 0", "B pays A: 6.00"],
+    ["Unicode ASCII box frame generator", "Hi", "│ Hi │"],
     ['Delimited column & field slicer','a,b\n1,2','a\n1']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     if (!get('source').hidden) set('input',input);
     if (get('otherWrap') && !get('otherWrap').hidden) {
-      set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log'
+      set('other', name === 'POSIX glob pattern matcher' ? 'a.js\nb.md' : name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log'
         : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2'
         : name === 'SemVer range matcher' ? '^1.0.0' : name === 'Offline template renderer' ? '{"name":"Ada"}'
         : name === 'Set operations & Jaccard' ? 'b\nc' : name === 'Text similarity & edit distance' ? 'sitting'
@@ -989,6 +1015,25 @@ async function smokeExtra4() {
   click('save'); click('back');
 
   const wavFile = new File([audioTools.encodeWav16(Float32Array.from({length: 1600}, (_, i) => Math.sin(i * 0.3) * 0.5), 1, 8000)], 'a.wav', {type:'audio/wav'});
+  for (const [name,file] of [
+    ['Extract RGB / Alpha / Luma channel',imgFile],
+    ['Halftone dot screen effect',imgFile],
+    ['Stereo balance & M/S width',wavFile],
+    ['WAV LFO tremolo modulator',wavFile]
+  ]) {
+    openTool(name);
+    setFiles([file]);
+    click('run');
+    while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+    check(!get('save').hidden && fits(),name+' '+get('status').textContent);
+    if (file === imgFile) {
+      const canvas = document.querySelector('#imagePreview canvas');
+      const pixel = canvas.getContext('2d').getImageData(0,0,1,1).data;
+      if (name.startsWith('Extract')) check(pixel[0]===49 && pixel[1]===49 && pixel[2]===49,name);
+    } else check(document.querySelector('#imagePreview audio'),name);
+    click('save');
+    click('back');
+  }
   openTool('WAV low-pass / high-pass filter');
   setFiles([wavFile]);
   click('run');
@@ -1001,7 +1046,7 @@ async function smokeExtra4() {
   while (get('run').disabled) await new Promise(d => setTimeout(d,5));
   check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Frequency sweep chirp generator');
   click('save');
-  return 4;
+  return 8;
 }
 
 async function inspectPNG(encoded) {

@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 248);
+  assert.equal(registry.length, 272);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -1012,4 +1012,63 @@ test('batch 13b: jsonmerge, csvfilter, xmljson, regexreplace, cachecontrol, view
   assert.match(await run('everyday.pace', '', {mode: '5K', hours: 0, minutes: 25, seconds: 0}), /Pace: 5:00 \/km[\s\S]*Speed: 12\.00 km\/h/);
   assert.equal(await run('text.titlecase', 'getting started with the API in practice', {mode: 'Title Case (AP / Chicago)'}), 'Getting Started with the API in Practice');
   assert.equal(await run('text.cut', 'alice:1001:/bin/zsh\nbob:1002:/bin/sh', {mode: 'Colon (:)', fieldNum: 3}), '/bin/zsh\n/bin/sh');
+});
+
+test('batch 14 audio keeps frame count and applies channel gains', async () => {
+  const file = new File([audio.encodeWav16(new Float32Array(1600).fill(0.5),1,8000)],'tone.wav');
+  const decode = async (id,options) => audio.parseWavBytes(new Uint8Array(await (await run(id,file,options)).blob.arrayBuffer()));
+  const left = await decode('audio.pan',{pan:-100});
+  assert.equal(left.frames,1600);
+  assert.equal(left.channels,2);
+  assert.ok(Math.abs(left.samples[0]-0.5)<0.001 && left.samples[1]===0);
+  const pulse = await decode('audio.tremolo',{mode:'Square LFO',rateHz:5,depth:100});
+  assert.ok(pulse.samples[0]>0.49 && pulse.samples[1000]===0);
+  await assert.rejects(run('audio.pan',{size:25165825}),/24 MiB/);
+  await assert.rejects(run('audio.tremolo',file,{depth:0}),/Tremolo depth/);
+});
+
+test('batch 14 design and developer transforms preserve user data', async () => {
+  assert.match(await run('design.scrollbar','',{widthPx:12}),/width: 12px/);
+  assert.match(await run('design.skeleton','',{mode:'Avatar circle'}),/skeleton-avatar/);
+  assert.match(await run('design.tokens','{"theme":{"accent":{"$value":"#abc"}}}'),/--theme-accent: #abc/);
+  assert.match(await run('dev.glob','src/**/item?.{js,ts}',{other:'src/item1.ts\nsrc/a/item2.js\nsrc/item.png'}),/Matched: 2 \/ 3/);
+  assert.match(await run('dev.ddl2ts','CREATE TABLE notes (id INT NOT NULL);'),/id: number/);
+  assert.match(await run('dev.mdtoc','# One\n## Two'),/\[Two\]\(#two\)/);
+  assert.match(await run('dev.notices','[{"name":"sample","license":"MIT"}]'),/MIT/);
+  await assert.rejects(run('dev.jsonpaths','['.repeat(129)+'0'+']'.repeat(129)),/128 levels/);
+  await assert.rejects(run('dev.jsonpaths',JSON.stringify({['x'.repeat(1024)]:1})),/1024 characters/);
+  assert.match(await run('dev.jsonpaths','{"a":[true]}'),/a\[0\]/);
+});
+
+test('batch 14 codecs round trip and reject malformed data', async () => {
+  const text = '🌎 | 你好';
+  const dump = await run('codec.hexdump',text);
+  assert.equal(await run('codec.hexdump',dump,{mode:'Hex dump → UTF-8 text'}),text);
+  await assert.rejects(run('codec.hexdump','41 zz',{mode:'Hex dump → UTF-8 text'}),/Unrecognized/);
+  const encoded = await run('codec.polyline','38.5,-120.2\n40.7,-120.95',{mode:'Encode Coords → Polyline'});
+  assert.equal(encoded,'_p~iF~ps|U_ulLnnqC');
+  assert.match(await run('codec.polyline',encoded),/40.7, -120.95/);
+  await assert.rejects(run('codec.polyline','_'),/Truncated/);
+});
+
+test('batch 14 tabular data and network calculations', async () => {
+  assert.match(await run('data.csvprofile','item,price\n"a,b",2\nb,4'),/mean=3, median=3/);
+  await assert.rejects(run('data.csvprofile','x,y\n1'),/row width/);
+  assert.equal(await run('data.ndjsonfilter','{"x":1}\n{"x":2}',{field:'x',val:'2'}),'{"x":2}');
+  assert.match(await run('web.mime','woff2'),/font\/woff2/);
+  assert.match(await run('web.permissions','',{camera:'Self only (self)'}),/camera=\(self\)/);
+  assert.match(await run('net.cidr_merge','10.0.0.0/8 10.1.0.0/16 10.2.0.0/16'),/Overlaps detected \(2\)/);
+  assert.match(await run('net.cidr_merge','0.0.0.0/1 128.0.0.0/1'),/0\.0\.0\.0\/0$/);
+});
+
+test('batch 14 distances, sequences, runtime, settlements and framing', async () => {
+  assert.match(await run('math.haversine','0,0\n0,1'),/111.1951 km/);
+  assert.match(await run('math.sequences','',{a1:1,step:1,n:5}),/Sum S_5: 15/);
+  assert.match(await run('eng.battery','',{mah:999,loadMa:1000,eff:100}),/1h 0m/);
+  const split = await run('everyday.splitbill','A: 10\nB: 0\nC: 0');
+  assert.match(split,/share 3.34/);
+  assert.equal(split.match(/pays A: 3.33/g).length,2);
+  await assert.rejects(run('everyday.splitbill','A: 1\nA: 2'),/distinct/);
+  assert.match(await run('text.box','Hi'),/│ Hi │/);
+  await assert.rejects(run('text.box','a'.repeat(5000)+'\n'.repeat(5000)),/2 MiB/);
 });
