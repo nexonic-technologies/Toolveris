@@ -47,6 +47,8 @@ const b8a = typeof module !== 'undefined' ? require('./batch8a.js') : batch8a;
 const b8b = typeof module !== 'undefined' ? require('./batch8b.js') : batch8b;
 const b9a = typeof module !== 'undefined' ? require('./batch9a.js') : batch9a;
 const b9b = typeof module !== 'undefined' ? require('./batch9b.js') : batch9b;
+const b10a = typeof module !== 'undefined' ? require('./batch10a.js') : batch10a;
+const b10b = typeof module !== 'undefined' ? require('./batch10b.js') : batch10b;
 const {fitImage, inspectImageBytes} = library;
 const engines = {
   ...library.handlers,
@@ -62,6 +64,8 @@ const engines = {
   ...b8b.handlers,
   ...b9a.handlers,
   ...b9b.handlers,
+  ...b10a.handlers,
+  ...b10b.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -112,7 +116,8 @@ async function processTool(id, s, options = {}) {
       id === 'image.watermark' || id === 'image.border' || id === 'security.sri' ||
       ['image.filter', 'image.pixelate', 'image.ico', 'audio.reverse', 'audio.speed',
        'image.compare', 'image.stitch', 'image.histogram', 'audio.join', 'audio.silence',
-       'design.svg', 'web.sitemap', 'web.jsonld', 'dev.xml', 'dev.graphql', 'dev.css'].includes(id))
+       'image.sprite', 'image.posterize', 'audio.gain', 'audio.normalize',
+       'design.svg', 'web.sitemap', 'web.jsonld', 'dev.xml', 'dev.graphql', 'dev.css', 'dev.har'].includes(id))
     return engines[id](s, options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
   const output = await engines[id](s, options);
@@ -120,4 +125,4 @@ async function processTool(id, s, options = {}) {
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b, b8a, b8b, b9a, b9b};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b, b8a, b8b, b9a, b9b, b10a, b10b};

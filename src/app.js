@@ -125,7 +125,23 @@ const modes = {
   'eng.decibel':['dB to Linear Ratios','Amplitude ratio to dB','Power ratio to dB','dBm to Watts & Vrms','Watts to dBm & Vrms'],
   'business.compound':['Monthly','Quarterly','Annually','Daily'],
   'text.mdtable':['Align Markdown table','CSV / TSV to Markdown table'],
-  'text.extract':['Emails','URLs','IPv4 addresses','Numbers']
+  'text.extract':['Emails','URLs','IPv4 addresses','Numbers'],
+  'image.posterize':['Posterize RGB','Binary Threshold'],
+  'audio.gain':['Gain + soft limiter','Gain (hard clip)','Invert phase (-1)','Swap L/R channels'],
+  'audio.normalize':['Peak normalize','RMS loudness','Remove DC offset'],
+  'design.pattern':['Dots','Grid','Diagonal stripes','Checkerboard'],
+  'design.keyframes':['Fade slide up','Pulse glow','Bounce','Spin','Shimmer'],
+  'codec.unicode':['NFC','NFD','NFKC','NFKD'],
+  'codec.qp':['Encode','Decode'],
+  'codec.ascii85':['Ascii85 Encode','Ascii85 Decode','Z85 Encode','Z85 Decode'],
+  'dev.json_flatten':['Flatten dot paths','Unflatten to nested JSON'],
+  'web.hreflang':['Check x-default','Skip x-default check'],
+  'web.rss':['Audit RSS/Atom XML','Generate starter RSS 2.0 XML'],
+  'math.bitwise':['AND (A & B)','OR (A | B)','XOR (A ^ B)','NOT (~A)','Left shift (A << B)','Right shift (A >>> B)'],
+  'math.interpolate':['Linear & Smoothstep','Map range [inMin, inMax] → [a, b]'],
+  'eng.crc':['UTF-8 text','Hex bytes'],
+  'text.sanitize':['All safe normalizations','Strip zero-width & control chars','Straighten smart quotes & dashes','Strip accents / diacritics','Collapse spaces & blank lines'],
+  'text.template':['Raw values','HTML-escape values']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -208,7 +224,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -221,7 +237,9 @@ function edit(tool) {
     'dev.diffjson':['Original JSON (A)','Modified JSON (B)'],
     'dev.envdiff':['Original .env (A)','Modified .env (B)'],
     'security.rsa':['Plaintext or ciphertext (base64url)','RSA JWK key (public / private)'],
-    'math.complex':['Complex number A (e.g. 3 + 4i)','Complex number B (for binary op)']
+    'math.complex':['Complex number A (e.g. 3 + 4i)','Complex number B (for binary op)'],
+    'dev.semver_range':['Versions (one per line or comma)','SemVer range (e.g. ^1.2.0 || >=2.0.0)'],
+    'text.template':['Template ({{var|default}})','JSON variables object']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -243,17 +261,18 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence'].includes(id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
-  const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join'].includes(id);
-  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence'].includes(id);
+  const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
+  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
+    id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' ||
     id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
     id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
-    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' ||
-    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'web.opengraph';
+    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' ||
+    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
@@ -313,9 +332,61 @@ function edit(tool) {
     'security.hkdf':'Hash','security.rsa':'Action','security.jwtsign':'Action',
     'dev.json2ts':'Output','web.manifest':'Action','web.cors':'Action',
     'math.complex':'Operation','eng.decibel':'Conversion','business.compound':'Compounding',
-    'text.mdtable':'Mode','text.extract':'Token type'
+    'text.mdtable':'Mode','text.extract':'Token type',
+    'image.posterize':'Mode','audio.gain':'Effect','audio.normalize':'Method',
+    'design.pattern':'Pattern','design.keyframes':'Animation','codec.unicode':'Normalization form',
+    'dev.json_flatten':'Direction','web.hreflang':'Fallback rule','web.rss':'Action',
+    'math.bitwise':'Operator','math.interpolate':'Mode','eng.crc':'Input format',
+    'text.sanitize':'Cleanup mode','text.template':'Escaping'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.sprite') {
+    field('cols','Columns (0=auto)','number','0');
+    field('gap','Cell gap (px)','number','4');
+  }
+  if (id === 'image.posterize') {
+    field('levels','Color levels (2–16)','number','4');
+    field('threshold','Threshold (0–255)','number','128');
+  }
+  if (id === 'audio.gain') field('gainDb','Gain (dB, -40 to +24)','number','3');
+  if (id === 'audio.normalize') field('targetDb','Target level (dBFS)','number','-1');
+  if (id === 'design.clamp') {
+    field('minPx','Min size (px)','number','16');
+    field('maxPx','Max size (px)','number','32');
+    field('minVw','Min viewport (px)','number','375');
+    field('maxVw','Max viewport (px)','number','1440');
+    field('rootPx','Root font (px)','number','16');
+  }
+  if (id === 'design.pattern') {
+    field('fgColor','Foreground color','color','#315bdd');
+    field('bgColor','Background color','color','#f4f7fb');
+    field('sizePx','Tile size (px)','number','20');
+  }
+  if (id === 'design.keyframes') field('durationMs','Duration (ms)','number','450');
+  if (id === 'dev.sql_insert') field('tableName','Table name','text','records');
+  if (id === 'dev.json_flatten') field('sep','Key separator','text','.');
+  if (id === 'web.rss') {
+    field('feedTitle','Feed title (starter)','text','Toolveris Updates');
+    field('feedUrl','Site URL (starter)','text','https://example.com/');
+  }
+  if (id === 'math.bitwise') {
+    field('valA','Integer A (dec/0x/0b)','text','42');
+    field('valB','Integer B / shift','text','15');
+  }
+  if (id === 'math.interpolate') {
+    field('a','Start / target min (a)','number','0');
+    field('b','End / target max (b)','number','100');
+    field('t','Fraction t (lerp)','number','0.5');
+    field('inMin','Input min (remap)','number','0');
+    field('inMax','Input max (remap)','number','10');
+    field('val','Value (remap)','number','5');
+  }
+  if (id === 'business.prorate') {
+    field('oldPrice','Current plan price','number','29');
+    field('newPrice','New plan price','number','99');
+    field('totalDays','Billing cycle days','number','30');
+    field('remDays','Days remaining','number','18');
+  }
   if (id === 'image.compare') field('threshold','Channel tolerance (0–100)','number','8');
   if (id === 'image.stitch') {
     field('gap','Gap (px)','number','8');

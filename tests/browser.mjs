@@ -59,33 +59,33 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 176')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),152);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),176);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,127);
+    assert.equal(check1,147);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 176')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 176')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 176')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
-    assert.equal(check4,5);
+    assert.equal(check4,9);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -152,11 +152,11 @@ try {
     const spdWav = await waitForFile(resolve(folder,'resampled.wav'));
     assert.equal(spdWav.toString('ascii',0,4),'RIFF');
     assert.equal(spdWav.toString('ascii',8,12),'WAVE');
-    for (const pngName of ['diff.png','stitched.png','histogram.png']) {
+    for (const pngName of ['diff.png','stitched.png','histogram.png','spritesheet.png','posterized.png']) {
       const p = await waitForFile(resolve(folder,pngName));
       assert.equal(p.readUInt32BE(0),0x89504e47);
     }
-    for (const wavName of ['joined.wav','trimmed-silence.wav']) {
+    for (const wavName of ['joined.wav','trimmed-silence.wav','gain.wav','normalized.wav']) {
       const w = await waitForFile(resolve(folder,wavName));
       assert.equal(w.toString('ascii',0,4),'RIFF');
       assert.equal(w.toString('ascii',8,12),'WAVE');
@@ -336,14 +336,35 @@ async function smoke() {
     ['Compound savings planner','','Final balance:'],
     ['Timezone meeting overlap','UTC\nEurope/London','Shared hourly slots:'],
     ['Markdown table formatter','|a|b|\n|---|---|\n|1|2|','| a   | b   |'],
-    ['Extract emails, URLs, IPs','hi a@b.com','a@b.com']
+    ['Extract emails, URLs, IPs','hi a@b.com','a@b.com'],
+    ['CSS fluid clamp','','clamp('],
+    ['CSS background patterns','','background-image:'],
+    ['CSS keyframes builder','','@keyframes tvFadeSlideUp'],
+    ['OpenSSH public key inspector','ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTAx','256-bit Ed25519 key'],
+    ['X.509 certificate inspector','MGMwYQIBATALBgkqhkiG9w0BAQswDzENMAsGA1UEAwwEUm9vdDAeFw0yNjAxMDEwMDAwMDBaFw0yNzAxMDEwMDAwMDBaMA8xDTALBgNVBAMMBEhvc3QwDTALBgkqhkiG9w0BAQE=','Subject: CN=Host'],
+    ['Unicode normalizer (NFC/NFKD)','e\u0301','Code points: 1'],
+    ['Quoted-Printable codec','Hello = World','=3D'],
+    ['Ascii85 and Z85','Man ','<~9jqo^~>'],
+    ['SemVer range matcher','1.4.0','MATCH'],
+    ['JSON to SQL INSERT & DDL','[{"id":1}]','CREATE TABLE "records"'],
+    ['HAR HTTP archive analyzer','{"log":{"entries":[]}}','Requests: 0'],
+    ['Flatten and unflatten JSON','{"a":{"b":1}}','"a.b": 1'],
+    ['SEO hreflang validator','en https://example.com/','hreflang="en"'],
+    ['RSS and Atom feed inspector','<rss version="2.0"><channel><title>T</title></channel></rss>','Feed format: RSS 2.0'],
+    ['Bitwise 32-bit calculator','','Decimal (unsigned):'],
+    ['Interpolation and range map','','Linear lerp:'],
+    ['CRC-32 and CRC-16 checksums','123456789','0xCBF43926'],
+    ['Billing proration calculator','','Cycle proration fraction:'],
+    ['Clean and normalize text','“Hi\u200B”','"Hi"'],
+    ['Offline template renderer','Hi {{name}}','Hi Ada']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     if (!get('source').hidden) set('input',input);
     if (get('otherWrap') && !get('otherWrap').hidden) {
       set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log'
-        : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2' : 'a\nc');
+        : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2'
+        : name === 'SemVer range matcher' ? '^1.0.0' : name === 'Offline template renderer' ? '{"name":"Ada"}' : 'a\nc');
     }
     if (get('find')) { set('find','l'); set('replacement','X'); }
     if (get('pattern')) set('pattern','\\d+');
@@ -728,8 +749,36 @@ async function smokeExtra2() {
   click('run');
   while (get('run').disabled) await new Promise(d => setTimeout(d,5));
   check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Trim WAV silence');
+  click('save'); click('back');
+
+  openTool('Sprite sheet packer');
+  setFiles([p1,p2]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas').width === 52 && fits(),'Sprite sheet packer');
+  click('save'); click('back');
+
+  openTool('Posterize and threshold');
+  setFiles([p1]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas').width === 24 && fits(),'Posterize and threshold');
+  click('save'); click('back');
+
+  openTool('WAV gain and swap');
+  setFiles([w1]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'WAV gain and swap');
+  click('save'); click('back');
+
+  openTool('Normalize and DC offset');
+  setFiles([w1]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Normalize and DC offset');
   click('save');
-  return 5;
+  return 9;
 }
 
 async function inspectPNG(encoded) {

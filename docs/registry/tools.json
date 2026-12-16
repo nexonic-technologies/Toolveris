@@ -5556,5 +5556,871 @@
     "maturity": "engine_tested",
     "limitations": "Extracts standard ASCII emails, http/https URLs, IPv4 addresses, and decimals.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.sprite",
+    "display_name": "Sprite sheet packer",
+    "category": "Images",
+    "icon": "grid",
+    "capability_definition": "Pack 2 to 24 static images into a transparent grid sprite sheet PNG with a frame coordinate atlas.",
+    "aliases": [
+      "spritesheet",
+      "texture atlas"
+    ],
+    "tags": [
+      "images",
+      "design"
+    ],
+    "input_schema": "Multiple PNG/JPEG/WebP files, columns, and cell gap",
+    "output_schema": "Spritesheet PNG copy and JSON frame coordinates",
+    "engine_id": "image.sprite",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Caps grid size at 24 frames, 8192 px per side, and 12 MP.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.posterize",
+    "display_name": "Posterize and threshold",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Quantize image colors into discrete levels or binarize luminance into a two-tone stencil PNG.",
+    "aliases": [
+      "posterize",
+      "threshold",
+      "quantize"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "Static PNG/JPEG/WebP file, mode, levels, or threshold",
+    "output_schema": "Posterized or thresholded PNG copy",
+    "engine_id": "image.posterize",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports 2 to 16 channel levels or 0 to 255 luma threshold.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.gain",
+    "display_name": "WAV gain and swap",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Adjust WAV gain in dB with optional soft limiting, invert waveform phase, or swap L/R stereo channels.",
+    "aliases": [
+      "amplify wav",
+      "invert phase",
+      "swap stereo"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "WAV file, effect mode, and gain dB",
+    "output_schema": "16-bit PCM WAV copy",
+    "engine_id": "audio.gain",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Exports uncompressed 16-bit PCM WAV; stereo swap requires >= 2 channels.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.normalize",
+    "display_name": "Normalize and DC offset",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Remove DC offset and peak-normalize or RMS-loudness-match WAV audio safely.",
+    "aliases": [
+      "peak normalize",
+      "dc offset",
+      "loudness"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "WAV file, normalization mode, and target dBFS",
+    "output_schema": "Normalized 16-bit PCM WAV copy",
+    "engine_id": "audio.normalize",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Applies soft tanh limiting only if RMS gain exceeds 0 dBFS peak.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.clamp",
+    "display_name": "CSS fluid clamp",
+    "category": "Design",
+    "icon": "adjust",
+    "capability_definition": "Calculate linear CSS clamp() typography and spacing formulas across viewport widths.",
+    "aliases": [
+      "fluid typography",
+      "clamp css"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Min/max px sizes, min/max viewports, and root font size",
+    "output_schema": "CSS clamp() declaration and sampled breakpoint sizes",
+    "engine_id": "design.clamp",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses linear slope interpolation between min and max viewport widths.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.pattern",
+    "display_name": "CSS background patterns",
+    "category": "Design",
+    "icon": "grid",
+    "capability_definition": "Generate pure CSS gradient dot, grid, diagonal stripe, and checkerboard background patterns.",
+    "aliases": [
+      "css pattern",
+      "dots grid"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Pattern preset, foreground/background colors, and tile size",
+    "output_schema": "Pure CSS background declarations",
+    "engine_id": "design.pattern",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses CSS gradients only with zero embedded assets.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.keyframes",
+    "display_name": "CSS keyframes builder",
+    "category": "Design",
+    "icon": "clock",
+    "capability_definition": "Generate reusable CSS @keyframes animations with prefers-reduced-motion fallback rules.",
+    "aliases": [
+      "css animation",
+      "keyframes"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Animation preset and duration ms",
+    "output_schema": "CSS keyframes, class rule, and reduced-motion query",
+    "engine_id": "design.keyframes",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports 50 to 20,000 ms animation durations.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.sshkey",
+    "display_name": "OpenSSH public key inspector",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Decode OpenSSH public key wire frames offline to inspect key type, bit size, comment, and SHA256 fingerprint.",
+    "aliases": [
+      "ssh fingerprint",
+      "ssh-ed25519",
+      "ssh-rsa"
+    ],
+    "tags": [
+      "security",
+      "developer"
+    ],
+    "input_schema": "Single-line OpenSSH public key",
+    "output_schema": "Key parameters, wire length, and SHA256 fingerprint",
+    "engine_id": "security.sshkey",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Inspects public key wire payloads without accessing private keys.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.x509",
+    "display_name": "X.509 certificate inspector",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Parse PEM or Base64 X.509 ASN.1 DER certificates offline for subject, issuer, serial, validity, and SHA-256 fingerprint.",
+    "aliases": [
+      "ssl cert",
+      "asn1 der",
+      "x509"
+    ],
+    "tags": [
+      "security",
+      "developer"
+    ],
+    "input_schema": "PEM CERTIFICATE or Base64 DER certificate",
+    "output_schema": "Version, serial, subject, issuer, dates, algorithms, and fingerprint",
+    "engine_id": "security.x509",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Parses standard X.509 TBSCertificate ASN.1 fields locally without network CRL/OCSP checks.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.unicode",
+    "display_name": "Unicode normalizer (NFC/NFKD)",
+    "category": "Text",
+    "icon": "code",
+    "capability_definition": "Normalize UTF-8 text to NFC, NFD, NFKC, or NFKD and inspect code points, UTF-16 units, and combining marks.",
+    "aliases": [
+      "nfc",
+      "nfd",
+      "nfkc",
+      "combining marks"
+    ],
+    "tags": [
+      "text",
+      "unicode"
+    ],
+    "input_schema": "Unicode string and normalization form",
+    "output_schema": "Normalized text, byte/unit counts, and U+ hex points",
+    "engine_id": "codec.unicode",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Displays first 64 code points in hex summary.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.qp",
+    "display_name": "Quoted-Printable codec",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode UTF-8 text into 76-column RFC 2045 Quoted-Printable or decode soft-wrapped =XX sequences.",
+    "aliases": [
+      "mime",
+      "rfc 2045",
+      "quoted-printable"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "Text or Quoted-Printable string and mode",
+    "output_schema": "Encoded or decoded UTF-8 text",
+    "engine_id": "codec.qp",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Decodes UTF-8 payloads using strict fatal decoding.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.ascii85",
+    "display_name": "Ascii85 and Z85",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode and decode UTF-8 text in Adobe Ascii85 (<~...~>) or ZeroMQ Z85 base-85 format.",
+    "aliases": [
+      "base85",
+      "z85",
+      "btoa"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "Text or encoded Ascii85/Z85 string and mode",
+    "output_schema": "Encoded or decoded UTF-8 text",
+    "engine_id": "codec.ascii85",
+    "implementation_path": "src/batch10a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Z85 input byte lengths must be multiples of 4.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.semver_range",
+    "display_name": "SemVer range matcher",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Evaluate npm-style SemVer ranges (^, ~, >=, <, x, -, ||) against candidate versions offline.",
+    "aliases": [
+      "npm semver",
+      "version range"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "Candidate versions and SemVer range expression",
+    "output_schema": "Per-version match table and highest match",
+    "engine_id": "dev.semver_range",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports comparators, hyphens, x-ranges, caret/tilde, and || unions.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.sql_insert",
+    "display_name": "JSON to SQL INSERT & DDL",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Generate escaped SQL CREATE TABLE DDL and INSERT INTO statements from a JSON array of objects.",
+    "aliases": [
+      "json to sql",
+      "sql generator"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "JSON array of objects and table name",
+    "output_schema": "SQL CREATE TABLE and up to 1,000 INSERT statements",
+    "engine_id": "dev.sql_insert",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Caps generated INSERT statements at 1,000 rows per run.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.har",
+    "display_name": "HAR HTTP archive analyzer",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Audit saved HTTP Archive (.har) JSON offline for status totals, MIME mix, size, slow requests, and plaintext http:// calls.",
+    "aliases": [
+      "har viewer",
+      "network trace"
+    ],
+    "tags": [
+      "web",
+      "developer"
+    ],
+    "input_schema": "HTTP Archive (.har) JSON document",
+    "output_schema": "Summary counts, MIME breakdown, and top 10 slowest calls",
+    "engine_id": "dev.har",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Parses local JSON only; never replays captured requests.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.json_flatten",
+    "display_name": "Flatten and unflatten JSON",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Flatten nested JSON into dot/bracket paths or reconstruct nested JSON from flattened keys.",
+    "aliases": [
+      "dot notation",
+      "unflatten json"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "JSON object or flattened key-value JSON and mode",
+    "output_schema": "Flattened or reconstructed JSON",
+    "engine_id": "dev.json_flatten",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Bracket syntax [idx] preserves array indices during unflatten.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.hreflang",
+    "display_name": "SEO hreflang validator",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Build and validate <link rel=\"alternate\" hreflang=\"...\"> SEO clusters for BCP-47 codes, duplicates, and x-default.",
+    "aliases": [
+      "hreflang",
+      "seo alternate"
+    ],
+    "tags": [
+      "web"
+    ],
+    "input_schema": "Lines of language-code and https:// URL pairs",
+    "output_schema": "HTML link tags and validation notes",
+    "engine_id": "web.hreflang",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks tag format locally without crawling destination URLs.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.rss",
+    "display_name": "RSS and Atom feed inspector",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Inspect RSS 2.0 or Atom 1.0 XML feeds offline for items, dates, and missing GUIDs, or generate starter RSS XML.",
+    "aliases": [
+      "atom feed",
+      "rss validator"
+    ],
+    "tags": [
+      "web"
+    ],
+    "input_schema": "RSS/Atom XML or starter feed parameters",
+    "output_schema": "Feed summary, item list, or starter RSS 2.0 XML",
+    "engine_id": "web.rss",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses lightweight XML tag inspection without external DTD/network fetches.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.bitwise",
+    "display_name": "Bitwise 32-bit calculator",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Evaluate unsigned 32-bit AND, OR, XOR, NOT, and shifts with binary nibbles, hex, octal, and popcount.",
+    "aliases": [
+      "bitmask",
+      "xor",
+      "shift"
+    ],
+    "tags": [
+      "math",
+      "developer"
+    ],
+    "input_schema": "Decimal/0x/0b integers A and B and operator",
+    "output_schema": "Unsigned/signed decimal, hex, octal, binary, and popcount",
+    "engine_id": "math.bitwise",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Operates modulo 2^32 (unsigned 32-bit integers).",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.interpolate",
+    "display_name": "Interpolation and range map",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Compute linear lerp, smoothstep, quintic smootherstep, and clamped range remapping.",
+    "aliases": [
+      "lerp",
+      "smoothstep",
+      "remap"
+    ],
+    "tags": [
+      "math",
+      "design"
+    ],
+    "input_schema": "Interval endpoints [a, b], t or input range and value",
+    "output_schema": "Interpolated or remapped numbers",
+    "engine_id": "math.interpolate",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Smoothstep and smootherstep clamp t inside [0, 1].",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "eng.crc",
+    "display_name": "CRC-32 and CRC-16 checksums",
+    "category": "Developer",
+    "icon": "hash",
+    "capability_definition": "Compute IEEE CRC-32, Castagnoli CRC-32C, CRC-16/MODBUS, and CRC-16/CCITT-FALSE on text or hex bytes.",
+    "aliases": [
+      "crc32c",
+      "modbus crc",
+      "ccitt"
+    ],
+    "tags": [
+      "developer",
+      "math"
+    ],
+    "input_schema": "UTF-8 text or hex byte sequence and format mode",
+    "output_schema": "Hex and decimal digest values",
+    "engine_id": "eng.crc",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Bitwise evaluation up to 256 KiB UTF-8 text.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "business.prorate",
+    "display_name": "Billing proration calculator",
+    "category": "Everyday",
+    "icon": "calc",
+    "capability_definition": "Compute unused plan credit, prorated upgrade/downgrade charge, net invoice balance, and annualized delta.",
+    "aliases": [
+      "saas proration",
+      "subscription billing"
+    ],
+    "tags": [
+      "everyday",
+      "finance"
+    ],
+    "input_schema": "Old/new plan prices and cycle/remaining days",
+    "output_schema": "Proration fraction, credit, charge, and net total",
+    "engine_id": "business.prorate",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Assumes linear daily proration over the active cycle.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.sanitize",
+    "display_name": "Clean and normalize text",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Strip zero-width and control characters, straighten curly quotes/dashes, remove accents, or normalize spacing.",
+    "aliases": [
+      "zero width",
+      "smart quotes",
+      "clean text"
+    ],
+    "tags": [
+      "text"
+    ],
+    "input_schema": "Text string and cleanup mode",
+    "output_schema": "Cleaned text output",
+    "engine_id": "text.sanitize",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Preserves standard printable Unicode outside chosen cleanup mode.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.template",
+    "display_name": "Offline template renderer",
+    "category": "Text",
+    "icon": "replace",
+    "capability_definition": "Render {{variable}} and {{key|default}} templates offline against a JSON object without eval.",
+    "aliases": [
+      "mustache",
+      "string interpolation"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
+    "input_schema": "Template text and JSON context object",
+    "output_schema": "Rendered text output",
+    "engine_id": "text.template",
+    "implementation_path": "src/batch10b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports dot paths and optional HTML entity escaping.",
+    "last_verified": "2026-12-16"
   }
 ]

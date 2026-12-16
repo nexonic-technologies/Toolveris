@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 152);
+  assert.equal(registry.length, 176);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -167,12 +167,12 @@ test('image containers parse EXIF orientation and reject corrupt or animated inp
 
   const acTL = Buffer.alloc(8);
   const animatedPng = makeMinimalPNG(4, 4, [pngChunk('acTL', acTL)]);
-  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch'].includes(id))) {
+  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch','image.sprite'].includes(id))) {
     const opts = id === 'image.watermark' ? {text: 'x'} : {};
     await assert.rejects(run(id, new Blob([pngExif.subarray(0, 33)]), opts), /Incomplete/);
     await assert.rejects(run(id, new Blob([animatedPng]), opts), /Animated PNG/);
   }
-  for (const id of ['image.compare', 'image.stitch']) {
+  for (const id of ['image.compare', 'image.stitch', 'image.sprite']) {
     await assert.rejects(run(id, [new Blob([pngExif.subarray(0, 33)]), new Blob([pngExif.subarray(0, 33)])]), /Incomplete/);
     await assert.rejects(run(id, [new Blob([animatedPng]), new Blob([animatedPng])]), /Animated PNG/);
   }
@@ -792,4 +792,86 @@ test('batch 9b: openapi, dockerfile, css, json2ts, manifest, cors, complex, deci
   assert.match(await run('time.overlap', 'Europe/London\nUTC', {date: '2026-01-15', startHour: 9, endHour: 17}), /Shared hourly slots: 8/);
   assert.match(await run('text.mdtable', 'a,b\n1,2', {mode: 'CSV / TSV to Markdown table', align: 'Right'}), /\|   a \|   b \|\n\| --: \| --: \|\n\|   1 \|   2 \|/);
   assert.match(await run('text.extract', 'Mail u1@x.com u2@y.org u1@x.com', {mode: 'Emails', dedup: 'Unique only'}), /Matched 3 Emails \(2 output item/);
+});
+
+test('batch 10a: wav gain/normalize, clamp, pattern, keyframes, sshkey, x509, unicode, qp and ascii85', async () => {
+  const st = new File([audio.encodeWav16(new Float32Array([0.4, -0.4, 0.4, -0.4]), 2, 8000)], 'st.wav', {type: 'audio/wav'});
+  const swapped = await run('audio.gain', st, {mode: 'Swap L/R channels'});
+  const sp = audio.parseWavBytes(new Uint8Array(await swapped.blob.arrayBuffer()));
+  assert.ok(sp.samples[0] < -0.3 && sp.samples[1] > 0.3);
+
+  const biased = new File([audio.encodeWav16(new Float32Array([0.5, 0.5, 0.7, 0.7]), 1, 8000)], 'dc.wav', {type: 'audio/wav'});
+  const norm = await run('audio.normalize', biased, {mode: 'Remove DC offset'});
+  const np = audio.parseWavBytes(new Uint8Array(await norm.blob.arrayBuffer()));
+  assert.ok(Math.abs(np.samples.reduce((a, b) => a + b, 0)) < 0.01);
+
+  assert.match(await run('design.clamp', '', {minPx: 16, maxPx: 32, minVw: 400, maxVw: 1200, rootPx: 16}), /clamp\(1rem, 0\.5rem \+ 2vw, 2rem\)/);
+  assert.match(await run('design.pattern', '', {mode: 'Grid', sizePx: 24}), /background-size: 24px 24px/);
+  assert.match(await run('design.keyframes', '', {mode: 'Spin', durationMs: 800}), /@keyframes tvSpin[\s\S]*prefers-reduced-motion/);
+
+  const sshStr = (s => {
+    const b = Buffer.from(s);
+    const out = Buffer.alloc(4 + b.length);
+    out.writeUInt32BE(b.length, 0);
+    b.copy(out, 4);
+    return out;
+  });
+  const sshBlob = Buffer.concat([sshStr('ssh-ed25519'), sshStr('01234567890123456789012345678901')]);
+  const sshOut = await run('security.sshkey', `ssh-ed25519 ${sshBlob.toString('base64')} dev@toolveris`);
+  assert.match(sshOut, /256-bit Ed25519 key[\s\S]*Comment: dev@toolveris[\s\S]*SHA256:/);
+
+  const der = (tag, body) => Buffer.concat([Buffer.from([tag, body.length]), body]);
+  const oidRsa = Buffer.from([0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01]);
+  const oidShaRsa = Buffer.from([0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b]);
+  const cnAttr = s => der(0x31, der(0x30, Buffer.concat([Buffer.from([0x06, 0x03, 0x55, 0x04, 0x03]), der(0x0c, Buffer.from(s))])));
+  const nameSeq = s => der(0x30, cnAttr(s));
+  const validity = der(0x30, Buffer.concat([der(0x17, Buffer.from('260101000000Z')), der(0x17, Buffer.from('270101000000Z'))]));
+  const tbs = der(0x30, Buffer.concat([
+    der(0x02, Buffer.from([0x01, 0x02])),
+    der(0x30, oidShaRsa),
+    nameSeq('Toolveris CA'),
+    validity,
+    nameSeq('toolveris.example'),
+    der(0x30, der(0x30, oidRsa))
+  ]));
+  const certDer = der(0x30, tbs);
+  const certInfo = await run('security.x509', certDer.toString('base64'));
+  assert.match(certInfo, /Serial: 01:02[\s\S]*Issuer: CN=Toolveris CA[\s\S]*Subject: CN=toolveris\.example[\s\S]*sha256WithRSAEncryption/);
+
+  assert.match(await run('codec.unicode', 'e\u0301', {mode: 'NFC'}), /^é[\s\S]*Code points: 1/);
+  const qp = await run('codec.qp', 'Hello = Toolveris ✓', {mode: 'Encode'});
+  assert.match(qp, /=3D/);
+  assert.equal(await run('codec.qp', qp, {mode: 'Decode'}), 'Hello = Toolveris ✓');
+
+  const a85 = await run('codec.ascii85', 'Man ', {mode: 'Ascii85 Encode'});
+  assert.equal(a85, '<~9jqo^~>');
+  assert.equal(await run('codec.ascii85', a85, {mode: 'Ascii85 Decode'}), 'Man ');
+  const z85 = await run('codec.ascii85', 'Test', {mode: 'Z85 Encode'});
+  assert.equal(await run('codec.ascii85', z85, {mode: 'Z85 Decode'}), 'Test');
+});
+
+test('batch 10b: semver_range, sql_insert, har, json_flatten, hreflang, rss, bitwise, interpolate, crc, prorate, sanitize and template', async () => {
+  const sr = await run('dev.semver_range', '1.0.0\n1.4.2\n2.0.0', {other: '^1.2.0'});
+  assert.match(sr, /MATCH\s+1\.4\.2[\s\S]*Highest match: 1\.4\.2/);
+
+  const sql = await run('dev.sql_insert', '[{"id":1,"name":"O\'Reilly","ok":true}]', {tableName: 'users'});
+  assert.match(sql, /CREATE TABLE "users"[\s\S]*INSERT INTO "users" \("id", "name", "ok"\) VALUES \(1, 'O''Reilly', TRUE\);/);
+
+  const har = await run('dev.har', JSON.stringify({log: {creator: {name: 'Test'}, entries: [{time: 42, request: {method: 'GET', url: 'https://a.test/'}, response: {status: 200, content: {mimeType: 'text/html', size: 2048}}}]}}));
+  assert.match(har, /Requests: 1[\s\S]*42 ms\s+\[200\] GET/);
+
+  const flat = await run('dev.json_flatten', '{"a":{"b":[10,20]}}', {mode: 'Flatten dot paths'});
+  assert.deepEqual(JSON.parse(flat), {'a.b[0]': 10, 'a.b[1]': 20});
+  assert.deepEqual(JSON.parse(await run('dev.json_flatten', flat, {mode: 'Unflatten to nested JSON'})), {a: {b: [10, 20]}});
+
+  assert.match(await run('web.hreflang', 'en https://example.com/\nx-default https://example.com/'), /Hreflang annotations valid \(2 tags\)/);
+  assert.match(await run('web.rss', '<rss version="2.0"><channel><title>News</title><item><title>Post</title><guid>1</guid></item></channel></rss>'), /Feed format: RSS 2\.0[\s\S]*Items: 1/);
+
+  assert.match(await run('math.bitwise', '', {mode: 'XOR (A ^ B)', valA: '0x0F', valB: '0x03'}), /Decimal \(unsigned\): 12[\s\S]*0x0000000C/);
+  assert.match(await run('math.interpolate', '', {mode: 'Linear & Smoothstep', a: 10, b: 20, t: 0.25}), /Linear lerp: 12\.500000/);
+
+  assert.match(await run('eng.crc', '123456789', {mode: 'UTF-8 text'}), /CRC-32 \(IEEE 802\.3\):\s+0xCBF43926/);
+  assert.match(await run('business.prorate', '', {oldPrice: 20, newPrice: 60, totalDays: 30, remDays: 15}), /Net invoice adjustment:\s+\+20\.00/);
+  assert.equal(await run('text.sanitize', '“Hello\u200B  world!”', {mode: 'All safe normalizations'}), '"Hello world!"');
+  assert.equal(await run('text.template', 'Hi {{user.name}}, role={{role|guest}}', {other: '{"user":{"name":"<b>Ada</b>"}}', mode: 'HTML-escape values'}), 'Hi &lt;b&gt;Ada&lt;/b&gt;, role=guest');
 });
