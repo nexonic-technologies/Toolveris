@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {inspectImageBytes, processTool} from '../src/engines.js';
 
 const profile = mkdtempSync(resolve('build/browser-'));
 const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
@@ -39,7 +40,12 @@ async function evaluate(expression) {
   if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
-const timeout = setTimeout(() => child.kill(), 30000);
+const waitForFile = async path => {
+  for (let n=0;n<100 && !existsSync(path);n++) await new Promise(done => setTimeout(done,50));
+  assert.ok(existsSync(path), 'Missing download: ' + path);
+  return readFileSync(path);
+};
+const timeout = setTimeout(() => child.kill(), 45000);
 try {
   const {targetId} = await send('Target.createTarget',{url:'about:blank'});
   ({sessionId} = await send('Target.attachToTarget',{targetId,flatten:true}));
@@ -53,26 +59,51 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 17')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 24')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),17);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),24);
     const check = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check,17);
-    const saved = resolve(folder,'resized-copy.png');
-    for (let n=0;n<100 && !existsSync(saved);n++) await new Promise(done => setTimeout(done,50));
-    const bytes = readFileSync(saved);
+    assert.equal(check,24);
+
+    const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
     assert.equal(bytes.readUInt32BE(20),30);
     const pixels = await evaluate('('+inspectPNG.toString()+')("'+bytes.toString('base64')+'")');
     assert.deepEqual(pixels,[255,0,0,255,0]);
-    const jpg = resolve(folder,'converted.jpg');
-    for (let n=0;n<100 && !existsSync(jpg);n++) await new Promise(done => setTimeout(done,50));
-    assert.equal(readFileSync(jpg).readUInt16BE(0),0xffd8);
+
+    const jpg = await waitForFile(resolve(folder,'converted.jpg'));
+    assert.equal(jpg.readUInt16BE(0),0xffd8);
+    const webp = await waitForFile(resolve(folder,'converted.webp'));
+    assert.equal(webp.toString('ascii',0,4),'RIFF');
+    assert.equal(webp.toString('ascii',8,12),'WEBP');
+
+    const compressed = await waitForFile(resolve(folder,'compressed.webp'));
+    assert.ok(compressed.length <= 2 * 1024, 'Compressed output exceeded 2 KiB');
+
+    const cleanJpg = await waitForFile(resolve(folder,'clean.jpg'));
+    const cleanInfo = inspectImageBytes(cleanJpg);
+    assert.equal(cleanInfo.width, 6);
+    assert.equal(cleanInfo.height, 8);
+    assert.equal(cleanInfo.orientation, null);
+    assert.deepEqual(cleanInfo.metadata.filter(m => m !== 'ICC Profile'), []);
+
+    const cleanPng = await waitForFile(resolve(folder,'clean.png'));
+    const cleanPngInfo = inspectImageBytes(cleanPng);
+    assert.equal(cleanPngInfo.width, 6);
+    assert.equal(cleanPngInfo.height, 8);
+    assert.equal(cleanPngInfo.orientation, null);
+    assert.deepEqual(cleanPngInfo.metadata.filter(m => m !== 'iCCP'), []);
+
+    const zipBytes = await waitForFile(resolve(folder,'archive.zip'));
+    assert.equal(zipBytes.readUInt32LE(0),0x04034b50);
+    const zipReport = await processTool('archive.inspect', new File([zipBytes], 'archive.zip'));
+    assert.match(zipReport, /abc\.txt .* CRC OK/);
+    assert.match(zipReport, /long\.txt .* CRC OK/);
+
     for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
       const path = resolve(folder,name);
-      for (let n=0;n<100 && !existsSync(path);n++) await new Promise(done => setTimeout(done,50));
-      const pdf = readFileSync(path).toString('latin1');
+      const pdf = (await waitForFile(path)).toString('latin1');
       assert.ok(pdf.startsWith('%PDF-1.4'));
       assert.equal(pdf.split('/Type /Page ').length-1,count);
       const offset = Number(pdf.split('startxref\n').pop().split('\n')[0]);
@@ -126,20 +157,61 @@ async function smoke() {
   document.querySelector('.pin').click();
   document.querySelector('nav button').click();
   const cases = [
-    ['Format JSON','[1]', '[\n  1\n]'],['Find and replace','hello','heXXo'],
-    ['Count words','one two','Words: 2'],['Change case','hello','HELLO'],
-    ['Base64','hi','aGk='],['URL component','a b','a%20b'],
-    ['Hash text','abc','ba7816bf'],['Color contrast','','Normal text: AAA']
+    ['Format JSON','[1]', '[\n  1\n]'],['CSV and JSON','a,b\n1,2','"a": "1"'],
+    ['Find and replace','hello','heXXo'],['Count words','one two','Words: 2'],
+    ['Change case','hello','HELLO'],['Base64','hi','aGk='],['URL component','a b','a%20b'],
+    ['Hash text','abc','ba7816bf'],['Color contrast','','Normal text: AAA'],
+    ['Inspect saved HTML','<html lang="en"><title>Demo</title><link rel="canonical" href="/x">','https://example.com/x']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     set('input',input);
     if (get('find')) { set('find','l'); set('replacement','X'); }
+    if (get('baseUrl')) set('baseUrl','https://example.com/');
     click('run');
     while (get('run').disabled) await new Promise(done => setTimeout(done,5));
     check(get('output').value.includes(expected) && fits(), name+' '+get('status').textContent);
     click('back');
   }
+
+  // Test File checksum and ZIP round-trip
+  const textFile = new File([new TextEncoder().encode('abc')],'abc.txt',{type:'text/plain'});
+  const openTool = name => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item,name+' missing');
+    item.click();
+  };
+  const setFiles = files => {
+    const batch = new DataTransfer();
+    for (const f of files) batch.items.add(f);
+    get('file').files = batch.files;
+  };
+  openTool('File checksum');
+  setFiles([textFile]);
+  set('expected','ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(get('output').value.includes('Verification: Match') && fits(),'File checksum');
+  click('back');
+
+  openTool('Create ZIP');
+  const zipInputs = [textFile, new File([new TextEncoder().encode('xyz'.repeat(30))],'long.txt')];
+  setFiles(zipInputs);
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(!get('save').hidden && get('imagePreview').textContent.includes('abc.txt') && fits(),'Create ZIP');
+  click('save');
+  const {blob: zipBlob} = await processTool('archive.zip', zipInputs, {mode: 'Deflate'});
+  click('back');
+
+  openTool('Inspect ZIP');
+  setFiles([new File([zipBlob],'archive.zip',{type:'application/zip'})]);
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(get('output').value.includes('abc.txt') && get('output').value.includes('CRC OK') && fits(),'Inspect ZIP');
+  click('back');
+
   set('search','resize image');
   document.querySelector('.open').click();
   const canvas = document.createElement('canvas');
@@ -162,16 +234,12 @@ async function smoke() {
   ctx.fillStyle = 'blue';
   ctx.fillRect(0,0,80,60);
   const blue = new File([await new Promise(done => canvas.toBlob(done))],'blue.png',{type:'image/png'});
+  const webpBlob = await new Promise(done => canvas.toBlob(done,'image/webp',0.9));
+  const webpFile = new File([webpBlob],'sample.webp',{type:'image/webp'});
+
   const run = async (name,options={},files=[file]) => {
-    set('search',name);
-    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent===name);
-    check(item,name+' missing');
-    item.click();
-    if (get('file')) {
-      const batch = new DataTransfer();
-      for (const f of files) batch.items.add(f);
-      get('file').files = batch.files;
-    }
+    openTool(name);
+    if (get('file')) setFiles(files);
     for (const [key,value] of Object.entries(options)) set(key,value);
     click('run');
     while (get('run').disabled) await new Promise(done => setTimeout(done,5));
@@ -179,7 +247,7 @@ async function smoke() {
     return document.querySelector('#imagePreview canvas');
   };
   const pixel = (c,x,y) => [...c.getContext('2d').getImageData(x,y,1,1).data].join(',');
-  let result = await run('Crop PNG');
+  let result = await run('Crop image');
   check(result.width===60 && result.height===60 && pixel(result,50,5)==='0,0,0,0','Crop');
   click('back');
   result = await run('Rotate and flip');
@@ -189,10 +257,54 @@ async function smoke() {
   result = await run('Rotate and flip',{mode:'Mirror horizontal'});
   check(pixel(result,70,5)==='255,0,0,255','Mirror');
   click('back');
-  result = await run('PNG to JPEG');
+  result = await run('Convert image',{mode:'JPEG'});
   check(pixel(result,70,5)==='255,255,255,255' && get('save').download.endsWith('.jpg'),'White matte');
   click('save');
   click('back');
+  result = await run('Convert image',{mode:'WebP'});
+  check(get('save').download.endsWith('.webp'),'WebP convert');
+  click('save');
+  click('back');
+  result = await run('Reduce image size',{mode:'WebP',target:'2'},[webpFile]);
+  check(fits(),'Compress WebP');
+  click('save');
+  click('back');
+
+  // Craft an 8x6 JPEG and an 8x6 PNG both with EXIF Orientation=6 (must display as 6x8 and strip metadata)
+  const oriCanvas = document.createElement('canvas');
+  oriCanvas.width = 8; oriCanvas.height = 6;
+  const octx = oriCanvas.getContext('2d');
+  octx.fillStyle = '#128833';
+  octx.fillRect(0,0,8,6);
+  const rawJpg = new Uint8Array(await (await new Promise(d => oriCanvas.toBlob(d,'image/jpeg',0.95))).arrayBuffer());
+  const exifSeg = new Uint8Array([
+    0xff,0xe1, 0x00,0x22, 0x45,0x78,0x69,0x66,0x00,0x00,
+    0x4d,0x4d, 0x00,0x2a, 0x00,0x00,0x00,0x08,
+    0x00,0x01, 0x01,0x12, 0x00,0x03, 0x00,0x00,0x00,0x01, 0x00,0x06, 0x00,0x00,
+    0x00,0x00,0x00,0x00
+  ]);
+  const oriJpg = new Uint8Array(rawJpg.length + exifSeg.length);
+  oriJpg.set(rawJpg.subarray(0,2),0); oriJpg.set(exifSeg,2); oriJpg.set(rawJpg.subarray(2),2+exifSeg.length);
+  result = await run('Image metadata',{},[new File([oriJpg],'rotated.jpg',{type:'image/jpeg'})]);
+  check(result.width===6 && result.height===8 && get('imagePreview').textContent.includes('Rotated 90° CW'),'JPEG EXIF orientation');
+  click('save');
+  click('back');
+
+  const rawPng = new Uint8Array(await (await new Promise(d => oriCanvas.toBlob(d,'image/png'))).arrayBuffer());
+  const tiff = exifSeg.subarray(10);
+  const exifChunk = new Uint8Array(12 + tiff.length);
+  const dv = new DataView(exifChunk.buffer);
+  dv.setUint32(0, tiff.length);
+  exifChunk.set([0x65,0x58,0x49,0x66],4);
+  exifChunk.set(tiff,8);
+  dv.setUint32(8+tiff.length, media.crc32(exifChunk.subarray(4,8+tiff.length)));
+  const oriPng = new Uint8Array(rawPng.length + exifChunk.length);
+  oriPng.set(rawPng.subarray(0,33),0); oriPng.set(exifChunk,33); oriPng.set(rawPng.subarray(33),33+exifChunk.length);
+  result = await run('Image metadata',{},[new File([oriPng],'rotated.png',{type:'image/png'})]);
+  check(result.width===6 && result.height===8 && get('imagePreview').textContent.includes('eXIf'),'PNG eXIf orientation');
+  click('save');
+  click('back');
+
   result = await run('Adjust image',{light:'0'});
   check(pixel(result,10,5)==='0,0,0,255','Brightness');
   click('back');
@@ -211,7 +323,7 @@ async function smoke() {
   await run('Text to PDF',{mode:'Letter',documentText:Array(90).fill('Hello 世界 · مرحبا').join('\n')});
   check(document.querySelectorAll('figure').length===3,'Pagination');
   click('save');
-  return cases.length+9;
+  return 24;
 }
 
 async function inspectPNG(encoded) {

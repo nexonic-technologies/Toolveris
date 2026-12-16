@@ -2,18 +2,21 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview has 17 offline tools. Search by task, favorite a tool or revisit a recent tool. Format JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text and check color contrast.
+This development preview has 24 offline tools. Search by task, favorite a tool or revisit a recent tool. Format JSON, convert CSV and JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text, check color contrast and inspect saved HTML offline.
 
-## Images and PDF
+## Images, PDF and files
 
-Select a tool, choose your input and preview the result before downloading a separate copy.
+Select a tool, choose your input and preview the result before downloading a separate copy or copying the report.
 
-- Resize, center-crop, rotate or mirror a static PNG. Adjust brightness, contrast and saturation. PNG exports preserve transparency.
-- Convert a PNG to JPEG with a white background, or sample up to six dominant colors as hex values.
-- Create a labeled contact sheet or a PDF with one PNG per page. Choose selection order or filename order. Contact sheets include the filenames.
-- Create a text PDF with line wrapping, page breaks and left-to-right or right-to-left layout. Text uses installed fonts and is rasterized, so it cannot be searched or selected. Check the preview for missing characters.
+- Resize, center-crop, rotate or mirror static PNG, JPEG and WebP images. Adjust brightness, contrast and saturation.
+- Convert images between PNG, JPEG and WebP with quality control, or compress to a target KiB file size.
+- Inspect embedded image metadata (including EXIF orientation) and export a clean copy with metadata stripped.
+- Sample up to six dominant colors as hex values, or arrange thumbnails on a labeled contact sheet.
+- Create a PDF with one image per page, or paginate text with left-to-right or right-to-left layout. Text uses installed fonts and is rasterized, so it cannot be searched or selected.
+- Hash binary files with SHA-256, SHA-384 or SHA-512 and compare against an expected digest.
+- Pack files into a standard Deflate/Store ZIP archive, or inspect an archive for unsafe paths and CRC-32 integrity.
 
-PDFs use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. File batches accept up to 12 PNGs totaling 48 MiB. Editing existing PDFs is outside this preview.
+PDFs use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. Image batches accept up to 12 files totaling 48 MiB. Editing existing PDFs is outside this preview.
 
 ## Run locally
 
@@ -25,9 +28,9 @@ node build.mjs
 
 Open `build/Toolveris.html` in a current desktop Chrome browser. The file is self-contained. Rebuilding replaces this generated file. Favorites use local browser storage when available. Drafts stay in memory until reset or the page closes. Clipboard access occurs only when you choose Copy result.
 
-Each static PNG must fit within 12 MiB, 12 megapixels and 8192 pixels per side. Resize PNG fits within both requested dimensions without enlarging. Original metadata is discarded. Reselect files after switching tools.
+Each static PNG, JPEG or WebP must fit within 12 MiB, 12 megapixels and 8192 pixels per side. Resize image fits within both requested dimensions without enlarging. Original metadata is stripped on export. Reselect files after switching tools.
 
-Text input is limited to 256 KiB and output to 2 MiB. Text tools operate on the editor's text, including its normalized line endings. Hash text does not hash raw files.
+Text tools are limited to 256 KiB input (512 KiB for CSV/JSON, 1 MiB for saved HTML) and 2 MiB output. File checksum accepts up to 64 MiB; ZIP creation and inspection accept up to 48 MiB.
 
 ## Verify
 

@@ -18,21 +18,31 @@ const symbols = {
   code:'M7 6l-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18',
   link:'M9 15l6-6 M7 11l-3 3a4 4 0 0 0 6 6l3-3 M17 13l3-3a4 4 0 0 0-6-6l-3 3',
   hash:'M10 3 6 21 M18 3l-4 18 M4 9h17 M3 15h17',
-  contrast:'M12 2a10 10 0 1 0 .01 0 M12 2v20 M16 6v12 M19 9v6'
+  contrast:'M12 2a10 10 0 1 0 .01 0 M12 2v20 M16 6v12 M19 9v6',
+  file:'M6 2h8l5 5v15H6z M14 2v5h5',
+  archive:'M4 4h16v4H4z M5 8h14v12H5z M10 12h4',
+  globe:'M12 2a10 10 0 1 0 .01 0 M2 12h20 M12 2a15 15 0 0 1 0 20 M12 2a15 15 0 0 0 0 20',
+  table:'M3 4h18v16H3z M3 9h18 M3 14h18 M9 4v16 M15 4v16'
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + symbols[name] + '"/></svg>';
 const modes = {
   'image.crop':['Square','Landscape 16:9','Portrait 4:5'],
-  'image.convert':['90','75','60','100'],
+  'image.convert':['JPEG','WebP','PNG'],
+  'image.compress':['WebP','JPEG'],
   'image.transform':['Right 90°','Left 90°','Turn 180°','Mirror horizontal','Mirror vertical'],
   'image.contact':['3','2','4'],
   'pdf.images':['A4','Letter'],
   'pdf.text':['A4','Letter'],
   'data.format':['2 spaces','4 spaces','Compact'],
+  'data.csv':['CSV to JSON','JSON to CSV','Inspect & format CSV'],
   'text.case':['Uppercase','Lowercase'],
   'codec.base64':['Encode','Decode'],
   'codec.url':['Encode','Decode'],
-  'security.digest':['SHA-256','SHA-384','SHA-512']
+  'security.digest':['SHA-256','SHA-384','SHA-512'],
+  'files.checksum':['SHA-256','SHA-384','SHA-512'],
+  'archive.zip':['Deflate','Store'],
+  'archive.inspect':['Inspect & verify CRC','Headers only'],
+  'web.inspect':['Summary report','JSON report']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -108,7 +118,6 @@ function edit(tool) {
   $('editor').hidden = false;
   $('title').textContent = tool.display_name;
   $('description').textContent = tool.capability_definition;
-  $('limit').textContent = tool.limitations + ' Input limit 256 KiB · Output limit 2 MiB';
   $('options').replaceChildren();
   const field = (id, name, type, value) => {
     const label = document.createElement('label');
@@ -119,12 +128,16 @@ function edit(tool) {
     else { el.type = type; el.value = value; el.maxLength = 2048; }
     label.append(el);
     $('options').append(label);
+    return el;
   };
   const id = tool.id;
   const mediaTool = Object.hasOwn(media.handlers,id);
-  const multi = id === 'pdf.images' || id === 'image.contact';
-  $('imagePreview').hidden = !mediaTool;
-  $('panes').hidden = $('copy').hidden = mediaTool;
+  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect';
+  const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
+  const previewOnly = mediaTool || id === 'archive.zip';
+  const hideSource = previewOnly || id === 'design.contrast' || id === 'files.checksum' || id === 'archive.inspect';
+  $('imagePreview').hidden = !previewOnly;
+  $('panes').hidden = $('copy').hidden = previewOnly;
   if (mediaTool) {
     if (id === 'pdf.text') {
       field('direction','Writing direction','select',['Left to right','Right to left']);
@@ -138,9 +151,9 @@ function edit(tool) {
       label.append(area);
       $('options').append(label);
     } else {
-      field('file',multi?'Choose PNGs':'Choose a PNG','file','');
-      $('file').accept = 'image/png';
-      $('file').multiple = multi;
+      const picker = field('file',multi?'Choose images':'Choose an image','file','');
+      picker.accept = 'image/png,image/jpeg,image/webp';
+      picker.multiple = multi;
       if (multi) field('order','Order','select',['Selection','Filename']);
     }
     if (id === 'image.resize') {
@@ -152,25 +165,63 @@ function edit(tool) {
       field('contrast','Contrast (%)','number','100');
       field('saturation','Saturation (%)','number','100');
     }
-    $('limit').textContent = tool.limitations + (id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.' :
-      ' Each PNG up to 12 MiB, 12 MP and 8192 px per side.' + (multi?' Up to 12 files, 48 MiB combined.':''));
+    if (id === 'image.convert') field('quality','Quality (%)','number','90');
+    if (id === 'image.compress') field('target','Target size (KiB)','number','150');
+  } else if (fileTool) {
+    const picker = field('file',multi?'Choose files':'Choose a file','file','');
+    picker.multiple = multi;
+    if (id === 'archive.inspect') picker.accept = '.zip,application/zip';
   }
-  const labels = {'image.transform':'Transform','image.convert':'Quality (%)','image.crop':'Center crop',
-    'image.contact':'Columns','pdf.images':'Paper','pdf.text':'Paper'};
+  const labels = {
+    'image.transform':'Transform','image.convert':'Format','image.compress':'Format',
+    'image.crop':'Center crop','image.contact':'Columns','pdf.images':'Paper','pdf.text':'Paper',
+    'files.checksum':'Algorithm','archive.zip':'Compression','archive.inspect':'Mode','web.inspect':'Output'
+  };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
   if (id === 'text.replace') {
     field('find','Find','text','');
     field('replacement','Replace with','text','');
   }
+  if (id === 'files.checksum') field('expected','Expected digest (optional)','text','');
+  if (id === 'web.inspect') {
+    field('baseUrl','Base URL (optional, never fetched)','text','');
+    const htmlFile = field('htmlFile','Load saved HTML (optional)','file','');
+    htmlFile.accept = '.html,.htm,text/html';
+    htmlFile.onchange = async () => {
+      const chosen = htmlFile.files[0];
+      if (!chosen) return;
+      if (chosen.size > 1048576) {
+        $('status').className = 'error';
+        $('status').textContent = 'HTML file exceeds 1 MiB.';
+        return;
+      }
+      $('input').value = await chosen.text();
+      invalidate();
+    };
+  }
+  if (id === 'data.csv') {
+    field('delimiter','Delimiter','select',['Auto','Comma (,)','Semicolon (;)','Tab']);
+    field('formulas','Spreadsheet formulas','select',['Keep values','Escape leading =+-@']);
+  }
   const colors = id === 'design.contrast';
-  $('source').hidden = colors;
+  $('source').hidden = hideSource;
   $('preview').hidden = !colors;
   if (colors) {
     field('foreground','Text color','color','#203052');
     field('background','Background','color','#ffffff');
   }
+  const limitHint = mediaTool
+    ? (id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.'
+      : ' PNG, JPEG or WebP up to 12 MiB, 12 MP and 8192 px per side.' + (multi ? ' Up to 12 files, 48 MiB combined.' : ''))
+    : id === 'files.checksum' ? ' Up to 64 MiB per file. Runs locally.'
+    : id === 'archive.zip' ? ' Up to 24 files, 48 MiB combined. Runs locally.'
+    : id === 'archive.inspect' ? ' Up to 48 MiB ZIP archive. Runs locally.'
+    : id === 'web.inspect' ? ' Up to 1 MiB HTML. No network requests or scripts run.'
+    : id === 'data.csv' ? ' Input limit 512 KiB.'
+    : ' Input limit 256 KiB · Output limit 2 MiB';
+  $('limit').textContent = tool.limitations + limitHint;
   const draft = drafts.get(id);
-  if (draft) for (const [key,value] of Object.entries(draft)) $(key).value = value;
+  if (draft) for (const [key,value] of Object.entries(draft)) if ($(key)) $(key).value = value;
   if (colors) preview();
   $('run').textContent = id === 'text.replace' ? 'Preview replacements' : tool.display_name;
   $('title').focus();
@@ -201,7 +252,7 @@ $('run').onclick = async () => {
   try {
     const value = await processTool(current.id, input, options);
     if (version !== revision) return;
-    if (value.blob) {
+    if (value && typeof value === 'object' && value.blob) {
       const {canvas,blob,name,summary} = value;
       if (canvas) $('imagePreview').append(canvas);
       for (const [i,page] of (value.pages || []).entries()) {
@@ -217,6 +268,16 @@ $('run').onclick = async () => {
         chip.style.borderColor = color;
         $('imagePreview').append(chip);
       }
+      if (value.details?.length) {
+        const list = document.createElement('ul');
+        list.className = 'details';
+        for (const item of value.details) {
+          const li = document.createElement('li');
+          li.textContent = item;
+          list.append(li);
+        }
+        $('imagePreview').append(list);
+      }
       $('save').href = URL.createObjectURL(blob);
       const conflict = Array.from(picker?.files || []).some(f => f.name.toLowerCase() === name);
       $('save').download = conflict ? name.replace('.', '-copy.') : name;
@@ -227,7 +288,7 @@ $('run').onclick = async () => {
     }
     $('output').value = value;
     $('copy').disabled = !value;
-    $('status').textContent = options.find ? (input.split(options.find).length-1) + ' matches' : value ? 'Done' : 'Done · Empty result';
+    $('status').textContent = current.id === 'text.replace' && options.find ? (input.split(options.find).length-1) + ' matches' : value ? 'Done' : 'Done · Empty result';
   } catch (err) {
     if (version !== revision) return;
     $('status').className = 'error';
@@ -279,7 +340,7 @@ document.onkeydown = e => {
   } else if (e.key === 'Escape' && !$('editor').hidden) $('back').click();
   else if (e.target === $('search') && e.key === 'Enter') $('grid').querySelector('.open')?.click();
 };
-for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',PDF:'pdf'})) {
+for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',PDF:'pdf',Files:'file',Web:'globe'})) {
   if (name === 'Text') $('nav').insertAdjacentHTML('beforeend','<small>Categories</small>');
   const btn = document.createElement('button');
   btn.innerHTML = icon(symbol) + name;
