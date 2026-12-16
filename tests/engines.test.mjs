@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 296);
+  assert.equal(registry.length, 356);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -167,12 +167,12 @@ test('image containers parse EXIF orientation and reject corrupt or animated inp
 
   const acTL = Buffer.alloc(8);
   const animatedPng = makeMinimalPNG(4, 4, [pngChunk('acTL', acTL)]);
-  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch','image.sprite'].includes(id))) {
+  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch','image.sprite','image.gif','image.textcard'].includes(id))) {
     const opts = id === 'image.watermark' ? {text: 'x'} : {};
     await assert.rejects(run(id, new Blob([pngExif.subarray(0, 33)]), opts), /Incomplete/);
     await assert.rejects(run(id, new Blob([animatedPng]), opts), /Animated PNG/);
   }
-  for (const id of ['image.compare', 'image.stitch', 'image.sprite']) {
+  for (const id of ['image.compare', 'image.stitch', 'image.sprite', 'image.gif']) {
     await assert.rejects(run(id, [new Blob([pngExif.subarray(0, 33)]), new Blob([pngExif.subarray(0, 33)])]), /Incomplete/);
     await assert.rejects(run(id, [new Blob([animatedPng]), new Blob([animatedPng])]), /Animated PNG/);
   }
@@ -1242,4 +1242,110 @@ test('custom PDF split points take precedence and reject duplicate or unordered 
   const report=await run('archive.inspect',new File([zip.blob],'parts.zip'));
   for (const part of ['001-001','002-004','005-006']) assert.ok(report.includes('pages-'+part+'.pdf'));
   for (const splitAfter of ['2,2','4,3','0','6','1,']) await assert.rejects(run('pdf.split',blob,{splitAfter}),/increasing/);
+});
+
+test('batch 15a: dev.jsonstring, csvcolumns, htmlformat, gitref, urlclean, docker2compose, composeaudit, logparse, placeholder, escape, cipher, pipeline', async () => {
+  const esc = await run('dev.jsonstring', 'Line 1\n"quote"');
+  assert.equal(esc, '"Line 1\\n\\"quote\\""');
+  assert.equal(await run('dev.jsonstring', esc, {mode: 'Unstringify (Decode JSON string → raw text)'}), 'Line 1\n"quote"');
+  await assert.rejects(run('dev.jsonstring', '123', {mode: 'Unstringify (Decode JSON string → raw text)'}), /JSON string/);
+
+  assert.equal(await run('data.csvcolumns', 'a,b\n1,2', {columns: '2, 1, env=prod'}), 'b,a,env\n2,1,prod');
+  const minHtml = await run('dev.htmlformat', '<div> <p>hi</p> <pre>keep  spaces</pre> </div>', {mode: 'Minify HTML'});
+  assert.equal(minHtml, '<div><p>hi</p><pre>keep  spaces</pre></div>');
+  assert.match(await run('dev.gitref', 'bisect', {mode: 'Read-only / Safe only'}), /git bisect start/);
+  const cleaned = await run('web.urlclean', 'https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fdocs%3Futm_source%3Dmail%26id%3D9');
+  assert.match(cleaned, /^https:\/\/example\.com\/docs\?id=9/m);
+  const yaml = await run('dev.docker2compose', 'docker run -d --name api -p 8080:80 -e MODE=prod nginx:alpine');
+  assert.match(yaml, /container_name: api[\s\S]*8080:80/);
+  assert.match(await run('dev.composeaudit', 'services:\n  a:\n    image: alpine:latest\n    privileged: true'), /HIGH L4: privileged: true/);
+  assert.match(await run('dev.logparse', '{"level":"error","msg":"Timeout 99"}\n{"level":"info","msg":"Ready"}'), /ERROR=1, INFO=1[\s\S]*Timeout #/);
+  assert.match(await run('design.placeholder', '', {width: 200, height: 100, label: 'Hero'}), /viewBox="0 0 200 100"[\s\S]*>Hero</);
+  assert.equal(await run('codec.escape', 'a\nb', {mode: 'Unescape string literal'}), 'a\nb');
+  assert.equal(await run('codec.escape', await run('codec.escape', 'a\nb"c'), {mode: 'Unescape string literal'}), 'a\nb"c');
+  assert.equal(await run('codec.cipher', 'Hello', {mode: 'Caesar cipher', shift: 3}), 'Khoor');
+  assert.equal(await run('codec.cipher', 'Abc', {mode: 'Atbash (A ↔ Z)'}), 'Zyx');
+  const pipe = await run('codec.pipeline', '  Hi  ', {recipe: 'trim, uppercase, base64_encode', mode: 'Final output only'});
+  assert.equal(pipe, 'SEk=');
+});
+
+test('batch 15b: filebase64, compress, strings, bulkrename, duplicates, tar, legacyhash, sha3, encrypt, basicauth, secretbox, wifiqr', async () => {
+  const f1 = new File([Buffer.from('hello world')], 'a-1.txt', {type: 'text/plain'});
+  const f2 = new File([Buffer.from('hello world')], 'b-2.txt', {type: 'text/plain'});
+  const b64Out = await run('codec.filebase64', f1);
+  assert.match(b64Out, /data:text\/plain;base64,aGVsbG8gd29ybGQ=/);
+  const backBlob = await run('codec.filebase64', '', {mode: 'Base64 / Data URI → Download file', payload: 'data:text/plain;base64,aGVsbG8gd29ybGQ='});
+  assert.equal(await backBlob.blob.text(), 'hello world');
+
+  const gz = await run('codec.compress', 'Toolveris compress test '.repeat(5));
+  const gzPayload = gz.split('\n\n')[1];
+  assert.equal(await run('codec.compress', gzPayload, {mode: 'GZip decompress (Base64)'}), 'Toolveris compress test '.repeat(5));
+
+  assert.match(await run('files.strings', f1, {minLen: 4}), /0x000000: hello world/);
+  assert.match(await run('files.bulkrename', [f1, f2], {find: 'a-', replace: 'x-'}), /x-1\.txt/);
+  assert.match(await run('files.duplicates', [f1, f2]), /Exact duplicate groups: 1/);
+
+  const tgz = await run('archive.tar', [f1, f2], {mode: 'Create .tar.gz archive'});
+  const tarReport = await run('archive.tar', new File([tgz.blob], 'archive.tar.gz'), {mode: 'Inspect .tar / .tar.gz archive'});
+  assert.match(tarReport, /a-1\.txt[\s\S]*b-2\.txt/);
+
+  assert.match(await run('security.legacyhash', 'abc'), /900150983cd24fb0d6963f7d28e17f72/);
+  assert.equal(await run('security.sha3', '', {mode: 'SHA3-256'}), 'a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a');
+
+  const enc = await run('files.encrypt', f1, {passphrase: 'pass-123'});
+  const dec = await run('files.encrypt', new File([enc.blob], enc.name), {mode: 'Decrypt .tve file → Original', passphrase: 'pass-123'});
+  assert.equal(await dec.blob.text(), 'hello world');
+  await assert.rejects(run('files.encrypt', new File([enc.blob], enc.name), {mode: 'Decrypt .tve file → Original', passphrase: 'wrong'}), /wrong passphrase/);
+
+  const auth = await run('security.basicauth', '', {username: 'ada', password: 'secret'});
+  assert.match(auth, /Basic YWRhOnNlY3JldA==/);
+  assert.match(await run('security.basicauth', 'Authorization: Basic YWRhOnNlY3JldA==', {mode: 'Decode header'}), /Username: ada/);
+
+  const sealed = await run('security.secretbox', 'top secret', {passphrase: 'vault-pass', label: 'k1'});
+  assert.match(await run('security.secretbox', sealed, {mode: 'Unseal encrypted note', passphrase: 'vault-pass'}), /top secret/);
+  const wqr = await run('design.wifiqr', '', {ssid: 'Office;Net', wifiPass: 'p:a,ss', security: 'WPA'});
+  assert.ok(wqr.matrixSize >= 21);
+  assert.ok(wqr.details.some(d => d.includes('WIFI:T:WPA;S:Office\\;Net;')));
+});
+
+test('batch 15c: text lines, lorem, numeronym, fancy, emoji, phone, emaillist and net ip tools', async () => {
+  assert.equal(await run('text.lines', 'a\nb', {prefix: '- ', suffix: '!'}), '- a!\n- b!');
+  assert.equal((await run('text.lorem', '', {mode: 'Words', count: 5})).split(/\s+/).length, 5);
+  assert.match(await run('text.numeronym', 'internationalization\nkubernetes'), /i18n[\s\S]*k8s/);
+  assert.equal(await run('text.fancy', await run('text.fancy', 'Tool1', {mode: 'Mathematical Bold'}), {mode: 'Normalize styled Unicode → ASCII'}), 'Tool1');
+  assert.match(await run('text.emoji', 'check', {mode: 'Search offline emoji & symbol catalog'}), /U\+2705/);
+  assert.match(await run('text.phone', '+92 300 1234567'), /tel:\+923001234567 \| Country: Pakistan/);
+  assert.equal((await run('text.emaillist', 'A.B+tag@gmail.com, ab@gmail.com; bad@')).split('\n')[2], 'ab@gmail.com');
+  assert.match(await run('net.iprange', '192.168.1.0 - 192.168.1.3'), /192\.168\.1\.0\/30/);
+  assert.match(await run('net.ipconvert', '192.0.2.1'), /3221225985[\s\S]*0xc0000201/);
+  assert.match(await run('net.ipv6ula', '00:1a:2b:3c:4d:5e', {mode: 'MAC → Modified EUI-64 Link-Local'}), /fe80::021a:2bff:fe3c:4d5e/);
+  assert.match(await run('net.ipclassify', '10.0.0.1 100.64.0.5 2001:db8::1'), /RFC 1918[\s\S]*CGNAT[\s\S]*Documentation/);
+  assert.match(await run('net.ports', '5432'), /PostgreSQL/);
+});
+
+test('batch 15d & 15e: media errors, htmltable, numwords, age, round, gpa, materials, cagr, fuel, hosts, pathinspect, keycode, browsercaps, sqlparams, mdstrip', async () => {
+  for (const id of ['image.alphacheck','image.colorswap','image.tonemap','image.sharpen','image.roundcorners','image.idphoto','image.cvdsim']) {
+    await assert.rejects(run(id, {size: 12582913}), /12 MiB/);
+  }
+  await assert.rejects(run('image.gif', []), /2 to 12/);
+  await assert.rejects(run('image.textcard', ''), /Enter text/);
+  const wav = new File([audio.encodeWav16(Float32Array.from({length: 1600}, (_, i) => Math.sin(i * 0.2) * 0.4), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const eqOut = await run('audio.eq', wav, {mode: 'Bass Boost'});
+  assert.equal(audio.parseWavBytes(new Uint8Array(await eqOut.blob.arrayBuffer())).frames, 1600);
+
+  assert.match(await run('data.htmltable', '<table><tr><th>K</th><th>V</th></tr><tr><td>x</td><td>1</td></tr></table>'), /\| K \| V \|/);
+  assert.equal(await run('math.numwords', '42195'), 'forty-two thousand one hundred ninety-five');
+  assert.equal(await run('math.numwords', 'minus two hundred and five', {mode: 'English words → Number'}), '-205');
+  assert.match(await run('time.age', '2000-02-29', {targetDate: '2024-02-29'}), /24 years, 0 months, 0 days/);
+  assert.equal(await run('math.round', '2.5, 3.5', {decimals: 0}), '2.5 → 2\n3.5 → 4');
+  assert.match(await run('everyday.gpa', 'Math: 4, A\nArt: 2, B'), /3\.667 \/ 4\.000/);
+  assert.match(await run('everyday.materials', '', {mode: 'Flooring Tile (cm)', length: 3, width: 2, tileCm: 50, waste: 0}), /24 tiles/);
+  assert.match(await run('business.cagr', '', {startVal: 100, endVal: 400, years: 2}), /100\.0000% per year/);
+  assert.match(await run('everyday.fuel', '', {mode: 'Convert economy (L/100km / MPG)', economy: 10, econUnit: 'L/100km'}), /US MPG:\s+23\.52/);
+  assert.match(await run('net.hosts', '127.0.0.1 a.test\n127.0.0.2 a.test'), /CONFLICT L2/);
+  assert.match(await run('dev.pathinspect', '/usr/bin:.:/usr/bin'), /HIGH \(#2\)[\s\S]*\/usr\/bin$/);
+  assert.match(await run('dev.keycode', 'Enter'), /keyCode \/ which: 13/);
+  assert.match(await run('web.browsercaps', ''), /WebCrypto Subtle: Available/);
+  assert.equal((await run('dev.sqlparams', 'SELECT * FROM u WHERE id=$1 AND name=$2', {other: '[42, "O\'Reilly"]'})).split('\n')[1], "SELECT * FROM u WHERE id=42 AND name='O''Reilly'");
+  assert.equal(await run('text.mdstrip', '# Title\nSee [Toolveris](https://example.com) and **bold**.'), 'Title\nSee Toolveris and bold.');
 });

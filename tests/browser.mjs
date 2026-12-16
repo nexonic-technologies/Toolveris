@@ -42,11 +42,17 @@ async function evaluate(expression) {
   return r.result.value;
 }
 const waitForFile = async path => {
-  for (let n=0;n<100 && !existsSync(path);n++) await new Promise(done => setTimeout(done,50));
+  for (let n=0;n<100;n++) {
+    if (existsSync(path)) {
+      const data = readFileSync(path);
+      if (data.length > 0) return data;
+    }
+    await new Promise(done => setTimeout(done,50));
+  }
   assert.ok(existsSync(path), 'Missing download: ' + path);
   return readFileSync(path);
 };
-const timeout = setTimeout(() => child.kill(), 120000);
+const timeout = setTimeout(() => child.kill(), 240000);
 try {
   const {targetId} = await send('Target.createTarget',{url:'about:blank'});
   ({sessionId} = await send('Target.attachToTarget',{targetId,flatten:true}));
@@ -60,43 +66,43 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),296);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),356);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,227);
+    assert.equal(check1,274);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
     assert.equal(check4,9);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra3'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check5 = await evaluate('('+smokeExtra3.toString()+')()');
     assert.equal(check5,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra4'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check6 = await evaluate('('+smokeExtra4.toString()+')()');
@@ -105,11 +111,34 @@ try {
       const query='?width='+width+'&phase='+phase;
       await send('Page.navigate',{url:url+query});
       for (let n=0;n<100;n++) {
-        if (await evaluate('location.search === "'+query+'" && document.querySelectorAll(".open").length === 296')) break;
+        if (await evaluate('location.search === "'+query+'" && document.querySelectorAll(".open").length === 356')) break;
         await new Promise(done => setTimeout(done,50));
       }
       assert.equal(await evaluate('('+smokeExtra4.toString()+')("'+phase+'")'),count);
     }
+    for (const [phase, count] of [['b15a', 7], ['b15b', 6]]) {
+      const query='?width='+width+'&phase='+phase;
+      await send('Page.navigate',{url:url+query});
+      for (let n=0;n<100;n++) {
+        if (await evaluate('location.search === "'+query+'" && document.querySelectorAll(".open").length === 356')) break;
+        await new Promise(done => setTimeout(done,50));
+      }
+      assert.equal(await evaluate('('+smokeBatch15.toString()+')("'+phase+'")'), count);
+    }
+    for (const pngName of ['alpha-check.png','color-swapped.png','tonemapped.png','sharpened.png','rounded.png','id-photo.png','cvd-sim.png','text-card.png','wifi-qr.png']) {
+      const p = await waitForFile(resolve(folder, pngName));
+      assert.equal(p.readUInt32BE(0), 0x89504e47);
+    }
+    const gifFile = await waitForFile(resolve(folder, 'animated.gif'));
+    assert.equal(gifFile.toString('ascii', 0, 6), 'GIF89a');
+    const eqWav = await waitForFile(resolve(folder, 'equalized.wav'));
+    assert.equal(eqWav.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(eqWav.toString('ascii', 8, 12), 'WAVE');
+    const tarGzFile = await waitForFile(resolve(folder, 'archive.tar.gz'));
+    assert.equal(tarGzFile[0], 0x1f);
+    assert.equal(tarGzFile[1], 0x8b);
+    const tveFile = await waitForFile(resolve(folder, 'abc.txt.tve'));
+    assert.equal(tveFile.toString('ascii', 0, 4), 'TVE1');
     for (const kind of ['trim','key','matte','dither','levels','balance','median','reflection','repeat','splash']) {
       const png = await waitForFile(resolve(folder,kind+'.png'));
       assert.equal(png.readUInt32BE(0),0x89504e47);
@@ -229,7 +258,7 @@ try {
     const pdfQuery='?width='+width+'&phase=pdf';
     await send('Page.navigate',{url:url+pdfQuery});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "'+pdfQuery+'" && document.querySelectorAll(".open").length === 296')) break;
+      if (await evaluate('location.search === "'+pdfQuery+'" && document.querySelectorAll(".open").length === 356')) break;
       await new Promise(done=>setTimeout(done,50));
     }
     assert.equal(await evaluate('('+smokePages.toString()+')("'+pdfSource+'")'),8);
@@ -507,7 +536,50 @@ async function smoke() {
     ["Battery Wh & runtime estimator", "", "18.50 Wh"],
     ["Group bill & debt settlement splitter", "A: 12\nB: 0", "B pays A: 6.00"],
     ["Unicode ASCII box frame generator", "Hi", "│ Hi │"],
-    ['Delimited column & field slicer','a,b\n1,2','a\n1']
+    ['Delimited column & field slicer','a,b\n1,2','a\n1'],
+    ["JSON string escape / unescape", "a\nb", "\"a\\nb\""],
+    ["CSV column reorder & insert", "a,b\n1,2", "a,b\n1,2"],
+    ["HTML beautifier & safe minifier", "<div><p>hi</p></div>", "  <p>\n    hi\n  </p>"],
+    ["Git command reference & safety guide", "status", "git status -sb"],
+    ["SafeLinks unwrap & tracker stripper", "https://example.com/?utm_source=x&ok=1", "https://example.com/?ok=1"],
+    ["Docker run to Compose converter", "docker run -p 80:80 nginx", "image: nginx"],
+    ["Compose YAML security & reliability linter", "services:\n  a:\n    image: alpine:latest", "Unpinned image tag"],
+    ["Structured log & stack trace analyzer", "ERROR fail", "ERROR=1"],
+    ["SVG placeholder image builder", "", "viewBox=\"0 0 640 360\""],
+    ["Code & shell string escape / unescape", "a\nb", "a\\nb"],
+    ["Caesar, Atbash & Vigenère ciphers", "ABC", "DEF"],
+    ["Composable transform recipe runner", " HI ", "aGk="],
+    ["GZip, Zlib & Raw Deflate codec", "Toolveris", "Format: gzip"],
+    ["Legacy MD5 & SHA-1 checksums", "abc", "900150983cd24fb0d6963f7d28e17f72"],
+    ["SHA-3 & Keccak-256 FIPS 202 hasher", "", "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a"],
+    ["HTTP Basic Auth header codec", "", "Basic dXNlcjo="],
+    ["Passphrase-sealed encrypted note", "hi", "BEGIN TOOLVERIS ENCRYPTED NOTE"],
+    ["Batch line prefix, shuffle & truncate", "a", "a"],
+    ["Offline Lorem Ipsum generator", "", "Lorem"],
+    ["Numeronym abbreviation generator", "internationalization", "i18n"],
+    ["Unicode typographic text styler", "A", "𝐀"],
+    ["Emoji, technical symbol & codepoint guide", "A", "U+0041"],
+    ["International E.164 phone parser", "+92 300 1234567", "Pakistan"],
+    ["Email list normalizer & deduplicator", "A+1@gmail.com", "a@gmail.com"],
+    ["IPv4 range <-> CIDR block splitter", "192.168.1.0/24", "Addresses: 256"],
+    ["IPv4 multi-notation converter", "192.0.2.1", "0xc0000201"],
+    ["IPv6 ULA & EUI-64 address builder", "", "fd"],
+    ["IPv4 & IPv6 special-use RFC classifier", "10.0.0.1", "Private RFC 1918"],
+    ["Well-known TCP/UDP ports reference", "443", "HTTPS"],
+    ["HTML <table> <-> Markdown / CSV / JSON", "<table><tr><th>A</th></tr><tr><td>1</td></tr></table>", "| A |"],
+    ["Numbers <-> English words converter", "42", "forty-two"],
+    ["Exact calendar age & date difference", "2000-01-01", "Total days:"],
+    ["Batch precision & Banker's rounding", "2.5", "2.50"],
+    ["Weighted GPA & grade point calculator", "Math: 3, A", "4.000"],
+    ["Paint & flooring tile coverage estimator", "", "Estimated paint"],
+    ["CAGR & monthly SIP growth estimator", "", "CAGR:"],
+    ["Trip fuel cost & economy converter", "", "Fuel required:"],
+    ["/etc/hosts linter, deduplicator & builder", "127.0.0.1 localhost", "Status: Clean"],
+    ["Shell PATH deduplicator & safety check", "/bin:/usr/bin", "/bin:/usr/bin"],
+    ["Keyboard event, keyCode & code lookup", "Enter", "13"],
+    ["Offline runtime & media capabilities report", "", "WebCrypto Subtle: Available"],
+    ["SQL ? / $1 / :name parameter binder", "SELECT $1", "SELECT 7"],
+    ["Markdown to clean plain text stripper", "# H", "H"]
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
@@ -518,14 +590,15 @@ async function smoke() {
         : name === 'SemVer range matcher' ? '^1.0.0' : name === 'Offline template renderer' ? '{"name":"Ada"}'
         : name === 'Set operations & Jaccard' ? 'b\nc' : name === 'Text similarity & edit distance' ? 'sitting'
         : name === 'RFC 6570 URI template expander' ? '{"id":42}' : name === 'RFC 7396 JSON Merge Patch' ? '{"b":2}'
-        : name === '3D vector dot & cross product' ? '0,1,0' : 'a\nc');
+        : name === '3D vector dot & cross product' ? '0,1,0' : name === 'SQL ? / $1 / :name parameter binder' ? '[7]' : 'a\nc');
     }
     if (get('find')) { set('find','l'); set('replacement','X'); }
     if (get('pattern')) { set('pattern', name === 'Regex capture find & replace' ? 'a(\\d)' : '\\d+'); if (get('replacement')) set('replacement','X$1'); }
     if (get('val') && name === 'Filter & sort CSV rows') set('val','b');
     if (get('query')) set('query','err');
     if (get('secret')) set('secret', name === 'Verify TOTP' ? 'GEZDGNBVGY3TQOJQ' : 'my-secret');
-    if (get('password')) set('password','correct-horse-battery');
+    if (get('password')) set('password', name === 'HTTP Basic Auth header codec' ? '' : 'correct-horse-battery');
+    if (get('passphrase')) set('passphrase','secret-box');
     if (get('ikm')) set('ikm','ikm-secret');
     if (get('baseUrl')) set('baseUrl','https://example.com/');
     if (get('testPath')) set('testPath','/private');
@@ -617,7 +690,21 @@ async function smoke() {
   check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(), 'QR code');
   click('save');
   click('back');
-  return cases.length + 7;
+
+  for (const [name, setupFn, expected] of [
+    ['File <-> Base64 & Data URI codec', () => setFiles([textFile]), 'data:text/plain;base64,YWJj'],
+    ['Extract readable strings from binary', () => { setFiles([textFile]); set('minLen', '3'); }, '0x000000: abc'],
+    ['Bulk file rename preview & scripts', () => { setFiles([textFile]); set('find', 'a'); set('replace', 'z'); }, 'zbc.txt'],
+    ['Exact SHA-256 duplicate & magic finder', () => setFiles([textFile, new File([new TextEncoder().encode('abc')], 'copy.txt')]), 'Exact duplicate groups: 1']
+  ]) {
+    openTool(name);
+    setupFn();
+    click('run');
+    while (get('run').disabled) await new Promise(done => setTimeout(done, 5));
+    check(get('output').value.includes(expected) && fits(), name);
+    click('back');
+  }
+  return cases.length + 11;
 }
 
 async function smokeMedia() {
@@ -1187,4 +1274,64 @@ async function smokePages(encoded) {
     tested++;
   }
   return tested;
+}
+
+async function smokeBatch15(phase) {
+  const get = id => document.getElementById(id);
+  const click = id => get(id).click();
+  const set = (id, value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event('input', {bubbles: true}));
+  };
+  const check = (ok, name) => { if (!ok) throw Error(name + ' ' + get('status').textContent); };
+  const fits = () => document.documentElement.scrollWidth <= innerWidth;
+  const openTool = name => {
+    set('search', name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item, name + ' missing');
+    item.click();
+  };
+  const setFiles = files => {
+    const dt = new DataTransfer();
+    for (const f of files) dt.items.add(f);
+    get('file').files = dt.files;
+  };
+  const c = document.createElement('canvas');
+  c.width = 24; c.height = 18;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#315bdd'; ctx.fillRect(0, 0, 12, 18);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(12, 0, 12, 18);
+  const imgFile = new File([await new Promise(d => c.toBlob(d))], 'sample.png', {type: 'image/png'});
+  ctx.fillStyle = '#087360'; ctx.fillRect(0, 0, 24, 18);
+  const imgFile2 = new File([await new Promise(d => c.toBlob(d))], 'sample2.png', {type: 'image/png'});
+  const wavFile = new File([audioTools.encodeWav16(Float32Array.from({length: 1600}, (_, i) => Math.sin(i * 0.25) * 0.4), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const textFile = new File([new TextEncoder().encode('abc')], 'abc.txt', {type: 'text/plain'});
+
+  const list = phase === 'b15a' ? [
+    ['Alpha transparency & halo auditor', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')],
+    ['Color replacement by tolerance', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')],
+    ['Gamma, shadows & warmth tone curve', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')],
+    ['Unsharp mask image sharpener', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')],
+    ['Rounded corners & circle avatar crop', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')],
+    ['Passport / ID photo & 4×6 sheet', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')],
+    ['Color blindness vision simulator', () => setFiles([imgFile]), () => document.querySelector('#imagePreview canvas')]
+  ] : [
+    ['Animated GIF89a maker', () => setFiles([imgFile, imgFile2]), () => get('save').download === 'animated.gif' && document.querySelector('#imagePreview canvas')],
+    ['5-band WAV graphic equalizer', () => setFiles([wavFile]), () => document.querySelector('#imagePreview audio')],
+    ['Styled quote & snippet PNG card maker', () => set('input', 'Toolveris offline works everywhere'), () => document.querySelector('#imagePreview canvas')],
+    ['Wi-Fi, vCard & event QR code builder', () => set('wifiPass', 'secretwifi'), () => document.querySelector('#imagePreview canvas')],
+    ['TAR & .tar.gz builder / inspector', () => setFiles([textFile]), () => get('save').download === 'archive.tar.gz'],
+    ['Authenticated file AES-256-GCM lock', () => { setFiles([textFile]); set('passphrase', 'lock-123'); }, () => get('save').download === 'abc.txt.tve']
+  ];
+
+  for (const [name, setupFn, verifyFn] of list) {
+    openTool(name);
+    setupFn();
+    click('run');
+    while (get('run').disabled) await new Promise(d => setTimeout(d, 5));
+    check(!get('save').hidden && verifyFn() && fits(), name);
+    click('save');
+    click('back');
+  }
+  return list.length;
 }

@@ -203,7 +203,45 @@ const modes = {
   'data.ndjsonfilter':['Equals (=)','Not equals (!=)','Contains','Greater than (>)','Less than (<)','Exists (non-null)'],
   'web.permissions':['Build Permissions-Policy header','Audit header'],
   'math.sequences':['Arithmetic (a + (n-1)d)','Geometric (a × r^(n-1))','Fibonacci-like (f0, f1)'],
-  'text.box':['Single line (┌─┐)','Double line (╔═╗)','Rounded (╭─╮)','Heavy (┏━┓)','ASCII (+-+)']
+  'text.box':['Single line (┌─┐)','Double line (╔═╗)','Rounded (╭─╮)','Heavy (┏━┓)','ASCII (+-+)'],
+  'dev.jsonstring':['Stringify (Escape text → JSON string)','Unstringify (Decode JSON string → raw text)'],
+  'dev.htmlformat':['Format (2 spaces)','Format (4 spaces)','Minify HTML'],
+  'dev.gitref':['All commands','Read-only / Safe only'],
+  'design.placeholder':['Minimal solid','Crosshair & border'],
+  'codec.escape':['Escape (JS / C / Python)','Escape Shell POSIX ($\'...\')','Unescape string literal'],
+  'codec.cipher':['Caesar cipher','Atbash (A ↔ Z)','Vigenère Encode','Vigenère Decode','Caesar brute-force (all 25 shifts)'],
+  'codec.pipeline':['Run recipe steps','Final output only','Export recipe JSON'],
+  'codec.filebase64':['File → Data URI & Base64','Base64 / Data URI → Download file'],
+  'codec.compress':['GZip compress → Base64','GZip decompress (Base64)','Zlib compress → Base64','Zlib decompress (Base64)','Raw Deflate compress → Base64','Raw Deflate decompress (Base64)'],
+  'files.bulkrename':['Literal replace','Regex replace'],
+  'archive.tar':['Create .tar.gz archive','Create uncompressed .tar','Inspect .tar / .tar.gz archive'],
+  'security.legacyhash':['Both MD5 & SHA-1','MD5 only','SHA-1 only'],
+  'security.sha3':['SHA3-256','SHA3-224','SHA3-384','SHA3-512','Keccak-256 (original)'],
+  'files.encrypt':['Encrypt file → .tve (AES-256-GCM)','Decrypt .tve file → Original'],
+  'security.basicauth':['Encode header','Decode header'],
+  'security.secretbox':['Seal secret envelope','Unseal encrypted note'],
+  'design.wifiqr':['Wi-Fi network (WPA/WPA2)','vCard contact','Custom structured QR'],
+  'text.lines':['Add prefix & suffix','Reverse line order','Shuffle lines (random)','Trim edges & collapse spaces','Number lines','Repeat text N times','Truncate lines'],
+  'text.lorem':['Paragraphs (plain text)','HTML <p> blocks','Sentences','Words','Markdown bullets'],
+  'text.numeronym':['Single token per line','Preserve multi-word spacing'],
+  'text.fancy':['Mathematical Bold','Mathematical Italic','Mathematical Monospace','Mathematical Sans Bold','Fullwidth (ＡＢＣ)','Circled (ⒶⒷⒸ)','Upside down (flip)','Normalize styled Unicode → ASCII'],
+  'text.emoji':['Inspect pasted characters (code points & HTML)','Search offline emoji & symbol catalog'],
+  'text.emaillist':['Strip Gmail dots & +tags','Keep +tags verbatim'],
+  'net.ipv6ula':['Random RFC 4193 ULA prefix (fd00::/8)','MAC → Modified EUI-64 Link-Local'],
+  'image.alphacheck':['Checkerboard alpha preview','Highlight semi-transparent halo (magenta)'],
+  'image.roundcorners':['Rounded rectangle','Circle avatar (1:1)'],
+  'image.idphoto':['4×6 Print Sheet — US 2×2" (4 copies)','Single US Passport (2×2 in · 600×600)','Single Schengen / UK (35×45 mm · 413×531)','4×6 Print Sheet — 35×45mm (6 copies)'],
+  'image.cvdsim':['Deuteranopia (no M-cones)','Protanopia (no L-cones)','Tritanopia (no S-cones)','Achromatopsia (monochrome)'],
+  'audio.eq':['Vocal Clarity','Bass Boost','Podcast Warmth','Treble Air','Custom slider gains'],
+  'data.htmltable':['HTML <table> → Markdown','HTML <table> → CSV','HTML <table> → JSON','CSV → HTML <table>'],
+  'math.numwords':['Number → English words','English words → Number'],
+  'math.round':['Half-Even (Banker\'s rounding)','Half-Up (standard)','Floor (toward -∞)','Ceil (toward +∞)','Truncate (toward 0)','Significant figures'],
+  'everyday.materials':['Wall Paint (metric m²)','Flooring Tile (cm)'],
+  'business.cagr':['CAGR (Compound Annual Growth Rate)','SIP Monthly Plan'],
+  'everyday.fuel':['Trip Fuel & Cost Split','Convert economy (L/100km / MPG)'],
+  'net.hosts':['Audit & normalize','Normalize only'],
+  'dev.pathinspect':['POSIX (:)','Windows (;)','Newline list'],
+  'image.textcard':['Ocean Blue','Emerald Slate','Paper Light','Night Charcoal']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -237,7 +275,14 @@ function catalog() {
     const pin = document.createElement('button');
     const open = document.createElement('button');
     open.className = 'open';
-    open.innerHTML = '<span class="symbol ' + t.category + '">' + icon(t.icon) + '</span><strong>' + t.display_name + '</strong><small>' + t.capability_definition + '</small>';
+    const badge = document.createElement('span');
+    badge.className = 'symbol ' + t.category;
+    badge.innerHTML = icon(t.icon);
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = t.display_name;
+    const descEl = document.createElement('small');
+    descEl.textContent = t.capability_definition;
+    open.append(badge, titleEl, descEl);
     open.onclick = () => { lastButton = open; edit(t); };
     pin.className = 'pin';
     pin.innerHTML = icon('star');
@@ -287,7 +332,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity','dev.uritemplate','dev.jsonmerge','math.vector','dev.glob','math.haversine'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity','dev.uritemplate','dev.jsonmerge','math.vector','dev.glob','math.haversine','dev.sqlparams'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -309,7 +354,8 @@ function edit(tool) {
     'dev.jsonmerge':['Target JSON (A)','JSON Merge Patch (B)'],
     'math.vector':['Vector A (x, y, z)','Vector B (x, y, z)'],
     'dev.glob':['Glob patterns (one per line)','File paths (one per line)'],
-    'math.haversine':['Point A (lat, lon) or 2 lines','Point B (lat, lon, optional)']
+    'math.haversine':['Point A (lat, lon) or 2 lines','Point B (lat, lon, optional)'],
+    'dev.sqlparams':['Parameterized SQL (use ?, $1, or :name)','Parameters JSON array or object']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -332,23 +378,23 @@ function edit(tool) {
   };
   const id = tool.id;
   const printPrompt = id.startsWith('pdf.') && printTools.prompts[id.slice(4)];
-  const mediaTool = Object.hasOwn(photoTools.handlers,id) || Object.hasOwn(printTools.handlers,id) || Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split','image.channel','image.halftone'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter','audio.pan','audio.tremolo'].includes(id);
-  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
-  const multi = ['pdf.proof','pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
+  const mediaTool = Object.hasOwn(photoTools.handlers,id) || Object.hasOwn(printTools.handlers,id) || Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split','image.channel','image.halftone','image.alphacheck','image.colorswap','image.tonemap','image.sharpen','image.roundcorners','image.idphoto','image.cvdsim','image.gif'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter','audio.pan','audio.tremolo','audio.eq'].includes(id);
+  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || ['codec.filebase64','files.strings','files.bulkrename','files.duplicates','archive.tar','files.encrypt'].includes(id) || audioFileTool;
+  const multi = ['pdf.proof','pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite','files.bulkrename','files.duplicates','archive.tar','image.gif'].includes(id);
   const pageTool=Object.hasOwn(pageTools.handlers,id);
-  const previewOnly = pageTool || mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep','audio.pan','audio.tremolo'].includes(id);
+  const previewOnly = pageTool || mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep','audio.pan','audio.tremolo','audio.eq','files.encrypt'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
     id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' || id === 'design.radius' || id === 'design.spacing' ||
-    id === 'design.filters' || id === 'design.clippath' || id === 'design.focusring' || id === 'design.scrollbar' || id === 'design.skeleton' ||
-    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
-    id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
+    id === 'design.filters' || id === 'design.clippath' || id === 'design.focusring' || id === 'design.scrollbar' || id === 'design.skeleton' || id === 'design.placeholder' ||
+    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' || id === 'files.strings' || id === 'files.duplicates' || id === 'archive.tar' ||
+    id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'security.basicauth' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
     id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' || id === 'math.distribution' || id === 'math.sequences' ||
-    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'eng.kinematics' || id === 'eng.battery' || id === 'everyday.pace' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
-  $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
-  $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
-  if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
+    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'eng.kinematics' || id === 'eng.battery' || id === 'everyday.pace' || id === 'everyday.materials' || id === 'everyday.fuel' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'business.cagr' || id === 'web.opengraph' || id === 'web.browsercaps' || id === 'text.lorem';
+  $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode' || id === 'design.wifiqr' || id === 'image.textcard');
+  $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode' || id === 'design.wifiqr' || id === 'image.textcard';
+  if (id === 'design.qr' || id === 'design.barcode' || id === 'design.wifiqr' || id === 'image.textcard') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
   if (pageTool) {
     const picker=field('file',id==='pdf.merge'?'Choose 2–12 PDFs':'Choose a PDF','file','');
     picker.accept='.pdf,application/pdf';
@@ -445,6 +491,7 @@ function edit(tool) {
     const picker = field('file',multi?'Choose files':audioFileTool?'Choose a WAV file':id==='security.sri'?'Optional file':'Choose a file','file','');
     picker.multiple = multi;
     if (id === 'archive.inspect') picker.accept = '.zip,application/zip';
+    if (id === 'archive.tar') picker.accept = '.tar,.tar.gz,.tgz,application/x-tar,application/gzip';
     if (audioFileTool) picker.accept = '.wav,audio/wav,audio/x-wav';
   }
   const labels = {
@@ -493,9 +540,126 @@ function edit(tool) {
     'dev.ddl2ts':'Output','dev.mdtoc':'List style','codec.hexdump':'Direction',
     'codec.polyline':'Direction','dev.notices':'Output','dev.jsonpaths':'Null handling',
     'data.csvprofile':'Delimiter','data.ndjsonfilter':'Predicate','web.permissions':'Action',
-    'math.sequences':'Sequence type','text.box':'Frame style'
+    'math.sequences':'Sequence type','text.box':'Frame style',
+    'dev.jsonstring':'Action','dev.htmlformat':'Formatting','dev.gitref':'Filter',
+    'design.placeholder':'Style','codec.escape':'Mode','codec.cipher':'Cipher',
+    'codec.pipeline':'Run mode','codec.filebase64':'Action','codec.compress':'Algorithm & action',
+    'files.bulkrename':'Match mode','archive.tar':'Action','security.legacyhash':'Algorithms',
+    'security.sha3':'Digest variant','files.encrypt':'Action','security.basicauth':'Action',
+    'security.secretbox':'Action','design.wifiqr':'Payload type','text.lines':'Line operation',
+    'text.lorem':'Output format','text.numeronym':'Grouping','text.fancy':'Style',
+    'text.emoji':'Mode','text.emaillist':'Gmail & +tag handling','net.ipv6ula':'Generator',
+    'image.alphacheck':'Inspection view','image.roundcorners':'Shape','image.idphoto':'Print format',
+    'image.cvdsim':'Vision simulation','audio.eq':'Preset / gains','data.htmltable':'Conversion',
+    'math.numwords':'Direction','math.round':'Rounding mode','everyday.materials':'Project type',
+    'business.cagr':'Calculation','everyday.fuel':'Mode','net.hosts':'Mode',
+    'dev.pathinspect':'Output separator','image.textcard':'Card theme'
   };
   if (modes[id]) field('mode',id.startsWith('pdf.') ? 'Paper' : labels[id] || 'Format','select',modes[id]);
+  if (id === 'data.csvcolumns') {
+    field('columns','Column list (name/# or header=value)','text','1, 2');
+    field('sep','Delimiter','select',['Comma (,)','Semicolon (;)','Tab (TSV)']);
+  }
+  if (id === 'design.placeholder') {
+    field('width','Width (px)','number','640');
+    field('height','Height (px)','number','360');
+    field('bgColor','Background color','color','#e2e8f0');
+    field('fgColor','Text color','color','#334155');
+    field('label','Custom caption (optional)','text','');
+  }
+  if (id === 'codec.cipher') {
+    field('shift','Caesar shift (-25 to +25)','number','3');
+    field('key','Vigenère keyword (A–Z)','text','KEY');
+  }
+  if (id === 'codec.pipeline') field('recipe','Pipeline steps (comma-separated)','text','trim, lowercase, base64_encode');
+  if (id === 'files.strings') field('minLen','Minimum characters (3–64)','number','4');
+  if (id === 'files.bulkrename') {
+    field('find','Find text / regex','text','');
+    field('replace','Replace with ({n} = seq)','text','');
+    field('prefix','Filename prefix','text','');
+    field('suffix','Stem suffix','text','');
+    field('startNum','Start sequence #','number','1');
+  }
+  if (id === 'files.encrypt' || id === 'security.secretbox') {
+    field('passphrase','Passphrase (not saved)','password','');
+    if (id === 'security.secretbox') field('label','Optional unencrypted label','text','');
+  }
+  if (id === 'security.basicauth') {
+    field('username','Username (encode)','text','user');
+    field('password','Password (not saved)','password','');
+  }
+  if (id === 'design.wifiqr') {
+    field('ssid','Network SSID or Contact Name','text','Toolveris-Guest');
+    field('security','Security (Wi-Fi)','select',['WPA','WEP','nopass']);
+    field('wifiPass','Wi-Fi password (not saved)','password','');
+    field('hidden','SSID visibility','select',['Visible SSID','Hidden SSID']);
+    field('contactTel','Phone (vCard)','text','');
+    field('contactEmail','Email (vCard)','text','');
+  }
+  if (id === 'text.lines') {
+    field('prefix','Line prefix','text','');
+    field('suffix','Line suffix','text','');
+    field('repeatCount','Repeat N times','number','3');
+    field('maxChars','Truncate length','number','80');
+  }
+  if (id === 'text.lorem') field('count','Count (1–200)','number','3');
+  if (id === 'text.phone') field('defaultCountry','Default country dialing code','text','1');
+  if (id === 'image.colorswap') {
+    field('fromColor','Target color','color','#315bdd');
+    field('toColor','Replacement color','color','#087360');
+    field('tolerance','Color tolerance (0–255)','number','45');
+  }
+  if (id === 'image.tonemap') {
+    field('gamma','Gamma (0.2–4.0)','number','1.0');
+    field('shadows','Shadows (-100 to +100)','number','15');
+    field('highlights','Highlights (-100 to +100)','number','-10');
+    field('warmth','Warmth (-100 to +100)','number','0');
+  }
+  if (id === 'image.sharpen') {
+    field('amount','Sharpen amount (10–400%)','number','120');
+    field('threshold','Noise threshold (0–64)','number','4');
+  }
+  if (id === 'image.roundcorners') field('radius','Corner radius (px)','number','32');
+  if (id === 'image.gif') {
+    field('delayMs','Frame delay (ms)','number','400');
+    field('loopCount','Loop count (0 = forever)','number','0');
+  }
+  if (id === 'audio.eq') {
+    field('g60','60 Hz gain (dB)','number','0');
+    field('g250','250 Hz gain (dB)','number','0');
+    field('g1k','1 kHz gain (dB)','number','0');
+    field('g4k','4 kHz gain (dB)','number','0');
+    field('g10k','10 kHz gain (dB)','number','0');
+  }
+  if (id === 'time.age') field('targetDate','Target date YYYY-MM-DD (blank=today)','text','');
+  if (id === 'math.round') field('decimals','Decimal places / sigfigs','number','2');
+  if (id === 'everyday.materials') {
+    field('length','Room length (m)','number','5');
+    field('width','Room width (m)','number','4');
+    field('height','Wall height (m)','number','2.8');
+    field('openings','Doors & windows area (m²)','number','3.5');
+    field('coats','Paint coats','number','2');
+    field('tileCm','Tile side (cm)','number','60');
+    field('waste','Waste margin (%)','number','10');
+  }
+  if (id === 'business.cagr') {
+    field('startVal','Start value / Monthly SIP','number','10000');
+    field('endVal','End value (CAGR)','number','18500');
+    field('ratePct','Annual return % (SIP)','number','8');
+    field('years','Years','number','5');
+  }
+  if (id === 'everyday.fuel') {
+    field('distanceKm','Trip distance (km)','number','350');
+    field('economy','Fuel consumption / economy','number','7.2');
+    field('econUnit','Input economy unit','select',['L/100km','km/L','US MPG','UK MPG']);
+    field('pricePerL','Fuel price per liter','number','1.45');
+    field('riders','Split between (people)','number','2');
+  }
+  if (id === 'image.textcard') {
+    field('width','Width (px)','number','960');
+    field('height','Height (px)','number','540');
+    field('subtitle','Attribution / footer (optional)','text','');
+  }
   if (id==='pdf.poster') {
     const span=field('span','Poster span (2–3 sheets)','number','2');
     span.min='2'; span.max='3';
@@ -1140,7 +1304,7 @@ $('run').onclick = async () => {
   if (!$('otherWrap').hidden) options.other = $('other').value;
   const picker = $('file');
   let input = options.foreground || $('input').value;
-  if (picker && (current.id !== 'security.sri' || picker.files.length))
+  if (picker && (!['security.sri','codec.filebase64','files.bulkrename'].includes(current.id) || picker.files.length))
     input = picker.multiple ? Array.from(picker.files) : picker.files[0];
   if ($('documentText')) input = $('documentText').value;
   options.check = () => { if (revision !== version) throw Error('Canceled'); };
@@ -1150,6 +1314,7 @@ $('run').onclick = async () => {
     const value = await processTool(current.id, input, options);
     if (version !== revision) return;
     if (value && typeof value === 'object' && value.blob) {
+      $('imagePreview').hidden = false;
       const {canvas,blob,name,summary} = value;
       if (canvas) $('imagePreview').append(canvas);
       if (value.audio) {

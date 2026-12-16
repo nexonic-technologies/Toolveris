@@ -10826,5 +10826,2186 @@
     "maturity": "engine_tested",
     "limitations": "Reports crop box dimensions in points before display rotation.",
     "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.jsonstring",
+    "display_name": "JSON string escape / unescape",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Escape multi-line raw text into a quoted JSON string literal or decode an escaped JSON string back to plain text.",
+    "aliases": [
+      "json stringify",
+      "unescape json string"
+    ],
+    "tags": [
+      "developer",
+      "json"
+    ],
+    "input_schema": "Raw text or quoted JSON string literal",
+    "output_schema": "Escaped JSON string or unescaped raw text",
+    "engine_id": "dev.jsonstring",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Handles valid UTF-8 strings up to 256 KiB.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "data.csvcolumns",
+    "display_name": "CSV column reorder & insert",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Select, reorder, drop, duplicate, or append constant columns across CSV or TSV datasets.",
+    "aliases": [
+      "csv select columns",
+      "insert csv column"
+    ],
+    "tags": [
+      "developer",
+      "csv",
+      "data"
+    ],
+    "input_schema": "CSV/TSV data and comma-separated column names, indices, or header=val",
+    "output_schema": "Reordered CSV/TSV dataset",
+    "engine_id": "data.csvcolumns",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Does not evaluate row formulas.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.htmlformat",
+    "display_name": "HTML beautifier & safe minifier",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Format HTML markup with deterministic indentation or minify HTML while preserving pre, script, style, and textarea blocks.",
+    "aliases": [
+      "format html",
+      "minify html"
+    ],
+    "tags": [
+      "developer",
+      "web"
+    ],
+    "input_schema": "HTML fragment or document and indent mode",
+    "output_schema": "Formatted or minified HTML markup",
+    "engine_id": "dev.htmlformat",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Respects HTML5 void elements; does not execute embedded scripts.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.gitref",
+    "display_name": "Git command reference & safety guide",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Search common Git CLI workflows with read-only, history-rewriting, and destructive flags highlighted.",
+    "aliases": [
+      "git cheat sheet",
+      "git safety"
+    ],
+    "tags": [
+      "developer",
+      "cli",
+      "git"
+    ],
+    "input_schema": "Search keyword and safety filter",
+    "output_schema": "Annotated Git commands with safety classification",
+    "engine_id": "dev.gitref",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Reference guide only; does not execute Git commands.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "web.urlclean",
+    "display_name": "SafeLinks unwrap & tracker stripper",
+    "category": "Web",
+    "icon": "link",
+    "capability_definition": "Decode Microsoft SafeLinks, Google redirects, and Proofpoint URLDefense links while stripping utm_*, fbclid, gclid, and ad-tracking parameters.",
+    "aliases": [
+      "clean tracking url",
+      "safelink decoder"
+    ],
+    "tags": [
+      "web",
+      "privacy",
+      "url"
+    ],
+    "input_schema": "One or more wrapped or tracking URLs",
+    "output_schema": "Unwrapped canonical URLs and summary of stripped parameters",
+    "engine_id": "web.urlclean",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Operates purely offline without following HTTP redirects.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.docker2compose",
+    "display_name": "Docker run to Compose converter",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Translate docker run flags (-p, -v, -e, --name, --restart, --network) into compose.yaml YAML.",
+    "aliases": [
+      "docker run to yaml",
+      "compose converter"
+    ],
+    "tags": [
+      "developer",
+      "docker",
+      "devops"
+    ],
+    "input_schema": "Single docker run CLI invocation",
+    "output_schema": "Generated compose.yaml service definition",
+    "engine_id": "dev.docker2compose",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Covers common runtime flags; review generated file before deploying.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.composeaudit",
+    "display_name": "Compose YAML security & reliability linter",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Audit compose.yaml files for privileged mode, docker.sock mounts, host networking, unpinned :latest tags, and hardcoded credentials.",
+    "aliases": [
+      "docker compose linter",
+      "compose security"
+    ],
+    "tags": [
+      "developer",
+      "docker",
+      "security"
+    ],
+    "input_schema": "compose.yaml or docker-compose.yml contents",
+    "output_schema": "Severity-tagged findings and hardening suggestions",
+    "engine_id": "dev.composeaudit",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Static heuristic audit; does not run docker compose config.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.logparse",
+    "display_name": "Structured log & stack trace analyzer",
+    "category": "Developer",
+    "icon": "lines",
+    "capability_definition": "Parse JSON lines and text logs, fold multi-line stack traces, tabulate severity/HTTP counts, and rank recurring error signatures.",
+    "aliases": [
+      "log analyzer",
+      "stack trace grouper"
+    ],
+    "tags": [
+      "developer",
+      "logs",
+      "observability"
+    ],
+    "input_schema": "NDJSON or plain server log excerpt",
+    "output_schema": "Event counts, HTTP status buckets, and grouped error signatures",
+    "engine_id": "dev.logparse",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Analyzes pasted logs up to 256 KiB.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "design.placeholder",
+    "display_name": "SVG placeholder image builder",
+    "category": "Design",
+    "icon": "image",
+    "capability_definition": "Generate crisp SVG placeholder graphics and data URIs with custom width, height, caption, colors, and crosshair guide.",
+    "aliases": [
+      "svg dummy image",
+      "wireframe placeholder"
+    ],
+    "tags": [
+      "design",
+      "svg",
+      "ui"
+    ],
+    "input_schema": "Width, height, colors, optional caption, and style",
+    "output_schema": "Inline SVG markup and UTF-8 data URI",
+    "engine_id": "design.placeholder",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Dimensions supported from 16 to 4096 px.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "codec.escape",
+    "display_name": "Code & shell string escape / unescape",
+    "category": "Developer",
+    "icon": "hash",
+    "capability_definition": "Escape or unescape string literals for JavaScript/JSON/C/Python double-quoted literals or POSIX shell $'...' syntax.",
+    "aliases": [
+      "escape string literal",
+      "unescape backslash"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "Raw text or escaped literal",
+    "output_schema": "Escaped or decoded text",
+    "engine_id": "codec.escape",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Preserves Unicode code points cleanly.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "codec.cipher",
+    "display_name": "Caesar, Atbash & Vigenère ciphers",
+    "category": "Text",
+    "icon": "hash",
+    "capability_definition": "Encode or decode educational classical substitution ciphers with custom shifts, Vigenère keys, and 25-shift Caesar brute-force view.",
+    "aliases": [
+      "caesar cipher",
+      "vigenere cipher",
+      "atbash"
+    ],
+    "tags": [
+      "text",
+      "cipher",
+      "education"
+    ],
+    "input_schema": "Plaintext or ciphertext plus cipher parameters",
+    "output_schema": "Transformed text or 25-shift table",
+    "engine_id": "codec.cipher",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "For classical cryptography and puzzles only; not secure encryption.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "codec.pipeline",
+    "display_name": "Composable transform recipe runner",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Chain up to 20 offline string, encoding, hashing, formatting, and sorting steps sequentially with per-step trace and JSON recipe export.",
+    "aliases": [
+      "text recipe",
+      "cyber pipeline",
+      "transform chain"
+    ],
+    "tags": [
+      "developer",
+      "automation",
+      "codec"
+    ],
+    "input_schema": "Input text and comma/JSON list of pipeline operations",
+    "output_schema": "Step trace and transformed output or JSON recipe",
+    "engine_id": "codec.pipeline",
+    "implementation_path": "src/batch15a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Runs deterministic built-in operations locally.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "codec.filebase64",
+    "display_name": "File <-> Base64 & Data URI codec",
+    "category": "Files",
+    "icon": "file",
+    "capability_definition": "Convert uploaded local files up to 4 MiB to RFC 2397 Data URIs and Base64, or decode pasted Base64/Data URIs back to downloadable files.",
+    "aliases": [
+      "image to base64",
+      "data uri decoder"
+    ],
+    "tags": [
+      "files",
+      "codec",
+      "base64"
+    ],
+    "input_schema": "Local file up to 4 MiB or pasted Data URI / Base64",
+    "output_schema": "Data URI + Base64 text or detected binary download",
+    "engine_id": "codec.filebase64",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 4194304
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Size limited to 4 MiB for text Data URI responsiveness.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "codec.compress",
+    "display_name": "GZip, Zlib & Raw Deflate codec",
+    "category": "Developer",
+    "icon": "archive",
+    "capability_definition": "Compress UTF-8 text via browser CompressionStream or decompress Base64 gzip/zlib/deflate payloads with size delta stats.",
+    "aliases": [
+      "gzip compress",
+      "deflate decompress"
+    ],
+    "tags": [
+      "developer",
+      "codec",
+      "compression"
+    ],
+    "input_schema": "UTF-8 text (compress) or Base64 bytes (decompress)",
+    "output_schema": "Base64 compressed output or decompressed UTF-8 text",
+    "engine_id": "codec.compress",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses browser CompressionStream / DecompressionStream.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "files.strings",
+    "display_name": "Extract readable strings from binary",
+    "category": "Files",
+    "icon": "file",
+    "capability_definition": "Scan uploaded binary files up to 16 MiB locally for printable ASCII sequences with byte offsets.",
+    "aliases": [
+      "unix strings",
+      "binary strings extractor"
+    ],
+    "tags": [
+      "files",
+      "developer",
+      "security"
+    ],
+    "input_schema": "Binary file and minimum sequence length (3-64)",
+    "output_schema": "Offset-indexed printable sequences (capped at 2000 matches)",
+    "engine_id": "files.strings",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Matches printable ASCII sequences; caps output at 2,000 lines.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "files.bulkrename",
+    "display_name": "Bulk file rename preview & scripts",
+    "category": "Files",
+    "icon": "sort",
+    "capability_definition": "Preview collision-safe literal or regex bulk renames with sequence numbering across selected files and generate mv / PowerShell scripts.",
+    "aliases": [
+      "batch rename files",
+      "regex rename preview"
+    ],
+    "tags": [
+      "files",
+      "productivity",
+      "cli"
+    ],
+    "input_schema": "Picked files or filenames and rename rules",
+    "output_schema": "Before/after preview, conflict check, mv and Rename-Item scripts",
+    "engine_id": "files.bulkrename",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 67108864
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Does not directly modify files on disk; generates reviewable commands.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "files.duplicates",
+    "display_name": "Exact SHA-256 duplicate & magic finder",
+    "category": "Files",
+    "icon": "file",
+    "capability_definition": "Hash up to 24 local files with SHA-256 to group byte-identical duplicates regardless of filename and flag extension/header mismatches.",
+    "aliases": [
+      "duplicate file finder",
+      "hash compare files"
+    ],
+    "tags": [
+      "files",
+      "security",
+      "storage"
+    ],
+    "input_schema": "Up to 24 local files (max 64 MiB each)",
+    "output_schema": "Duplicate SHA-256 groups, magic-byte mismatches, and digests",
+    "engine_id": "files.duplicates",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 67108864
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Operates only on files selected in the file picker.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "archive.tar",
+    "display_name": "TAR & .tar.gz builder / inspector",
+    "category": "Files",
+    "icon": "archive",
+    "capability_definition": "Pack selected files into IEEE ustar .tar or gzip-compressed .tar.gz archives, or inspect TAR headers and unsafe paths offline.",
+    "aliases": [
+      "tar gz creator",
+      "inspect tar archive"
+    ],
+    "tags": [
+      "files",
+      "archive"
+    ],
+    "input_schema": "Multiple files (create) or .tar/.tar.gz archive (inspect)",
+    "output_schema": "Downloadable .tar/.tar.gz or entry inventory report",
+    "engine_id": "archive.tar",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 50331648
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports up to 24 files or 48 MiB TAR/tar.gz archives.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "security.legacyhash",
+    "display_name": "Legacy MD5 & SHA-1 checksums",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Compute RFC 1321 MD5 and SHA-1 digests for legacy file verification, Git object refs, or compatibility checks with explicit deprecation notice.",
+    "aliases": [
+      "md5 hash",
+      "sha1 hash"
+    ],
+    "tags": [
+      "developer",
+      "security",
+      "hash"
+    ],
+    "input_schema": "Input string and algorithm selector",
+    "output_schema": "Lowercase hex MD5 and/or SHA-1 digests",
+    "engine_id": "security.legacyhash",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "MD5 and SHA-1 are collision-broken; never use for passwords or security.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "security.sha3",
+    "display_name": "SHA-3 & Keccak-256 FIPS 202 hasher",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Compute NIST FIPS 202 SHA3-224, SHA3-256, SHA3-384, SHA3-512, and original Keccak-256 digests with zero external packages.",
+    "aliases": [
+      "sha3-256",
+      "keccak256"
+    ],
+    "tags": [
+      "developer",
+      "security",
+      "crypto"
+    ],
+    "input_schema": "Input text and SHA-3 / Keccak variant",
+    "output_schema": "Lowercase hexadecimal digest",
+    "engine_id": "security.sha3",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Inputs normalized as UTF-8 bytes.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "files.encrypt",
+    "display_name": "Authenticated file AES-256-GCM lock",
+    "category": "Files",
+    "icon": "shield",
+    "capability_definition": "Encrypt local files up to 32 MiB with PBKDF2-SHA256 + AES-256-GCM authenticated filename/content wrapper (.tve), or decrypt back to original.",
+    "aliases": [
+      "encrypt file",
+      "aes file lock"
+    ],
+    "tags": [
+      "files",
+      "security",
+      "encryption"
+    ],
+    "input_schema": "Local file and passphrase",
+    "output_schema": "Encrypted .tve download or verified decrypted original file",
+    "engine_id": "files.encrypt",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 33554432
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses 210,000 PBKDF2-SHA256 iterations; forgotten passphrases cannot be recovered.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "security.basicauth",
+    "display_name": "HTTP Basic Auth header codec",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Encode username:password credentials into RFC 7617 Authorization: Basic Base64 headers or decode Basic tokens offline.",
+    "aliases": [
+      "basic auth generator",
+      "decode basic header"
+    ],
+    "tags": [
+      "developer",
+      "security",
+      "http"
+    ],
+    "input_schema": "Username + password or pasted Basic header",
+    "output_schema": "Formatted Authorization header or decoded credentials",
+    "engine_id": "security.basicauth",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Basic auth is Base64 encoding, not encryption — always pair with TLS.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "security.secretbox",
+    "display_name": "Passphrase-sealed encrypted note",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Lock sensitive notes into armored AES-256-GCM envelopes using PBKDF2-SHA256 (210k rounds) with zero local storage persistence.",
+    "aliases": [
+      "encrypted note",
+      "seal secret text"
+    ],
+    "tags": [
+      "developer",
+      "security",
+      "privacy"
+    ],
+    "input_schema": "Plaintext note or armored encrypted envelope + passphrase",
+    "output_schema": "Armored TOOLVERIS ENCRYPTED NOTE or decrypted plain note",
+    "engine_id": "security.secretbox",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Never stores notes or passphrases in browser storage.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "design.wifiqr",
+    "display_name": "Wi-Fi, vCard & event QR code builder",
+    "category": "Design",
+    "icon": "grid",
+    "capability_definition": "Generate escaped WIFI: WPA/WEP/open network credentials or vCard 3.0 contact payloads rendered directly as downloadable PNG QR codes.",
+    "aliases": [
+      "wifi qr generator",
+      "vcard qr code"
+    ],
+    "tags": [
+      "design",
+      "qr",
+      "everyday"
+    ],
+    "input_schema": "SSID/password, vCard details, or custom structured payload",
+    "output_schema": "PNG QR code preview and escaped payload string",
+    "engine_id": "design.wifiqr",
+    "implementation_path": "src/batch15b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Escapes special characters in SSID/passwords per Wi-Fi QR convention.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.lines",
+    "display_name": "Batch line prefix, shuffle & truncate",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Process lines in bulk: add prefixes/suffixes, reverse or crypto-shuffle lines, collapse whitespace, number lines, repeat text, or truncate.",
+    "aliases": [
+      "add prefix suffix",
+      "shuffle lines",
+      "truncate lines"
+    ],
+    "tags": [
+      "text",
+      "formatting"
+    ],
+    "input_schema": "Multi-line text and line transform operation",
+    "output_schema": "Transformed text",
+    "engine_id": "text.lines",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Repeat mode is capped at 500 copies.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.lorem",
+    "display_name": "Offline Lorem Ipsum generator",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Generate customizable Lorem Ipsum paragraphs, HTML <p> blocks, sentences, words, or Markdown bullet placeholders offline.",
+    "aliases": [
+      "dummy text",
+      "placeholder copy"
+    ],
+    "tags": [
+      "text",
+      "design"
+    ],
+    "input_schema": "Output format and count (1-200)",
+    "output_schema": "Generated placeholder copy",
+    "engine_id": "text.lorem",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports 1 to 200 units per generation.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.numeronym",
+    "display_name": "Numeronym abbreviation generator",
+    "category": "Text",
+    "icon": "case",
+    "capability_definition": "Convert words and identifiers into compact i18n/k8s-style numeronyms and warn if multiple terms collide on the same abbreviation.",
+    "aliases": [
+      "i18n numeronym",
+      "k8s generator"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
+    "input_schema": "Newline-separated words or phrases",
+    "output_schema": "Mapped numeronyms plus collision notes",
+    "engine_id": "text.numeronym",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Words of 3 or fewer characters are kept verbatim.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.fancy",
+    "display_name": "Unicode typographic text styler",
+    "category": "Text",
+    "icon": "case",
+    "capability_definition": "Transform ASCII letters into Mathematical Bold, Italic, Monospace, Sans, Fullwidth, Circled, or upside-down text and normalize back cleanly.",
+    "aliases": [
+      "unicode fonts",
+      "upside down text"
+    ],
+    "tags": [
+      "text",
+      "social"
+    ],
+    "input_schema": "Text and target Unicode style or NFKD normalize",
+    "output_schema": "Styled Unicode text or normalized ASCII",
+    "engine_id": "text.fancy",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Screen readers may read Mathematical symbols character-by-character; avoid on critical UI labels.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.emoji",
+    "display_name": "Emoji, technical symbol & codepoint guide",
+    "category": "Text",
+    "icon": "star",
+    "capability_definition": "Inspect code points, UTF-8 hex bytes, HTML entities, and CSS escapes of pasted emojis, or search the built-in offline symbol catalog.",
+    "aliases": [
+      "emoji codepoint",
+      "unicode entity"
+    ],
+    "tags": [
+      "text",
+      "reference"
+    ],
+    "input_schema": "Emoji/symbols to inspect or catalog search keyword",
+    "output_schema": "Character breakdown (U+, UTF-8, HTML, CSS) or symbol list",
+    "engine_id": "text.emoji",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Inspects up to 128 characters per run.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.phone",
+    "display_name": "International E.164 phone parser",
+    "category": "Text",
+    "icon": "globe",
+    "capability_definition": "Parse raw phone numbers against ITU-T E.164 digit bounds (7-15 digits), resolve country prefixes, and output canonical E.164 + tel: URIs.",
+    "aliases": [
+      "e164 phone validator",
+      "country dialing code"
+    ],
+    "tags": [
+      "text",
+      "developer",
+      "validation"
+    ],
+    "input_schema": "Phone numbers (one per line) and default dialing code",
+    "output_schema": "E.164 URI, resolved country prefix, digit length, and masked view",
+    "engine_id": "text.phone",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Validates length and country prefix; does not perform live carrier HLR lookups.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.emaillist",
+    "display_name": "Email list normalizer & deduplicator",
+    "category": "Text",
+    "icon": "sort",
+    "capability_definition": "Extract emails from messy lists, lowercase domains, optionally strip Gmail +tags/dots, remove duplicates, and sort cleanly by domain.",
+    "aliases": [
+      "clean email list",
+      "gmail deduplicator"
+    ],
+    "tags": [
+      "text",
+      "marketing",
+      "data"
+    ],
+    "input_schema": "Noisy text containing email addresses and Gmail normalization rule",
+    "output_schema": "Sorted unique emails and syntax warning list",
+    "engine_id": "text.emaillist",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks RFC-like syntax only; does not probe MX/SMTP servers.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "net.iprange",
+    "display_name": "IPv4 range <-> CIDR block splitter",
+    "category": "Developer",
+    "icon": "net",
+    "capability_definition": "Decompose arbitrary IPv4 start–end ranges into the exact minimal set of covering CIDR prefixes, or expand any CIDR to start/end bounds.",
+    "aliases": [
+      "ip range to cidr",
+      "cidr to ip range"
+    ],
+    "tags": [
+      "developer",
+      "network",
+      "ipv4"
+    ],
+    "input_schema": "Start-End IPv4 range (a.b.c.d - w.x.y.z) or CIDR block",
+    "output_schema": "Minimal covering CIDR list or IP range bounds",
+    "engine_id": "net.iprange",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports IPv4 /0 through /32.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "net.ipconvert",
+    "display_name": "IPv4 multi-notation converter",
+    "category": "Developer",
+    "icon": "net",
+    "capability_definition": "Convert between dotted-decimal IPv4, unsigned 32-bit integer, 0x hexadecimal, dotted-binary octets, and ::ffff: IPv4-mapped IPv6.",
+    "aliases": [
+      "ip to integer",
+      "ip to binary hex"
+    ],
+    "tags": [
+      "developer",
+      "network",
+      "ipv4"
+    ],
+    "input_schema": "IPv4 in dotted quad, int32, hex, binary, or ::ffff: notation",
+    "output_schema": "All five equivalent IPv4 representations",
+    "engine_id": "net.ipconvert",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Single address conversion.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "net.ipv6ula",
+    "display_name": "IPv6 ULA & EUI-64 address builder",
+    "category": "Developer",
+    "icon": "net",
+    "capability_definition": "Generate cryptographically random RFC 4193 fd00::/8 Unique Local /48 and /64 prefixes or derive Modified EUI-64 link-local IDs from MAC addresses.",
+    "aliases": [
+      "rfc 4193 ula",
+      "mac to ipv6 eui64"
+    ],
+    "tags": [
+      "developer",
+      "network",
+      "ipv6"
+    ],
+    "input_schema": "Generator mode and MAC address (for EUI-64 mode)",
+    "output_schema": "RFC 4193 ULA prefix or fe80:: EUI-64 address",
+    "engine_id": "net.ipv6ula",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Random global IDs use crypto.getRandomValues.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "net.ipclassify",
+    "display_name": "IPv4 & IPv6 special-use RFC classifier",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Classify IPv4 and IPv6 addresses against IANA/RFC special-use ranges (RFC 1918 Private, CGNAT, Loopback, Link-Local, TEST-NET, ULA, Multicast).",
+    "aliases": [
+      "ip rfc checker",
+      "private vs public ip"
+    ],
+    "tags": [
+      "developer",
+      "network",
+      "security"
+    ],
+    "input_schema": "Space- or comma-separated IPv4/IPv6 addresses",
+    "output_schema": "RFC range classification per address",
+    "engine_id": "net.ipclassify",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Static RFC table check; does not query BGP routing tables.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "net.ports",
+    "display_name": "Well-known TCP/UDP ports reference",
+    "category": "Developer",
+    "icon": "globe",
+    "capability_definition": "Search offline IANA well-known service ports, transport protocols, and encryption recommendations (SSH, DNS, HTTPS, SMB, Postgres, Redis, WireGuard).",
+    "aliases": [
+      "port lookup",
+      "tcp udp service port"
+    ],
+    "tags": [
+      "developer",
+      "network",
+      "security"
+    ],
+    "input_schema": "Optional port number, protocol, or keyword filter",
+    "output_schema": "Matching service ports with security notes",
+    "engine_id": "net.ports",
+    "implementation_path": "src/batch15c.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Covers 45+ core infrastructure and database ports.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.alphacheck",
+    "display_name": "Alpha transparency & halo auditor",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Audit transparent, semi-transparent, and opaque pixel counts and visualize transparency on a checkerboard or magenta halo overlay.",
+    "aliases": [
+      "alpha channel checker",
+      "transparency halo"
+    ],
+    "tags": [
+      "images",
+      "png",
+      "design"
+    ],
+    "input_schema": "PNG or WebP image and view mode",
+    "output_schema": "Checkerboard or halo-highlighted PNG plus pixel statistics",
+    "engine_id": "image.alphacheck",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports static PNG, JPEG, and WebP images.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.colorswap",
+    "display_name": "Color replacement by tolerance",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Smoothly replace a chosen target RGB color across an image with a replacement hue within configurable Euclidean tolerance.",
+    "aliases": [
+      "replace image color",
+      "recolor png"
+    ],
+    "tags": [
+      "images",
+      "color"
+    ],
+    "input_schema": "Image, target color, replacement color, and tolerance (0-255)",
+    "output_schema": "Recolored PNG copy",
+    "engine_id": "image.colorswap",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Preserves alpha transparency.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.tonemap",
+    "display_name": "Gamma, shadows & warmth tone curve",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Apply nonlinear gamma curves, lift shadows, recover highlights, and shift white warmth on raster images.",
+    "aliases": [
+      "gamma adjustment",
+      "shadows highlights"
+    ],
+    "tags": [
+      "images",
+      "photo"
+    ],
+    "input_schema": "Image, gamma (0.2-4.0), shadows, highlights, warmth",
+    "output_schema": "Tone-mapped PNG image",
+    "engine_id": "image.tonemap",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Runs pixel-level 256-entry LUT on 8-bit sRGB channels.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.sharpen",
+    "display_name": "Unsharp mask image sharpener",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Enhance fine edge crispness via configurable unsharp mask strength (10-400%) and noise threshold (0-64).",
+    "aliases": [
+      "sharpen photo",
+      "unsharp mask"
+    ],
+    "tags": [
+      "images",
+      "photo"
+    ],
+    "input_schema": "Image, sharpen % and noise threshold",
+    "output_schema": "Sharpened PNG copy",
+    "engine_id": "image.sharpen",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses a 3x3 weighted blur kernel.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.roundcorners",
+    "display_name": "Rounded corners & circle avatar crop",
+    "category": "Images",
+    "icon": "crop",
+    "capability_definition": "Clip images into crisp transparent rounded rectangles or 1:1 circular avatars exported as PNG.",
+    "aliases": [
+      "rounded png corners",
+      "circle crop avatar"
+    ],
+    "tags": [
+      "images",
+      "design"
+    ],
+    "input_schema": "Image, shape (rounded or circle), and corner radius px",
+    "output_schema": "Clipped PNG with transparent background",
+    "engine_id": "image.roundcorners",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Square center-crop is applied automatically in Circle avatar mode.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.idphoto",
+    "display_name": "Passport / ID photo & 4×6 sheet",
+    "category": "Images",
+    "icon": "sheet",
+    "capability_definition": "Auto-frame portraits for US 2×2\" or Schengen/UK 35×45 mm ID ratios at 300 DPI, optionally tiled 4-up or 6-up with cut guides on 4×6\" PNG.",
+    "aliases": [
+      "passport photo maker",
+      "id photo sheet"
+    ],
+    "tags": [
+      "images",
+      "print"
+    ],
+    "input_schema": "Portrait image and standard/sheet preset",
+    "output_schema": "300 DPI single ID crop or 4x6 printable PNG sheet",
+    "engine_id": "image.idphoto",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Always verify country-specific background and biometric requirements before official filing.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.cvdsim",
+    "display_name": "Color blindness vision simulator",
+    "category": "Images",
+    "icon": "contrast",
+    "capability_definition": "Simulate Protanopia, Deuteranopia, Tritanopia, and Achromatopsia in linear RGB to test UI and chart accessibility.",
+    "aliases": [
+      "colorblind simulator",
+      "deuteranopia test"
+    ],
+    "tags": [
+      "images",
+      "a11y",
+      "design"
+    ],
+    "input_schema": "Image or UI screenshot and deficiency model",
+    "output_schema": "Simulated PNG preview",
+    "engine_id": "image.cvdsim",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Approximates dichromatic cone responses cleanly.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.gif",
+    "display_name": "Animated GIF89a maker",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Assemble 2 to 12 static images into a pure-JS LZW animated GIF89a file with configurable frame delay and loop count plus frame strip preview.",
+    "aliases": [
+      "images to gif",
+      "gif maker offline"
+    ],
+    "tags": [
+      "images",
+      "animation"
+    ],
+    "input_schema": "2-12 images, frame delay (ms), and loop count",
+    "output_schema": "Downloadable animated .gif and multi-frame strip preview",
+    "engine_id": "image.gif",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses a 256-entry global palette; max dimension scaled cleanly to 800 px.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "audio.eq",
+    "display_name": "5-band WAV graphic equalizer",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Shape WAV audio across 60 Hz, 250 Hz, 1 kHz, 4 kHz, and 10 kHz biquad EQ bands with custom dB sliders or built-in voice/bass presets.",
+    "aliases": [
+      "audio equalizer",
+      "wav eq presets"
+    ],
+    "tags": [
+      "audio",
+      "media"
+    ],
+    "input_schema": "WAV file and preset or 5 band gains (-12 to +12 dB)",
+    "output_schema": "Equalized 16-bit PCM WAV file",
+    "engine_id": "audio.eq",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uncompressed PCM or IEEE-float WAV inputs up to 24 MiB.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "data.htmltable",
+    "display_name": "HTML <table> <-> Markdown / CSV / JSON",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Extract rows and headers from HTML <table> markup into Markdown, CSV, or JSON arrays, or build clean HTML tables from CSV.",
+    "aliases": [
+      "html table to markdown",
+      "csv to html table"
+    ],
+    "tags": [
+      "developer",
+      "web",
+      "data"
+    ],
+    "input_schema": "HTML <table> snippet or CSV data and direction",
+    "output_schema": "Markdown table, CSV, JSON, or HTML <table>",
+    "engine_id": "data.htmltable",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Extracts text inside tr/th/td tags offline.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "math.numwords",
+    "display_name": "Numbers <-> English words converter",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Spell integers and decimals in English up to quadrillions or parse written English number phrases back into numeric digits.",
+    "aliases": [
+      "number to words",
+      "words to number"
+    ],
+    "tags": [
+      "math",
+      "text"
+    ],
+    "input_schema": "Numeric string or written English number words",
+    "output_schema": "English words or numeric string",
+    "engine_id": "math.numwords",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports integer magnitudes up to quadrillions.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "time.age",
+    "display_name": "Exact calendar age & date difference",
+    "category": "Everyday",
+    "icon": "clock",
+    "capability_definition": "Compute exact leap-year-aware years/months/days elapsed between dates plus total days, weeks, next anniversary countdown, and 10k-day date.",
+    "aliases": [
+      "age calculator",
+      "date diff ymd"
+    ],
+    "tags": [
+      "everyday",
+      "time",
+      "dates"
+    ],
+    "input_schema": "Start/birth YYYY-MM-DD and optional target YYYY-MM-DD",
+    "output_schema": "Calendar breakdown, day counts, and milestone dates",
+    "engine_id": "time.age",
+    "implementation_path": "src/batch15d.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses Gregorian UTC calendar dates in YYYY-MM-DD format.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "math.round",
+    "display_name": "Batch precision & Banker's rounding",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Round single numbers or lists using Half-Even (Banker's), Half-Up, Floor, Ceil, Truncate, or Significant Figures.",
+    "aliases": [
+      "bankers rounding",
+      "round numbers batch"
+    ],
+    "tags": [
+      "math",
+      "finance"
+    ],
+    "input_schema": "Comma- or newline-separated numbers, mode, and precision",
+    "output_schema": "Rounded values",
+    "engine_id": "math.round",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports decimal places -6 through 12.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "everyday.gpa",
+    "display_name": "Weighted GPA & grade point calculator",
+    "category": "Everyday",
+    "icon": "calc",
+    "capability_definition": "Compute weighted term/cumulative GPA on a 4.0 scale from letter grades (A+ through F) or percentage scores with course credits.",
+    "aliases": [
+      "gpa calculator",
+      "weighted grades"
+    ],
+    "tags": [
+      "everyday",
+      "education"
+    ],
+    "input_schema": "Lines of \"Course: credits, grade\"",
+    "output_schema": "Cumulative GPA (4.0 scale), total credits, and breakdown",
+    "engine_id": "everyday.gpa",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses standard US 4.0 letter/percentage breakpoints.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "everyday.materials",
+    "display_name": "Paint & flooring tile coverage estimator",
+    "category": "Everyday",
+    "icon": "calc",
+    "capability_definition": "Estimate liters/gallons of wall paint (subtracting doors/windows) or floor tile quantities with configurable waste margin.",
+    "aliases": [
+      "paint calculator",
+      "tile estimator"
+    ],
+    "tags": [
+      "everyday",
+      "home"
+    ],
+    "input_schema": "Room dimensions, openings area, coats or tile size, and waste %",
+    "output_schema": "Net surface area and recommended material quantities",
+    "engine_id": "everyday.materials",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Assumes typical ~10 m²/L paint coverage; always confirm product datasheet.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "business.cagr",
+    "display_name": "CAGR & monthly SIP growth estimator",
+    "category": "Everyday",
+    "icon": "calc",
+    "capability_definition": "Compute Compound Annual Growth Rate (CAGR %) between start/end amounts or model hypothetical fixed-rate monthly SIP future value.",
+    "aliases": [
+      "cagr calculator",
+      "sip projection"
+    ],
+    "tags": [
+      "everyday",
+      "finance"
+    ],
+    "input_schema": "Start/SIP amount, end value or rate %, and years",
+    "output_schema": "Annualized CAGR or illustrative SIP totals with disclaimer",
+    "engine_id": "business.cagr",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Hypothetical fixed-rate math only; not financial advice.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "everyday.fuel",
+    "display_name": "Trip fuel cost & economy converter",
+    "category": "Everyday",
+    "icon": "calc",
+    "capability_definition": "Estimate trip fuel volume, total cost, and per-passenger split, or convert seamlessly between L/100km, km/L, US MPG, and UK MPG.",
+    "aliases": [
+      "fuel cost split",
+      "mpg to l100km"
+    ],
+    "tags": [
+      "everyday",
+      "travel"
+    ],
+    "input_schema": "Distance, fuel economy/price, riders, or economy conversion unit",
+    "output_schema": "Fuel required, trip split cost, and unit equivalents",
+    "engine_id": "everyday.fuel",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Distance/consumption math only; assumes constant economy.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "net.hosts",
+    "display_name": "/etc/hosts linter, deduplicator & builder",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Audit hosts files for conflicting IP-to-hostname bindings and duplicates, or emit sorted tab-aligned normalized mappings.",
+    "aliases": [
+      "hosts file linter",
+      "etc hosts cleaner"
+    ],
+    "tags": [
+      "developer",
+      "network",
+      "sysadmin"
+    ],
+    "input_schema": "/etc/hosts file content",
+    "output_schema": "Conflict/duplicate warnings and normalized hosts block",
+    "engine_id": "net.hosts",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Read-only analysis; does not modify OS hosts files.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.pathinspect",
+    "display_name": "Shell PATH deduplicator & safety check",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Audit colon- or semicolon-delimited PATH strings for duplicate entries, trailing slash drift, and unsafe \".\" / empty cwd entries.",
+    "aliases": [
+      "inspect shell path",
+      "clean path var"
+    ],
+    "tags": [
+      "developer",
+      "cli",
+      "security"
+    ],
+    "input_schema": "$PATH value or newline list and output separator",
+    "output_schema": "Safety warnings, duplicate summary, and cleaned PATH",
+    "engine_id": "dev.pathinspect",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Warns on empty or \".\" entries that allow local directory shadowing.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "image.textcard",
+    "display_name": "Styled quote & snippet PNG card maker",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Render wrapped text and optional attribution onto clean gradient theme PNG cards ready for docs and announcements.",
+    "aliases": [
+      "quote card png",
+      "text to image card"
+    ],
+    "tags": [
+      "images",
+      "design"
+    ],
+    "input_schema": "Main text, optional attribution, theme preset, and dimensions",
+    "output_schema": "Downloadable PNG card preview",
+    "engine_id": "image.textcard",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "no hidden upload"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Wraps up to 10 lines automatically inside chosen dimensions.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.keycode",
+    "display_name": "Keyboard event, keyCode & code lookup",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Look up browser KeyboardEvent event.key, event.code, legacy keyCode, and Unicode scalar values for special and character keys.",
+    "aliases": [
+      "js keycode",
+      "keyboard event inspector"
+    ],
+    "tags": [
+      "developer",
+      "web",
+      "a11y"
+    ],
+    "input_schema": "Key name (e.g. Enter, Space), keyCode number, or character",
+    "output_schema": "KeyboardEvent properties and reference table",
+    "engine_id": "dev.keycode",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses standard US QWERTY physical code hints for characters.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "web.browsercaps",
+    "display_name": "Offline runtime & media capabilities report",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Inspect current browser locale, resolved timezone, screen metrics, color-scheme/gamut media queries, WebCrypto, and streams locally.",
+    "aliases": [
+      "device capability report",
+      "browser diagnostics"
+    ],
+    "tags": [
+      "web",
+      "developer"
+    ],
+    "input_schema": "Run trigger (no text input needed)",
+    "output_schema": "Structured offline runtime and API availability summary",
+    "engine_id": "web.browsercaps",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Strictly local browser/Intl/matchMedia queries; zero network requests.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "dev.sqlparams",
+    "display_name": "SQL ? / $1 / :name parameter binder",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Interpolate JSON array or object parameters into parameterized SQL templates for readable offline query log debugging.",
+    "aliases": [
+      "sql bind params",
+      "format prepared sql"
+    ],
+    "tags": [
+      "developer",
+      "sql"
+    ],
+    "input_schema": "Parameterized SQL template and JSON array/object parameters",
+    "output_schema": "Interpolated read-only SQL debugging preview",
+    "engine_id": "dev.sqlparams",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "For log inspection only; always keep native prepared statements in application code.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "text.mdstrip",
+    "display_name": "Markdown to clean plain text stripper",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Strip ATX headings, code fences, inline code, links, bold/italic markers, and blockquotes cleanly into readable plain prose.",
+    "aliases": [
+      "strip markdown",
+      "markdown to text"
+    ],
+    "tags": [
+      "text",
+      "markdown"
+    ],
+    "input_schema": "Markdown document",
+    "output_schema": "Clean plain text without formatting syntax",
+    "engine_id": "text.mdstrip",
+    "implementation_path": "src/batch15e.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs; tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Converts unordered list markers cleanly into bullets.",
+    "last_verified": "2026-12-17"
   }
 ]
