@@ -57,6 +57,11 @@ const b13a = typeof module !== 'undefined' ? require('./batch13a.js') : batch13a
 const b13b = typeof module !== 'undefined' ? require('./batch13b.js') : batch13b;
 const b14a = typeof module !== 'undefined' ? require('./batch14a.js') : batch14a;
 const b14b = typeof module !== 'undefined' ? require('./batch14b.js') : batch14b;
+const b15a = typeof module !== 'undefined' ? require('./batch15a.js') : batch15a;
+const b15b = typeof module !== 'undefined' ? require('./batch15b.js') : batch15b;
+const b15c = typeof module !== 'undefined' ? require('./batch15c.js') : batch15c;
+const b15d = typeof module !== 'undefined' ? require('./batch15d.js') : batch15d;
+const b15e = typeof module !== 'undefined' ? require('./batch15e.js') : batch15e;
 const {fitImage, inspectImageBytes} = library;
 const photo = typeof module === 'undefined' ? photoTools : require('./photo.js');
 const printLayouts = typeof module === 'undefined' ? printTools : require('./print.js');
@@ -88,6 +93,11 @@ const engines = {
   ...b13b.handlers,
   ...b14a.handlers,
   ...b14b.handlers,
+  ...b15a.handlers,
+  ...b15b.handlers,
+  ...b15c.handlers,
+  ...b15d.handlers,
+  ...b15e.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -144,6 +154,8 @@ async function processTool(id, s, options = {}) {
        'image.noise', 'image.vignette', 'audio.bitcrush', 'audio.delay',
        'image.edges', 'image.split', 'audio.filter', 'audio.sweep',
        'image.channel', 'image.halftone', 'audio.pan', 'audio.tremolo',
+       'codec.filebase64', 'files.strings', 'files.bulkrename', 'files.duplicates', 'archive.tar', 'files.encrypt', 'design.wifiqr',
+       'image.alphacheck', 'image.colorswap', 'image.tonemap', 'image.sharpen', 'image.roundcorners', 'image.idphoto', 'image.cvdsim', 'image.gif', 'audio.eq', 'image.textcard',
        'design.svg', 'web.sitemap', 'web.jsonld', 'dev.xml', 'dev.graphql', 'dev.css', 'dev.har'].includes(id))
     return engines[id](s, options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
@@ -152,4 +164,4 @@ async function processTool(id, s, options = {}) {
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b, b8a, b8b, b9a, b9b, b10a, b10b, b11a, b11b, b12a, b12b, b13a, b13b, b14a, b14b};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b, b8a, b8b, b9a, b9b, b10a, b10b, b11a, b11b, b12a, b12b, b13a, b13b, b14a, b14b, b15a, b15b, b15c, b15d, b15e};
