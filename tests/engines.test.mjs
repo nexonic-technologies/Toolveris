@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 176);
+  assert.equal(registry.length, 200);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -874,4 +874,49 @@ test('batch 10b: semver_range, sql_insert, har, json_flatten, hreflang, rss, bit
   assert.match(await run('business.prorate', '', {oldPrice: 20, newPrice: 60, totalDays: 30, remDays: 15}), /Net invoice adjustment:\s+\+20\.00/);
   assert.equal(await run('text.sanitize', '“Hello\u200B  world!”', {mode: 'All safe normalizations'}), '"Hello world!"');
   assert.equal(await run('text.template', 'Hi {{user.name}}, role={{role|guest}}', {other: '{"user":{"name":"<b>Ada</b>"}}', mode: 'HTML-escape values'}), 'Hi &lt;b&gt;Ada&lt;/b&gt;, role=guest');
+});
+
+test('batch 11a: wav dither/dtmf, text-shadow, tint, spdx, editorconfig, murmur3, jwks, varint and bcd/gray', async () => {
+  const wf = new File([audio.encodeWav16(new Float32Array([0.1, -0.2, 0.3, -0.4]), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const d8 = await run('audio.dither', wf, {mode: '8-bit unsigned (TPDF dither)'});
+  const p8 = audio.parseWavBytes(new Uint8Array(await d8.blob.arrayBuffer()));
+  assert.equal(p8.bitsPerSample, 8);
+  assert.equal(p8.frames, 4);
+
+  const dtmf = await run('audio.dtmf', '19*#', {toneMs: 100, pauseMs: 50});
+  const dp = audio.parseWavBytes(new Uint8Array(await dtmf.blob.arrayBuffer()));
+  assert.equal(dp.sampleRate, 8000);
+  assert.equal(dp.frames, 4 * 1200);
+
+  assert.match(await run('design.shadowtext', '', {mode: 'Crisp 3D extrude'}), /text-shadow: 1px 1px 0/);
+  assert.match(await run('design.tint', '#315bdd'), /--tint-500: #315bdd;/);
+  assert.match(await run('dev.spdx', 'Permission is hereby granted, free of charge... The software is provided "AS IS"'), /Detected SPDX match: MIT/);
+  assert.match(await run('dev.editorconfig', '', {mode: 'Generate .editorconfig', indentStyle: 'space', indentSize: 4}), /indent_size = 4/);
+  assert.match(await run('dev.murmurhash', 'hello', {seed: 0}), /MurmurHash3 \(32-bit\): 0x248BFA47/);
+  assert.match(await run('security.jwks', '{"keys":[{"kid":"k1","kty":"EC","alg":"ES256","use":"sig"}]}'), /No public-JWKS issues detected/);
+
+  const zig = await run('codec.varint', '-1000', {mode: 'Encode ZigZag Signed LEB128'});
+  assert.equal(await run('codec.varint', zig, {mode: 'Decode ZigZag Signed LEB128'}), '-1000');
+
+  assert.match(await run('codec.bcd', '13', {mode: 'Decimal to Gray & BCD'}), /Binary: 1101[\s\S]*Gray code: 1011[\s\S]*0001 0011/);
+  assert.match(await run('codec.bcd', '1011', {mode: 'Gray code binary to Decimal'}), /Decimal: 13/);
+});
+
+test('batch 11b: schemamock, regex_explain, redirects, pivot, meta_robots, zone, polynomial, sets, checkdigit, workdays, similarity and listjoin', async () => {
+  const mock = JSON.parse(await run('dev.schemamock', '{"type":"object","properties":{"email":{"type":"string","format":"email"},"n":{"type":"integer","minimum":5}}}'));
+  assert.equal(mock.email, 'user@toolveris.example');
+  assert.equal(mock.n, 5);
+
+  assert.match(await run('dev.regex_explain', '(a+)+$'), /WARN: Nested quantifiers/);
+  assert.match(await run('dev.redirects', '/old /new 301', {mode: 'Nginx return/rewrite'}), /location = \/old \{ return 301 \/new; \}/);
+  assert.match(await run('data.pivot', 'team,pts\na,10\na,20\nb,5', {groupCol: 'team', valueCol: 'pts'}), /a: count=2, sum=30, avg=15\.00/);
+  assert.match(await run('web.meta_robots', 'noindex, nofollow'), /Allow indexing: No[\s\S]*Follow links: No/);
+  assert.match(await run('web.zone', 'www IN A 192.0.2.1\nwww IN CNAME a.example.'), /ERROR: www has CNAME/);
+  assert.match(await run('math.polynomial', '1, -5, 6', {xVal: 4}), /Derivative P'\(x\) = 2x - 5[\s\S]*P\(4\) = 2,\s+P'\(4\) = 3/);
+  assert.match(await run('math.sets', 'a\nb', {other: 'b\nc'}), /Intersection \(1\): b/);
+  assert.match(await run('eng.checkdigit', '7992739871', {mode: 'Luhn Mod-10'}), /Appended Luhn check digit: 79927398713/);
+  assert.match(await run('eng.checkdigit', 'DE89370400440532013000', {mode: 'IBAN Mod-97'}), /Valid check digits/);
+  assert.match(await run('time.workdays', '2026-12-25', {mode: 'Count business days (A to B)', startDate: '2026-12-21', endDate: '2026-12-25'}), /Business days: 4 · Weekday holidays skipped: 1/);
+  assert.match(await run('text.similarity', 'kitten', {other: 'sitting'}), /Levenshtein edit distance: 3/);
+  assert.equal(await run('data.listjoin', "a\nO'Brien", {mode: "SQL IN ('a', 'b')"}), "('a', 'O''Brien')");
 });

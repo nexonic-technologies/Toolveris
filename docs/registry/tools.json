@@ -6422,5 +6422,872 @@
     "maturity": "engine_tested",
     "limitations": "Supports dot paths and optional HTML entity escaping.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.tilt",
+    "display_name": "Tilt and skew image",
+    "category": "Images",
+    "icon": "crop",
+    "capability_definition": "Apply 2D horizontal/vertical skew angles and scaling to PNG, JPEG, or WebP images.",
+    "aliases": [
+      "skew image",
+      "shear transform"
+    ],
+    "tags": [
+      "images",
+      "design"
+    ],
+    "input_schema": "Static PNG/JPEG/WebP file, skewX, skewY, and scale",
+    "output_schema": "Skewed PNG copy without metadata",
+    "engine_id": "image.tilt",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports -45 to +45 degree skew and 0.25x to 2.0x scale up to 12 MP.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.duotone",
+    "display_name": "Duotone color tint",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Map image luminance onto a custom two-color shadow-to-highlight tint gradient.",
+    "aliases": [
+      "duotone",
+      "two tone image"
+    ],
+    "tags": [
+      "images",
+      "design"
+    ],
+    "input_schema": "Static PNG/JPEG/WebP file, shadow tint, and highlight tint",
+    "output_schema": "Duotone PNG copy without metadata",
+    "engine_id": "image.duotone",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Evaluates ITU-R BT.709 luminance per pixel.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.dither",
+    "display_name": "TPDF audio dither (8/16-bit)",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Quantize WAV audio to 16-bit or 8-bit PCM with deterministic triangular-PDF (TPDF) dither.",
+    "aliases": [
+      "audio dither",
+      "8-bit wav"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "Uncompressed WAV file and target bit depth",
+    "output_schema": "Dithered 8-bit or 16-bit PCM WAV copy",
+    "engine_id": "audio.dither",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses deterministic PRNG TPDF noise at +/-1 LSB amplitude.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.dtmf",
+    "display_name": "DTMF dial tone generator",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Synthesize dual-tone multi-frequency telephony WAV audio for dial symbols 0–9, *, #, and A–D.",
+    "aliases": [
+      "touch tone",
+      "dtmf wav"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "Dial symbol sequence, tone ms, and pause ms",
+    "output_schema": "8,000 Hz 16-bit mono PCM WAV",
+    "engine_id": "audio.dtmf",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Caps sequence at 64 dial symbols.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.shadowtext",
+    "display_name": "CSS text-shadow builder",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Generate CSS text-shadow declarations for soft drop, 3D extrude, neon glow, and letterpress styles.",
+    "aliases": [
+      "text shadow",
+      "css typography"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Shadow preset, offsets, blur, and color",
+    "output_schema": "CSS text-shadow declaration",
+    "engine_id": "design.shadowtext",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Applies single or multi-layer CSS text-shadow tokens.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.tint",
+    "display_name": "Brand color tint scale (50–950)",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Generate an 11-stop lightness/shade palette (50–950) with WCAG contrast ratings and CSS variables.",
+    "aliases": [
+      "tailwind colors",
+      "color shades"
+    ],
+    "tags": [
+      "design",
+      "accessibility"
+    ],
+    "input_schema": "Base CSS color (#RGB/RGB/HSL)",
+    "output_schema": "Stops 50–950, WCAG ratios, and CSS custom properties",
+    "engine_id": "design.tint",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Tests every stop against white (#ffffff) and dark slate (#0f172a).",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.spdx",
+    "display_name": "SPDX license classifier",
+    "category": "Developer",
+    "icon": "file",
+    "capability_definition": "Identify common open-source license templates (MIT, Apache-2.0, BSD, ISC, MPL, LGPL, GPL) offline.",
+    "aliases": [
+      "license checker",
+      "spdx"
+    ],
+    "tags": [
+      "developer",
+      "compliance"
+    ],
+    "input_schema": "LICENSE text or SPDX header",
+    "output_schema": "Detected SPDX family and classification summary",
+    "engine_id": "dev.spdx",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Pattern match only; does not replace formal legal review.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.editorconfig",
+    "display_name": "EditorConfig inspect & build",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Validate .editorconfig sections and properties or generate starter .editorconfig rules.",
+    "aliases": [
+      "editorconfig",
+      "formatting config"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": ".editorconfig text or indent/EOL parameters",
+    "output_schema": "Parsed sections or generated .editorconfig",
+    "engine_id": "dev.editorconfig",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks INI-style section syntax offline.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.murmurhash",
+    "display_name": "MurmurHash3 & FNV-1a (32-bit)",
+    "category": "Developer",
+    "icon": "hash",
+    "capability_definition": "Compute fast non-cryptographic 32-bit MurmurHash3_x86_32 and FNV-1a hashes with configurable seed.",
+    "aliases": [
+      "murmur3",
+      "fnv1a",
+      "hash function"
+    ],
+    "tags": [
+      "developer",
+      "hashing"
+    ],
+    "input_schema": "UTF-8 string and optional unsigned 32-bit seed",
+    "output_schema": "32-bit hex and decimal digests",
+    "engine_id": "dev.murmurhash",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Non-cryptographic hashes for sharding, bloom filters, and checksums.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.jwks",
+    "display_name": "JWKS key set auditor",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Inspect JSON Web Key Sets (JWKS) offline for key types, missing kids, duplicate kids, weak RSA, and leaked private fields.",
+    "aliases": [
+      "jwks",
+      "jwk audit",
+      "oidc keys"
+    ],
+    "tags": [
+      "security",
+      "developer"
+    ],
+    "input_schema": "JWKS JSON document",
+    "output_schema": "Key table and security/hygiene warnings",
+    "engine_id": "security.jwks",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Audits static JWKS JSON without fetching .well-known endpoints.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.varint",
+    "display_name": "LEB128 Varint & ZigZag codec",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode and decode unsigned Protobuf/WASM LEB128 varints and ZigZag signed integers.",
+    "aliases": [
+      "leb128",
+      "protobuf varint",
+      "zigzag"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "Integer or space-separated hex bytes and operation",
+    "output_schema": "Hex varint bytes or decoded decimal integer",
+    "engine_id": "codec.varint",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Decodes varints up to 64-bit integer range.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.bcd",
+    "display_name": "Gray code and 8421 BCD",
+    "category": "Math",
+    "icon": "code",
+    "capability_definition": "Convert integers between Decimal, Binary, reflected Gray code, and 4-bit 8421 Packed BCD.",
+    "aliases": [
+      "gray code",
+      "packed bcd",
+      "digital logic"
+    ],
+    "tags": [
+      "math",
+      "developer"
+    ],
+    "input_schema": "Decimal integer, Gray bits, or 4-bit BCD nibbles",
+    "output_schema": "Decimal, Binary, Gray, and BCD forms",
+    "engine_id": "codec.bcd",
+    "implementation_path": "src/batch11a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Accepts unsigned decimals up to 15 digits.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.schemamock",
+    "display_name": "JSON Schema sample generator",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Generate deterministic mock JSON data matching a JSON Schema Draft 7 / 2020-12 definition.",
+    "aliases": [
+      "mock json",
+      "schema faker"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "JSON Schema document and sample count",
+    "output_schema": "Sample JSON object or array",
+    "engine_id": "dev.schemamock",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Respects const, default, enum, format, minimum/maximum, and recursion <= 8.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.regex_explain",
+    "display_name": "RegExp explainer & risk lint",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Break down JavaScript regular expressions token by token and flag nested-quantifier backtracking risks.",
+    "aliases": [
+      "regex explain",
+      "redos checker"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
+    "input_schema": "Regular expression pattern or /literal/flags",
+    "output_schema": "Step-by-step token breakdown and safety summary",
+    "engine_id": "dev.regex_explain",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Validates JS RegExp syntax natively offline.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.redirects",
+    "display_name": "HTTP redirect rule converter",
+    "category": "Web",
+    "icon": "link",
+    "capability_definition": "Convert URL redirect tables across Nginx, Apache .htaccess, Netlify _redirects, and JSON configs.",
+    "aliases": [
+      "nginx redirect",
+      "htaccess",
+      "301 redirect"
+    ],
+    "tags": [
+      "web",
+      "developer"
+    ],
+    "input_schema": "Lines of <from> <to> [status] and target format",
+    "output_schema": "Formatted config rules",
+    "engine_id": "dev.redirects",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports 301, 302, 307, 308, and 200 status codes.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "data.pivot",
+    "display_name": "CSV group-by aggregator",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Aggregate numeric CSV columns (count, sum, average, min, max) grouped by any column.",
+    "aliases": [
+      "csv pivot",
+      "group by"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "CSV rows plus group column and value column",
+    "output_schema": "Summary table or JSON aggregates",
+    "engine_id": "data.pivot",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Skips non-numeric cells when averaging or finding extrema.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.meta_robots",
+    "display_name": "Meta robots & X-Robots-Tag",
+    "category": "Web",
+    "icon": "shield",
+    "capability_definition": "Inspect indexing/nofollow directives or generate compliant meta robots HTML and HTTP header rules.",
+    "aliases": [
+      "noindex",
+      "x-robots-tag",
+      "seo meta"
+    ],
+    "tags": [
+      "web",
+      "seo"
+    ],
+    "input_schema": "Header/meta tag or indexing/links flags",
+    "output_schema": "Parsed permissions or generated tags",
+    "engine_id": "web.meta_robots",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Evaluates standard search engine directive tokens offline.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.zone",
+    "display_name": "Bind DNS zone inspector",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Parse Bind DNS zone files offline to tally record types and catch RFC 1034/1912 CNAME conflicts.",
+    "aliases": [
+      "dns zone",
+      "bind parser"
+    ],
+    "tags": [
+      "web",
+      "networking"
+    ],
+    "input_schema": "Bind DNS zone file text",
+    "output_schema": "Origin, TTL, type counts, and conflict errors",
+    "engine_id": "web.zone",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Inspects pasted zone text locally without DNS queries.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.polynomial",
+    "display_name": "Polynomial calculus evaluator",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Evaluate P(x), compute symbolic derivative P'(x), and derive antiderivative ∫P(x)dx.",
+    "aliases": [
+      "polynomial",
+      "derivative",
+      "integral"
+    ],
+    "tags": [
+      "math"
+    ],
+    "input_schema": "Highest-power-first coefficients and x value",
+    "output_schema": "Symbolic forms and evaluated values at x",
+    "engine_id": "math.polynomial",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports polynomials up to degree 14.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.sets",
+    "display_name": "Set operations & Jaccard",
+    "category": "Math",
+    "icon": "diff",
+    "capability_definition": "Compute Union, Intersection, Difference, Symmetric Difference, subset checks, and Jaccard similarity.",
+    "aliases": [
+      "set union",
+      "intersection",
+      "jaccard"
+    ],
+    "tags": [
+      "math",
+      "data"
+    ],
+    "input_schema": "Set A, Set B, and operation",
+    "output_schema": "Derived set list or summary metrics",
+    "engine_id": "math.sets",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Deduplicates newline- or comma-separated tokens per set.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "eng.checkdigit",
+    "display_name": "Luhn, EAN-13, ISBN & IBAN check",
+    "category": "Developer",
+    "icon": "calc",
+    "capability_definition": "Validate or compute check digits for Luhn Mod-10, EAN-13/UPC, ISBN-10/ISBN-13, and IBAN Mod-97.",
+    "aliases": [
+      "luhn",
+      "ean13",
+      "isbn",
+      "iban"
+    ],
+    "tags": [
+      "developer",
+      "math"
+    ],
+    "input_schema": "Numeric code or IBAN and algorithm",
+    "output_schema": "Validity check and expected check digit",
+    "engine_id": "eng.checkdigit",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Offline mathematical check-digit evaluation; never transmits inputs.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "time.workdays",
+    "display_name": "Business days & holiday counter",
+    "category": "Everyday",
+    "icon": "clock",
+    "capability_definition": "Count weekday business days excluding custom ISO holidays or add N business days to a start date.",
+    "aliases": [
+      "working days",
+      "business calendar"
+    ],
+    "tags": [
+      "everyday",
+      "time"
+    ],
+    "input_schema": "Start/end dates or days count plus optional ISO holiday dates",
+    "output_schema": "Business day total or target YYYY-MM-DD date",
+    "engine_id": "time.workdays",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses UTC calendar dates; excludes Saturdays, Sundays, and listed holidays.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.similarity",
+    "display_name": "Text similarity & edit distance",
+    "category": "Text",
+    "icon": "diff",
+    "capability_definition": "Compute Levenshtein edit distance, similarity %, Dice bigram score, and Hamming distance between two strings.",
+    "aliases": [
+      "levenshtein",
+      "fuzzy match",
+      "edit distance"
+    ],
+    "tags": [
+      "text",
+      "algorithms"
+    ],
+    "input_schema": "String A and String B (<= 2,000 chars each)",
+    "output_schema": "Edit distance and percentage scores",
+    "engine_id": "text.similarity",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Caps inputs at 2,000 characters each for O(mn) speed.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "data.listjoin",
+    "display_name": "List to SQL IN / JSON / CSV",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Convert multiline columns or lists into SQL IN clauses, JSON arrays, quoted CSV, or checklists.",
+    "aliases": [
+      "sql in clause",
+      "list formatter"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
+    "input_schema": "Lines of items, output format, and optional deduplication",
+    "output_schema": "Formatted list output",
+    "engine_id": "data.listjoin",
+    "implementation_path": "src/batch11b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Escapes SQL single quotes cleanly as doubled single quotes.",
+    "last_verified": "2026-12-16"
   }
 ]

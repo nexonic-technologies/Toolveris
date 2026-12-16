@@ -141,7 +141,20 @@ const modes = {
   'math.interpolate':['Linear & Smoothstep','Map range [inMin, inMax] → [a, b]'],
   'eng.crc':['UTF-8 text','Hex bytes'],
   'text.sanitize':['All safe normalizations','Strip zero-width & control chars','Straighten smart quotes & dashes','Strip accents / diacritics','Collapse spaces & blank lines'],
-  'text.template':['Raw values','HTML-escape values']
+  'text.template':['Raw values','HTML-escape values'],
+  'image.tilt':['Transparent background','Solid white matte'],
+  'audio.dither':['16-bit PCM (TPDF dither)','8-bit unsigned (TPDF dither)'],
+  'design.shadowtext':['Soft drop','Crisp 3D extrude','Neon glow','Letterpress'],
+  'dev.editorconfig':['Inspect .editorconfig','Generate .editorconfig'],
+  'codec.varint':['Encode Unsigned LEB128','Decode Unsigned LEB128','Encode ZigZag Signed LEB128','Decode ZigZag Signed LEB128'],
+  'codec.bcd':['Decimal to Gray & BCD','Gray code binary to Decimal','8421 Packed BCD to Decimal'],
+  'dev.redirects':['Nginx return/rewrite','Apache .htaccess','Netlify _redirects','JSON redirects'],
+  'data.pivot':['Summary table','JSON summary'],
+  'web.meta_robots':['Inspect meta / X-Robots-Tag','Build meta & header'],
+  'math.sets':['All summaries & sets','Intersection (A ∩ B)','Union (A ∪ B)','Difference (A \\ B)','Symmetric diff (A Δ B)'],
+  'eng.checkdigit':['Luhn Mod-10','EAN-13 / ISBN-13','ISBN-10','IBAN Mod-97'],
+  'time.workdays':['Count business days (A to B)','Add business days to start'],
+  'data.listjoin':["SQL IN ('a', 'b')",'JSON string array','Quoted CSV line','Markdown checklist','Custom wrapper']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -224,7 +237,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -239,7 +252,9 @@ function edit(tool) {
     'security.rsa':['Plaintext or ciphertext (base64url)','RSA JWK key (public / private)'],
     'math.complex':['Complex number A (e.g. 3 + 4i)','Complex number B (for binary op)'],
     'dev.semver_range':['Versions (one per line or comma)','SemVer range (e.g. ^1.2.0 || >=2.0.0)'],
-    'text.template':['Template ({{var|default}})','JSON variables object']
+    'text.template':['Template ({{var|default}})','JSON variables object'],
+    'math.sets':['Set A (one item per line or comma)','Set B (one item per line or comma)'],
+    'text.similarity':['String A','String B']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -261,14 +276,14 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize'].includes(id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
-  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize'].includes(id);
+  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
-    id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' ||
+    id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' ||
     id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
     id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
     id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' ||
@@ -337,9 +352,61 @@ function edit(tool) {
     'design.pattern':'Pattern','design.keyframes':'Animation','codec.unicode':'Normalization form',
     'dev.json_flatten':'Direction','web.hreflang':'Fallback rule','web.rss':'Action',
     'math.bitwise':'Operator','math.interpolate':'Mode','eng.crc':'Input format',
-    'text.sanitize':'Cleanup mode','text.template':'Escaping'
+    'text.sanitize':'Cleanup mode','text.template':'Escaping',
+    'image.tilt':'Canvas edge','audio.dither':'Bit depth','design.shadowtext':'Preset',
+    'dev.editorconfig':'Action','codec.varint':'Operation','codec.bcd':'Conversion',
+    'dev.redirects':'Target format','data.pivot':'Output','web.meta_robots':'Action',
+    'math.sets':'Operation','eng.checkdigit':'Algorithm','time.workdays':'Mode','data.listjoin':'Output format'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.tilt') {
+    field('skewX','Horizontal skew (°)','number','12');
+    field('skewY','Vertical skew (°)','number','0');
+    field('scale','Scale factor','number','1');
+  }
+  if (id === 'image.duotone') {
+    field('shadowColor','Shadow tint','color','#172640');
+    field('highlightColor','Highlight tint','color','#96eddf');
+  }
+  if (id === 'audio.dtmf') {
+    field('digits','Dial digits (0–9, *, #, A–D)','text','1234#');
+    field('toneMs','Tone duration (ms)','number','120');
+    field('pauseMs','Pause duration (ms)','number','60');
+  }
+  if (id === 'design.shadowtext') {
+    field('offsetX','Offset X (px)','number','0');
+    field('offsetY','Offset Y (px)','number','4');
+    field('blur','Blur (px)','number','12');
+    field('color','Shadow color','text','rgba(23, 38, 64, 0.28)');
+  }
+  if (id === 'dev.editorconfig') {
+    field('indentStyle','Indent style (generate)','select',['space','tab']);
+    field('indentSize','Indent size','number','2');
+    field('eol','End of line','select',['lf','crlf']);
+  }
+  if (id === 'dev.murmurhash') field('seed','32-bit unsigned seed','number','0');
+  if (id === 'dev.schemamock') field('count','Sample items (1–20)','number','1');
+  if (id === 'data.pivot') {
+    field('groupCol','Group by column (# or name)','text','1');
+    field('valueCol','Aggregate column (# or name)','text','2');
+  }
+  if (id === 'web.meta_robots') {
+    field('indexing','Indexing (build)','select',['index','noindex']);
+    field('links','Link following (build)','select',['follow','nofollow']);
+    field('preview','Max image preview','select',['large','standard','none','default']);
+  }
+  if (id === 'math.polynomial') field('xVal','Evaluate at x =','number','2');
+  if (id === 'time.workdays') {
+    field('startDate','Start date (YYYY-MM-DD)','text','2026-12-16');
+    field('endDate','End date (count mode)','text','2026-12-31');
+    field('daysToAdd','Business days to add','number','10');
+  }
+  if (id === 'data.listjoin') {
+    field('dedup','Duplicates','select',['Keep order','Unique only']);
+    field('prefix','Custom prefix','text','');
+    field('suffix','Custom suffix','text','');
+    field('sep','Custom separator','text',', ');
+  }
   if (id === 'image.sprite') {
     field('cols','Columns (0=auto)','number','0');
     field('gap','Cell gap (px)','number','4');
