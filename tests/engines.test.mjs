@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 272);
+  assert.equal(registry.length, 288);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -1071,4 +1071,65 @@ test('batch 14 distances, sequences, runtime, settlements and framing', async ()
   await assert.rejects(run('everyday.splitbill','A: 1\nA: 2'),/distinct/);
   assert.match(await run('text.box','Hi'),/│ Hi │/);
   await assert.rejects(run('text.box','a'.repeat(5000)+'\n'.repeat(5000)),/2 MiB/);
+});
+
+import photos from '../src/photo.js';
+import sheets from '../src/print.js';
+
+test('photo workflows reject invalid files and enforce opacity boundaries',async()=>{
+  for (const id of Object.keys(photos.handlers)) await assert.rejects(run(id,{size:12582913}),/12 MiB/);
+  const data=new Uint8ClampedArray(4*4*3);
+  data[3]=1; data[4*5+3]=2; data[4*10+3]=255;
+  assert.deepEqual(photos.bounds(data,4,3,1),[1,1,2,2]);
+  assert.deepEqual(photos.bounds(data,4,3,254),[2,2,1,1]);
+  assert.throws(()=>photos.bounds(new Uint8ClampedArray(4),1,1,0),/No pixels/);
+});
+
+test('key and splash respect tolerance and retain partial alpha',async()=>{
+  const source=[225,230,230,123,255,0,0,120];
+  const key=new Uint8ClampedArray(source), splash=key.slice();
+  await photos.pixels('key',key,2,1,{});
+  assert.deepEqual([...key],[225,230,230,0,255,0,0,120]);
+  await photos.pixels('splash',splash,2,1,{});
+  assert.deepEqual([...splash],[225,230,230,123,54,54,54,120]);
+  await assert.rejects(photos.pixels('key',key,2,1,{tolerance:NaN}),/whole number/);
+});
+
+test('levels, gray world balance and diffusion preserve alpha',async()=>{
+  const levels=new Uint8ClampedArray([20,100,10,255,40,100,20,255,255,255,255,0]);
+  await photos.pixels('levels',levels,3,1,{});
+  assert.deepEqual([...levels],[0,100,0,255,255,100,255,255,255,255,255,0]);
+  const cast=new Uint8ClampedArray([100,150,50,128]);
+  await photos.pixels('balance',cast,1,1,{});
+  assert.deepEqual([...cast],[100,100,100,128]);
+  const gray=new Uint8ClampedArray([100,100,100,255,100,100,100,255]);
+  await photos.pixels('dither',gray,2,1,{});
+  assert.deepEqual([...gray],[0,0,0,255,255,255,255,255]);
+});
+
+test('median eliminates a single impulse and yields to cancellation',async()=>{
+  const dots=new Uint8ClampedArray(36).fill(255);
+  dots.fill(0,16,19);
+  await photos.pixels('median',dots,3,3,{});
+  assert.ok(dots.every(v=>v===255));
+  await assert.rejects(photos.pixels('median',new Uint8ClampedArray(516),1,129,{check(){throw Error('Canceled');}}),/Canceled/);
+});
+
+test('monthly calendars handle both week starts and century leap rules',()=>{
+  assert.equal(sheets.monthGrid('2024-02',false).offset,3);
+  assert.equal(sheets.monthGrid('2024-02',true).offset,4);
+  assert.equal(sheets.monthGrid('2000-02',true).days,29);
+  assert.equal(sheets.monthGrid('2100-02',true).days,28);
+  assert.throws(()=>sheets.monthGrid('2026-13'),/YYYY-MM/);
+});
+
+test('print sheets validate row shape, page limits and image selections',async()=>{
+  assert.deepEqual(sheets.rowsFor('labels','Name | Address\r\nBox 2'),[['Name','Address'],['Box 2']]);
+  assert.deepEqual(sheets.rowsFor('cards','One | Two'),[['One','Two']]);
+  await assert.rejects(run('pdf.cards','Missing answer |'),/entry 1/);
+  await assert.rejects(run('pdf.labels','a|b|c|d|e'),/entry 1/);
+  await assert.rejects(run('pdf.checklist','Task\n'.repeat(241)),/240/);
+  await assert.rejects(run('pdf.proof',Array(13).fill({size:1})),/12 images/);
+  await assert.rejects(run('pdf.poster',null,{span:4}),/span/);
+  assert.deepEqual(sheets.posterGrid(200,100,100,100,2),{cols:2,rows:1,scale:1});
 });

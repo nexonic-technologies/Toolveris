@@ -9898,5 +9898,593 @@
     "maturity": "engine_tested",
     "limitations": "Counts Unicode code points; East Asian fullwidth glyphs may need monospace tuning.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.trim",
+    "display_name": "Trim transparent margins",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Crop to the bounding rectangle of visible pixels.",
+    "aliases": [
+      "alpha crop"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.trim",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "An empty result is rejected. Set opacity cutoff from 0 to 254.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.key",
+    "display_name": "Make a color transparent",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Remove pixels within a chosen RGB tolerance anywhere in an image.",
+    "aliases": [
+      "chroma key"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.key",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Matches all regions, including the subject. No edge feathering.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.matte",
+    "display_name": "Flatten transparency",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Composite a transparent image over a solid background.",
+    "aliases": [
+      "alpha matte"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.matte",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "The exported copy is opaque.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.dither",
+    "display_name": "Dither to black and white",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Use Floyd–Steinberg error diffusion to reproduce shading with black and white pixels.",
+    "aliases": [
+      "monochrome"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.dither",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Preserves source opacity and processes rows left to right.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.levels",
+    "display_name": "Auto stretch levels",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Expand the visible range of each RGB channel to improve contrast.",
+    "aliases": [
+      "auto contrast"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.levels",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Flat channels stay unchanged. Color tones may shift.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.balance",
+    "display_name": "Correct white balance",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Neutralize an average color cast using opacity-weighted channel means.",
+    "aliases": [
+      "gray world"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.balance",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Best for scenes with a neutral average. Missing channels stay unchanged.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.median",
+    "display_name": "Remove speckle noise",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Reduce isolated bright and dark dots with a 3 by 3 median filter.",
+    "aliases": [
+      "denoise"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.median",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Leaves the outermost pixels unchanged and may soften fine detail.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.reflection",
+    "display_name": "Add a fading reflection",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Extend a picture with a vertically reflected copy that fades to transparent.",
+    "aliases": [
+      "mirror shadow"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.reflection",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Choose 10–100% extra height. Output must fit 12 MP and 8192 pixels per side.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.repeat",
+    "display_name": "Preview repeating tiles",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Repeat a texture in a grid to check seams at its native resolution.",
+    "aliases": [
+      "pattern test"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.repeat",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Choose 2–6 tiles per side. Output must fit 12 MP and 8192 pixels per side.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.splash",
+    "display_name": "Selective color",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Keep a selected range of RGB colors and turn the rest grayscale.",
+    "aliases": [
+      "color splash"
+    ],
+    "tags": [
+      "image",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "PNG copy and preview",
+    "engine_id": "image.splash",
+    "implementation_path": "src/photo.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Matches by per-channel tolerance across the entire image.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.poster",
+    "display_name": "Print a tiled poster",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Split an enlarged image across numbered sheets for trimming and assembly.",
+    "aliases": [
+      "poster PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "Raster PDF with previews",
+    "engine_id": "pdf.poster",
+    "implementation_path": "src/print.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192,
+      "maxPages": 9
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Paper orientation follows the image. Choose a span of two or three sheets, print at actual size and trim the frames.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.proof",
+    "display_name": "Photo proof sheet",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Arrange named photos with selection boxes for printed review.",
+    "aliases": [
+      "proof PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "1–12 static PNG, JPEG or WebP images",
+    "output_schema": "Raster PDF with previews",
+    "engine_id": "pdf.proof",
+    "implementation_path": "src/print.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192,
+      "maxPages": 2,
+      "maxFiles": 12,
+      "totalBytes": 50331648
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Six photos per page, up to twelve files. Shorten long filenames before printing.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.checklist",
+    "display_name": "Printable checklist",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Turn a list into numbered pages with a custom heading and empty checkboxes.",
+    "aliases": [
+      "task PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Heading and one task per line",
+    "output_schema": "Raster PDF with previews",
+    "engine_id": "pdf.checklist",
+    "implementation_path": "src/print.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxCharacters": 16000,
+      "maxPages": 12
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Up to 240 short tasks, one per line. Boxes are for marking by hand.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.labels",
+    "display_name": "Cut-out labels",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Lay out a sheet of 16 multiline labels with cut guides.",
+    "aliases": [
+      "label PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "One label per line with | between fields",
+    "output_schema": "Raster PDF with previews",
+    "engine_id": "pdf.labels",
+    "implementation_path": "src/print.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxCharacters": 16000,
+      "maxPages": 12
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Up to 192 labels with four short lines each. Generic layout for plain paper.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.cards",
+    "display_name": "Foldable study cards",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Place questions beside answers with cut borders and dashed fold lines.",
+    "aliases": [
+      "flashcards PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Question | answer per line",
+    "output_schema": "Raster PDF with previews",
+    "engine_id": "pdf.cards",
+    "implementation_path": "src/print.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxCharacters": 16000,
+      "maxPages": 12
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Up to 72 short question and answer pairs separated by a vertical bar.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.calendar",
+    "display_name": "Monthly calendar",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Generate a dated month grid with space to write and a choice of starting weekday.",
+    "aliases": [
+      "calendar PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "YYYY-MM and starting weekday",
+    "output_schema": "Raster PDF with previews",
+    "engine_id": "pdf.calendar",
+    "implementation_path": "src/print.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxCharacters": 16000,
+      "maxPages": 1
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "One Gregorian month from 1000-01 to 9999-12. Headings use browser locale.",
+    "last_verified": "2026-12-16"
   }
 ]

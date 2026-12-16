@@ -58,7 +58,11 @@ const b13b = typeof module !== 'undefined' ? require('./batch13b.js') : batch13b
 const b14a = typeof module !== 'undefined' ? require('./batch14a.js') : batch14a;
 const b14b = typeof module !== 'undefined' ? require('./batch14b.js') : batch14b;
 const {fitImage, inspectImageBytes} = library;
+const photo = typeof module === 'undefined' ? photoTools : require('./photo.js');
+const printLayouts = typeof module === 'undefined' ? printTools : require('./print.js');
 const engines = {
+  ...photo.handlers,
+  ...printLayouts.handlers,
   ...library.handlers,
   ...extra.handlers,
   ...util.handlers,
@@ -127,7 +131,8 @@ const engines = {
 
 async function processTool(id, s, options = {}) {
   if (!Object.hasOwn(engines, id)) throw Error('Unknown tool.');
-  if (Object.hasOwn(library.handlers, id) || Object.hasOwn(extra.handlers, id) ||
+  if (Object.hasOwn(photo.handlers,id) || Object.hasOwn(printLayouts.handlers,id) ||
+      Object.hasOwn(library.handlers, id) || Object.hasOwn(extra.handlers, id) ||
       Object.hasOwn(audio.handlers, id) || id === 'audio.waveform' || id === 'audio.tone' ||
       id === 'image.watermark' || id === 'image.border' || id === 'security.sri' ||
       ['image.filter', 'image.pixelate', 'image.ico', 'audio.reverse', 'audio.speed',
