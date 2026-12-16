@@ -59,12 +59,19 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 56')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 80')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),56);
-    const check = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check,56);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),80);
+    const check1 = await evaluate('('+smoke.toString()+')()');
+    assert.equal(check1,68);
+    await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
+    for (let n=0;n<100;n++) {
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 80')) break;
+      await new Promise(done => setTimeout(done,50));
+    }
+    const check2 = await evaluate('('+smokeMedia.toString()+')()');
+    assert.equal(check2,14);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -104,6 +111,13 @@ try {
     const wavBytes = await waitForFile(resolve(folder,'trimmed.wav'));
     assert.equal(wavBytes.toString('ascii',0,4),'RIFF');
     assert.equal(wavBytes.toString('ascii',8,12),'WAVE');
+
+    const toneBytes = await waitForFile(resolve(folder,'tone.wav'));
+    assert.equal(toneBytes.toString('ascii',0,4),'RIFF');
+    const wavePng = await waitForFile(resolve(folder,'waveform.png'));
+    assert.equal(wavePng.readUInt32BE(0),0x89504e47);
+    const qrPng = await waitForFile(resolve(folder,'qrcode.png'));
+    assert.equal(qrPng.readUInt32BE(0),0x89504e47);
 
     for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
       const path = resolve(folder,name);
@@ -199,17 +213,41 @@ async function smoke() {
     ['Markdown to HTML','# Hi','<h1>Hi</h1>'],
     ['Wrap and indent','a b c','a b c'],
     ['Inspect sitemap XML','<urlset><url><loc>https://example.com/</loc></url></urlset>','Unique valid URLs: 1'],
-    ['Check JSON-LD','{"@context":"https://schema.org","@type":"Thing"}','JSON-LD blocks valid: 1']
+    ['Check JSON-LD','{"@context":"https://schema.org","@type":"Thing"}','JSON-LD blocks valid: 1'],
+    ['Type scale','','--text-base: 1.000rem'],
+    ['Format XML','<a><b>x</b></a>','  <b>'],
+    ['YAML and JSON','a: 1\nb:\n  - two','"b": [\n    "two"\n  ]'],
+    ['TOML to JSON','name = "Toolveris"','"name": "Toolveris"'],
+    ['Query JSONPath','{"items":[{"n":7}]}','"n": 7'],
+    ['HTTP headers and status','200','200 OK'],
+    ['Audit CSP',"default-src 'self'",'Directives: 1'],
+    ['Audit robots.txt','User-agent: *\nDisallow: /private','Disallowed'],
+    ['Email headers','From: a@b.com\nSubject: Test','Subject: Test'],
+    ['Verify TOTP','','Current TOTP'],
+    ['SRI hash','console.log(1);','sha384-'],
+    ['IPv6 and CIDR','2001:db8::1/64','2001:db8::1/64'],
+    ['Inspect MAC address','00:1a:2b:3c:4d:5e','Unicast'],
+    ['Primes and GCD/LCM','12','2^2 × 3'],
+    ['Matrix calculator','1 2\n3 4','Transpose'],
+    ['Percent and margin','','25% of 200 = 50'],
+    ['Invoice calculator','Service, 2, 50','Subtotal: $100.00'],
+    ['Date duration','2026-12-01T00:00:00Z','Delta: 30d'],
+    ['Morse code','SOS','... --- ...'],
+    ['Inspect Unicode','Hi','U+0048'],
+    ['Compare CSV','id,v\n1,a','~ 1: v: "a" → "b"']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     if (!get('source').hidden) set('input',input);
-    if (get('otherWrap') && !get('otherWrap').hidden) set('other','a\nc');
+    if (get('otherWrap') && !get('otherWrap').hidden) {
+      set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : 'a\nc');
+    }
     if (get('find')) { set('find','l'); set('replacement','X'); }
     if (get('pattern')) set('pattern','\\d+');
-    if (get('secret')) set('secret','my-secret');
+    if (get('secret')) set('secret', name === 'Verify TOTP' ? 'GEZDGNBVGY3TQOJQ' : 'my-secret');
     if (get('password')) set('password','correct-horse-battery');
     if (get('baseUrl')) set('baseUrl','https://example.com/');
+    if (get('testPath')) set('testPath','/private');
     if (name === 'Parse URL') set('mode','Strip tracking params');
     if (name === 'INI and ENV') set('mode','Redact secrets');
     if (name === 'Random picker') { set('mode','Roll dice'); set('count','2'); }
@@ -275,6 +313,52 @@ async function smoke() {
   check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(), 'Trim and fade WAV');
   click('save');
   click('back');
+
+  openTool('Generate test tone');
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(), 'Generate test tone');
+  click('save');
+  click('back');
+
+  openTool('WAV waveform');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(), 'WAV waveform');
+  click('save');
+  click('back');
+
+  openTool('QR code');
+  set('input','https://github.com/nexonic-technologies/Toolveris');
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(), 'QR code');
+  click('save');
+  click('back');
+  return cases.length + 7;
+}
+
+async function smokeMedia() {
+  const get = id => document.getElementById(id);
+  const click = id => get(id).click();
+  const set = (id,value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  function check(value,name) { if (!value) throw Error(name); }
+  const fits = () => document.documentElement.scrollWidth <= innerWidth;
+  const openTool = name => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item,name+' missing');
+    item.click();
+  };
+  const setFiles = files => {
+    const batch = new DataTransfer();
+    for (const f of files) batch.items.add(f);
+    get('file').files = batch.files;
+  };
 
   set('search','resize image');
   document.querySelector('.open').click();
@@ -387,7 +471,7 @@ async function smoke() {
   await run('Text to PDF',{mode:'Letter',documentText:Array(90).fill('Hello 世界 · مرحبا').join('\n')});
   check(document.querySelectorAll('figure').length===3,'Pagination');
   click('save');
-  return 56;
+  return 14;
 }
 
 async function inspectPNG(encoded) {
