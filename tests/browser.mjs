@@ -121,11 +121,15 @@ try {
 } finally {
   clearTimeout(timeout);
   if (child.exitCode === null && !child.signalCode) {
-    const exit = once(child,'exit');
-    child.kill();
-    await exit;
+    const exit = once(child,'close');
+    await Promise.race([send('Browser.close').catch(() => {}), new Promise(d => setTimeout(d, 1000))]);
+    if (child.exitCode === null && !child.signalCode) child.kill();
+    await Promise.race([exit, new Promise(d => setTimeout(d, 2000))]);
   }
-  rmSync(profile,{recursive:true,force:true,maxRetries:6,retryDelay:150});
+  for (let i = 0; i < 20; i++) {
+    try { rmSync(profile, {recursive: true, force: true}); break; }
+    catch (err) { if (i === 19) throw err; await new Promise(d => setTimeout(d, 150)); }
+  }
 }
 
 async function smoke() {
