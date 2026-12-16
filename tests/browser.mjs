@@ -59,12 +59,12 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 36')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 56')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),36);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),56);
     const check = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check,36);
+    assert.equal(check,56);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -100,6 +100,10 @@ try {
     const zipReport = await processTool('archive.inspect', new File([zipBytes], 'archive.zip'));
     assert.match(zipReport, /abc\.txt .* CRC OK/);
     assert.match(zipReport, /long\.txt .* CRC OK/);
+
+    const wavBytes = await waitForFile(resolve(folder,'trimmed.wav'));
+    assert.equal(wavBytes.toString('ascii',0,4),'RIFF');
+    assert.equal(wavBytes.toString('ascii',8,12),'WAVE');
 
     for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
       const path = resolve(folder,name);
@@ -177,7 +181,25 @@ async function smoke() {
     ['IPv4 and CIDR','10.0.0.5/24','Usable hosts: 254'],
     ['HMAC signature','hello','HMAC-SHA-256:'],
     ['Color converter','#315bdd','rgb(49, 91, 221)'],
-    ['Random picker','one\ntwo','one']
+    ['Random picker','one\ntwo','one'],
+    ['Clean SVG','<svg viewBox="0 0 10 10"><script>x()</script></svg>','Removed 1 unsafe'],
+    ['CSS gradient','','linear-gradient('],
+    ['Explain cron','0 12 * * *','Next 5 UTC runs:'],
+    ['Parse URL','https://example.com/?utm_source=a&b=1','URL: https://example.com/?b=1'],
+    ['Format SQL','select a from t where a=1','FROM t'],
+    ['INI and ENV','KEY=val\nSECRET=abc','SECRET=[REDACTED]'],
+    ['Compare SemVer','1.2.3','Next patch: 1.2.4'],
+    ['Hex and binary','hi','68 69'],
+    ['Password audit','','Strength: Strong'],
+    ['Inspect PEM','-----BEGIN CERTIFICATE-----\nMCkMCVRvb2x2ZXJpcxcNMjYwMTAxMDAwMDAwWhcNMjcwMTAxMDAwMDAwWg==\n-----END CERTIFICATE-----','PEM Type: CERTIFICATE'],
+    ['Loan calculator','','Monthly payment:'],
+    ['Scientific calculator','2^5','= 32'],
+    ['Number bases','255','0xFF'],
+    ['Slug and case IDs','Hello World','hello-world'],
+    ['Markdown to HTML','# Hi','<h1>Hi</h1>'],
+    ['Wrap and indent','a b c','a b c'],
+    ['Inspect sitemap XML','<urlset><url><loc>https://example.com/</loc></url></urlset>','Unique valid URLs: 1'],
+    ['Check JSON-LD','{"@context":"https://schema.org","@type":"Thing"}','JSON-LD blocks valid: 1']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
@@ -186,7 +208,10 @@ async function smoke() {
     if (get('find')) { set('find','l'); set('replacement','X'); }
     if (get('pattern')) set('pattern','\\d+');
     if (get('secret')) set('secret','my-secret');
+    if (get('password')) set('password','correct-horse-battery');
     if (get('baseUrl')) set('baseUrl','https://example.com/');
+    if (name === 'Parse URL') set('mode','Strip tracking params');
+    if (name === 'INI and ENV') set('mode','Redact secrets');
     if (name === 'Random picker') { set('mode','Roll dice'); set('count','2'); }
     click('run');
     while (get('run').disabled) await new Promise(done => setTimeout(done,5));
@@ -231,6 +256,24 @@ async function smoke() {
   click('run');
   while (get('run').disabled) await new Promise(done => setTimeout(done,5));
   check(get('output').value.includes('abc.txt') && get('output').value.includes('CRC OK') && fits(),'Inspect ZIP');
+  click('back');
+
+  const wavBlob = audioTools.encodeWav16(new Float32Array(4000), 1, 8000);
+  const wavFile = new File([wavBlob], 'tone.wav', {type: 'audio/wav'});
+  openTool('Inspect WAV audio');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(get('output').value.includes('Sample rate: 8,000 Hz') && fits(), 'Inspect WAV audio');
+  click('back');
+
+  openTool('Trim and fade WAV');
+  setFiles([wavFile]);
+  set('end','0.25');
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(), 'Trim and fade WAV');
+  click('save');
   click('back');
 
   set('search','resize image');
@@ -344,7 +387,7 @@ async function smoke() {
   await run('Text to PDF',{mode:'Letter',documentText:Array(90).fill('Hello 世界 · مرحبا').join('\n')});
   check(document.querySelectorAll('figure').length===3,'Pagination');
   click('save');
-  return 36;
+  return 56;
 }
 
 async function inspectPNG(encoded) {

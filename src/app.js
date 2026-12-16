@@ -28,7 +28,9 @@ const symbols = {
   calc:'M5 3h14v18H5z M8 7h8 M8 12h2 M12 12h2 M16 12h0 M8 16h2 M12 16h2',
   net:'M12 3a9 9 0 1 0 .01 0 M6 12h12 M12 3v18',
   key:'M7 14a4 4 0 1 1 3-3l9 0v4h-3v-2h-2v2h-3',
-  dice:'M4 4h16v16H4z M9 9h.01 M15 9h.01 M12 12h.01 M9 15h.01 M15 15h.01'
+  dice:'M4 4h16v16H4z M9 9h.01 M15 9h.01 M12 12h.01 M9 15h.01 M15 15h.01',
+  audio:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  shield:'M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z'
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + symbols[name] + '"/></svg>';
 const modes = {
@@ -56,7 +58,17 @@ const modes = {
   'archive.zip':['Deflate','Store'],
   'archive.inspect':['Inspect & verify CRC','Headers only'],
   'web.inspect':['Summary report','JSON report'],
-  'everyday.random':['Pick from list','Roll dice','Flip coins']
+  'everyday.random':['Pick from list','Roll dice','Flip coins'],
+  'audio.trim':['Keep gain','Normalize to -1 dBFS'],
+  'design.svg':['Sanitize & format','Sanitize & minify'],
+  'design.gradient':['Linear','Radial','Conic'],
+  'dev.url':['Inspect URL','Strip tracking params'],
+  'dev.sql':['Format','Compact'],
+  'dev.ini':['INI / ENV to JSON','JSON to INI','Redact secrets'],
+  'codec.hex':['Text to Hex','Hex to Text','Text to Binary','Binary to Text'],
+  'security.password':['Evaluate strength','Generate passphrase'],
+  'math.base':['Auto','Decimal (10)','Hex (16)','Binary (2)','Octal (8)'],
+  'text.slug':['kebab-case','snake_case','camelCase','PascalCase','CONSTANT_CASE']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -159,10 +171,13 @@ function edit(tool) {
   };
   const id = tool.id;
   const mediaTool = Object.hasOwn(media.handlers,id);
-  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect';
+  const audioTool = Object.hasOwn(audioTools.handlers,id);
+  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || audioTool;
   const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
-  const previewOnly = mediaTool || id === 'archive.zip';
-  const hideSource = previewOnly || id === 'design.contrast' || id === 'files.checksum' || id === 'archive.inspect' || id === 'dev.uuid';
+  const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim';
+  const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' ||
+    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
+    id === 'dev.uuid' || id === 'math.loan' || id === 'security.password';
   $('imagePreview').hidden = !previewOnly;
   $('panes').hidden = $('copy').hidden = previewOnly;
   if (mediaTool) {
@@ -195,23 +210,35 @@ function edit(tool) {
     if (id === 'image.convert') field('quality','Quality (%)','number','90');
     if (id === 'image.compress') field('target','Target size (KiB)','number','150');
   } else if (fileTool) {
-    const picker = field('file',multi?'Choose files':'Choose a file','file','');
+    const picker = field('file',multi?'Choose files':audioTool?'Choose a WAV file':'Choose a file','file','');
     picker.multiple = multi;
     if (id === 'archive.inspect') picker.accept = '.zip,application/zip';
+    if (audioTool) picker.accept = '.wav,audio/wav,audio/x-wav';
   }
   const labels = {
     'image.transform':'Transform','image.convert':'Format','image.compress':'Format',
     'image.crop':'Center crop','image.contact':'Columns','pdf.images':'Paper','pdf.text':'Paper',
     'files.checksum':'Algorithm','security.digest':'Algorithm','security.hmac':'Algorithm',
     'archive.zip':'Compression','archive.inspect':'Mode','web.inspect':'Output',
-    'math.units':'Category','dev.timestamp':'Input unit','everyday.random':'Mode'
+    'math.units':'Category','dev.timestamp':'Input unit','everyday.random':'Mode',
+    'audio.trim':'Gain','design.gradient':'Type','math.base':'Input base'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'audio.trim') {
+    field('start','Start (s)','number','0');
+    field('end','End (s, 0=full)','number','0');
+    field('fadeIn','Fade in (ms)','number','0');
+    field('fadeOut','Fade out (ms)','number','0');
+  }
   if (id === 'text.replace') {
     field('find','Find','text','');
     field('replacement','Replace with','text','');
   }
   if (id === 'text.diff') field('ignoreCase','Comparison','select',['Exact','Ignore case']);
+  if (id === 'text.wrap') {
+    field('width','Width (chars)','number','80');
+    field('indent','Indent (spaces)','number','0');
+  }
   if (id === 'text.sort') {
     field('unique','Duplicates','select',['Keep duplicates','Remove duplicates']);
     field('empty','Blank lines','select',['Keep blank lines','Remove blank lines']);
@@ -221,6 +248,17 @@ function edit(tool) {
     field('flags','Flags','text','g');
   }
   if (id === 'dev.uuid') field('count','Count','number','5');
+  if (id === 'dev.cron') field('startDate','Reference UTC ISO (optional)','text','');
+  if (id === 'dev.semver') field('compareWith','Compare with version B (optional)','text','');
+  if (id === 'math.loan') {
+    field('principal','Principal','number','100000');
+    field('rate','Annual rate (%)','number','6.5');
+    field('years','Years','number','30');
+  }
+  if (id === 'security.password') {
+    field('password','Password (not saved)','password','');
+    field('words','Passphrase words','number','5');
+  }
   if (id === 'dev.timestamp') {
     const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const zones = [...new Set(['UTC', localTz, 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Tokyo', 'Australia/Sydney'])];
@@ -268,18 +306,26 @@ function edit(tool) {
   }
   const colors = id === 'design.contrast';
   if (id !== 'everyday.random') $('source').hidden = hideSource;
-  $('preview').hidden = !(colors || id === 'design.color');
+  $('preview').hidden = !(colors || id === 'design.color' || id === 'design.gradient');
+  $('preview').style.backgroundImage = '';
   if (colors) {
     field('foreground','Text color','color','#203052');
     field('background','Background','color','#ffffff');
   }
+  if (id === 'design.gradient') {
+    field('color1','Color 1','color','#315bdd');
+    field('color2','Color 2','color','#087360');
+    field('color3','Color 3 (optional hex)','text','');
+    field('angle','Angle (deg)','number','135');
+  }
   const limitHint = mediaTool
     ? (id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.'
       : ' PNG, JPEG or WebP up to 12 MiB, 12 MP and 8192 px per side.' + (multi ? ' Up to 12 files, 48 MiB combined.' : ''))
+    : audioTool ? ' Uncompressed PCM or IEEE-float WAV up to 24 MiB. Runs locally.'
     : id === 'files.checksum' ? ' Up to 64 MiB per file. Runs locally.'
     : id === 'archive.zip' ? ' Up to 24 files, 48 MiB combined. Runs locally.'
     : id === 'archive.inspect' ? ' Up to 48 MiB ZIP archive. Runs locally.'
-    : id === 'web.inspect' ? ' Up to 1 MiB HTML. No network requests or scripts run.'
+    : ['web.inspect','design.svg','web.sitemap','web.jsonld'].includes(id) ? ' Up to 1 MiB. No network requests or scripts run.'
     : id === 'data.csv' ? ' Input limit 512 KiB.'
     : ' Input limit 256 KiB · Output limit 2 MiB';
   $('limit').textContent = tool.limitations + limitHint;
@@ -291,12 +337,24 @@ function edit(tool) {
     }
   }
   if (id === 'everyday.random') $('source').hidden = $('mode').value !== 'Pick from list';
-  if (colors || id === 'design.color') preview();
+  if (colors || id === 'design.color' || id === 'design.gradient') preview();
   $('run').textContent = id === 'text.replace' ? 'Preview replacements' : tool.display_name;
   $('title').focus();
 }
 
 function preview() {
+  $('preview').style.backgroundImage = '';
+  if (current?.id === 'design.gradient') {
+    const mode = $('mode')?.value || 'Linear';
+    const angle = Number($('angle')?.value || 135);
+    const stops = [$('color1')?.value || '#315bdd', $('color2')?.value || '#087360'];
+    if ($('color3')?.value.trim()) stops.push($('color3').value.trim());
+    $('preview').style.backgroundImage = mode === 'Radial' ? 'radial-gradient(circle,' + stops.join(',') + ')'
+      : mode === 'Conic' ? 'conic-gradient(from ' + angle + 'deg,' + stops.join(',') + ')'
+      : 'linear-gradient(' + angle + 'deg,' + stops.join(',') + ')';
+    $('preview').style.color = '#ffffff';
+    return;
+  }
   if (current?.id === 'design.color') {
     $('preview').style.backgroundColor = '';
     $('preview').style.color = '';
@@ -315,7 +373,7 @@ function preview() {
 $('editor').oninput = e => {
   if (e.target === $('output')) return;
   invalidate();
-  if ($('foreground') || current?.id === 'design.color') preview();
+  if ($('foreground') || current?.id === 'design.color' || current?.id === 'design.gradient') preview();
 };
 $('run').onclick = async () => {
   invalidate();
@@ -336,6 +394,15 @@ $('run').onclick = async () => {
     if (value && typeof value === 'object' && value.blob) {
       const {canvas,blob,name,summary} = value;
       if (canvas) $('imagePreview').append(canvas);
+      if (value.audio) {
+        const player = document.createElement('audio');
+        player.controls = true;
+        player.src = URL.createObjectURL(blob);
+        $('save').href = player.src;
+        $('imagePreview').append(player);
+      } else {
+        $('save').href = URL.createObjectURL(blob);
+      }
       for (const [i,page] of (value.pages || []).entries()) {
         const figure = document.createElement('figure');
         const label = document.createElement('figcaption');
@@ -359,7 +426,6 @@ $('run').onclick = async () => {
         }
         $('imagePreview').append(list);
       }
-      $('save').href = URL.createObjectURL(blob);
       const conflict = Array.from(picker?.files || []).some(f => f.name.toLowerCase() === name);
       $('save').download = conflict ? name.replace('.', '-copy.') : name;
       $('save').textContent = 'Save ' + name.split('.').pop().toUpperCase() + ' copy';
@@ -422,7 +488,7 @@ document.onkeydown = e => {
   } else if (e.key === 'Escape' && !$('editor').hidden) $('back').click();
   else if (e.target === $('search') && e.key === 'Enter') $('grid').querySelector('.open')?.click();
 };
-for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',PDF:'pdf',Files:'file',Web:'globe',Math:'calc',Everyday:'dice'})) {
+for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',Audio:'audio',PDF:'pdf',Files:'file',Web:'globe',Math:'calc',Everyday:'dice'})) {
   if (name === 'Text') $('nav').insertAdjacentHTML('beforeend','<small>Categories</small>');
   const btn = document.createElement('button');
   btn.innerHTML = icon(symbol) + name;
