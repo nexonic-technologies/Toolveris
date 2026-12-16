@@ -2,7 +2,7 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview runs offline in a browser. Search by task, favorite a tool or revisit a recent tool. Format JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text and check color contrast.
+This development preview runs offline in a browser. Search by task, favorite a tool or revisit a recent tool. Format JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text check color contrast and resize a static PNG.
 
 ## Run locally
 
@@ -14,7 +14,9 @@ node build.mjs
 
 Open `build/Toolveris.html` in a current desktop Chrome browser. The file is self-contained. Rebuilding replaces this generated file. Favorites use local browser storage when available. Drafts stay in memory until reset or the page closes. Clipboard access occurs only when you choose Copy result.
 
-Input is limited to 256 KiB and output to 2 MiB. Text tools operate on the editor's text, including its normalized line endings. Hash text does not hash raw files.
+Resize PNG accepts one static PNG up to 12 MiB, 12 megapixels and 8192 pixels per side. It fits within both requested dimensions without enlarging. Preview the result before saving a new copy. Original metadata is discarded. Reselect the file after switching tools.
+
+Text input is limited to 256 KiB and output to 2 MiB. Text tools operate on the editor's text, including its normalized line endings. Hash text does not hash raw files.
 
 ## Verify
 

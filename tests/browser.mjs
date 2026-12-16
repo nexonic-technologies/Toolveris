@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -48,15 +48,24 @@ try {
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   const url = pathToFileURL(resolve('build/Toolveris.html')).href;
   for (const width of [1280,375]) {
+    const folder = mkdtempSync(resolve(profile,'output-'));
+    await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:folder});
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 8')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 9')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),8);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),9);
     const check = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check,8);
+    assert.equal(check,9);
+    const saved = resolve(folder,'resized-copy.png');
+    for (let n=0;n<100 && !existsSync(saved);n++) await new Promise(done => setTimeout(done,50));
+    const bytes = readFileSync(saved);
+    assert.equal(bytes.readUInt32BE(16),40);
+    assert.equal(bytes.readUInt32BE(20),30);
+    const pixels = await evaluate('('+inspectPNG.toString()+')("'+bytes.toString('base64')+'")');
+    assert.deepEqual(pixels,[255,0,0,255,0]);
     console.log(width+'px offline browser checks passed');
   }
   assert.deepEqual(errors,[]);
@@ -67,7 +76,7 @@ try {
     child.kill();
     await exit;
   }
-  rmSync(profile,{recursive:true,force:true});
+  rmSync(profile,{recursive:true,force:true,maxRetries:6,retryDelay:150});
 }
 
 async function smoke() {
@@ -113,5 +122,31 @@ async function smoke() {
     check(get('output').value.includes(expected) && fits(), name+' '+get('status').textContent);
     click('back');
   }
-  return cases.length;
+  set('search','resize image');
+  document.querySelector('.open').click();
+  const canvas = document.createElement('canvas');
+  canvas.width = 80;
+  canvas.height = 60;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'red';
+  ctx.fillRect(0,0,40,60);
+  const png = await new Promise(done => canvas.toBlob(done));
+  const data = new DataTransfer();
+  data.items.add(new File([png],'resized.png',{type:'image/png'}));
+  get('file').files = data.files;
+  set('width','40');
+  click('run');
+  while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+  check(!get('save').hidden && fits(),'PNG preview');
+  click('save');
+  return cases.length+1;
+}
+
+async function inspectPNG(encoded) {
+  const bytes = Uint8Array.from(atob(encoded),c => c.charCodeAt(0));
+  const bitmap = await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+  const context = new OffscreenCanvas(40,30).getContext('2d');
+  context.drawImage(bitmap,0,0);
+  bitmap.close();
+  return [...context.getImageData(5,5,1,1).data,context.getImageData(35,5,1,1).data[3]];
 }

@@ -25,12 +25,13 @@
     <h1 id="title" tabindex="-1"></h1>
     <p id="description"></p>
     <div id="options"></div>
-    <div class="panes">
+    <div id="imagePreview" hidden></div>
+    <div class="panes" id="panes">
       <div id="source"><label for="input">Input</label><textarea id="input" spellcheck="false" placeholder="Paste or type here…" dir="auto"></textarea></div>
       <div id="preview" hidden>Sample text</div>
       <div><label for="output">Result</label><textarea id="output" readonly placeholder="Your result will appear here" dir="auto"></textarea></div>
     </div>
-    <div class="actions"><button id="run">Run</button><button id="copy" disabled>Copy result</button><button id="clear">Reset</button></div>
+    <div class="actions"><button id="run">Run</button><button id="copy" disabled>Copy result</button><a id="save" hidden download="resized.png">Save PNG copy</a><button id="clear">Reset</button></div>
     <p role="status" id="status"></p>
     <small id="limit"></small>
   </section>

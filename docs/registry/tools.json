@@ -285,5 +285,44 @@
     "maturity": "engine_tested",
     "limitations": "Solid sRGB colors only.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.resize",
+    "display_name": "Resize PNG",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Fit a PNG inside a box and save a separate copy.",
+    "aliases": [
+      "resize image",
+      "scale photo",
+      "shrink picture"
+    ],
+    "tags": [
+      "image",
+      "png"
+    ],
+    "input_schema": "Static PNG, maximum width and height in pixels",
+    "output_schema": "PNG preview and download",
+    "engine_id": "image.resize",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Static PNG only. Keeps proportions without enlarging. Original metadata is discarded.",
+    "last_verified": "2026-12-16"
   }
 ]

@@ -47,6 +47,10 @@ label,.actions button{font-weight:600;font-size:14px}
 #preview{display:grid;place-items:center;font-size:26px;font-weight:650}
 #run{background:#315bdd;color:white;border-color:#315bdd}
 #run:hover{background:#2346bd}
+#save{color:#264fc6;padding:10px}
+#imagePreview canvas{display:block;max-width:100%;max-height:360px;background:repeating-conic-gradient(#e2e7ee 0 25%,white 0 50%) 0 0/24px 24px}
+#options input[type=number]{max-width:154px}
+#options input[type=file]{min-width:0;padding:10px}
 button:disabled{opacity:.55;cursor:default}
 #status{margin:0 0 8px;overflow-wrap:anywhere}
 #status.error{color:#ad263b}

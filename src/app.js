@@ -2,6 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const symbols = {
+  image:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M15 7h1v1h-1z',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   star:'M12 2l3 6.6 7 .9-5.2 5 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.2-5 7-.9z',
   clock:'M12 3a9 9 0 1 0 .01 0 M12 7v5l4 2',
@@ -77,6 +78,10 @@ function catalog() {
 
 function invalidate() {
   revision++;
+  if ($('save').hasAttribute('href')) URL.revokeObjectURL($('save').href);
+  $('save').removeAttribute('href');
+  $('save').hidden = true;
+  $('imagePreview').replaceChildren();
   $('output').value = '';
   $('copy').disabled = true;
   $('status').textContent = '';
@@ -105,6 +110,16 @@ function edit(tool) {
     $('options').append(label);
   };
   const id = tool.id;
+  const image = id === 'image.resize';
+  $('imagePreview').hidden = !image;
+  $('panes').hidden = $('copy').hidden = image;
+  if (image) {
+    field('file','Choose a PNG','file','');
+    $('file').accept = 'image/png';
+    field('width','Max width (px)','number','1200');
+    field('height','Max height (px)','number','1200');
+    $('limit').textContent = tool.limitations + ' Up to 12 MiB, 12 MP and 8192 px per side.';
+  }
   if (modes[id]) field('mode','Format','select',modes[id]);
   if (id === 'text.replace') {
     field('find','Find','text','');
@@ -138,11 +153,24 @@ $('run').onclick = async () => {
   invalidate();
   const version = revision;
   const options = Object.fromEntries([...$('options').querySelectorAll('select,input')].map(el => [el.id,el.value]));
-  const input = options.foreground || $('input').value;
+  const input = $('file') ? $('file').files[0] : options.foreground || $('input').value;
+  if ($('file')) {
+    options.width = Number(options.width);
+    options.height = Number(options.height);
+  }
   $('run').disabled = true;
   try {
     const value = await processTool(current.id, input, options);
     if (version !== revision) return;
+    if (current.id === 'image.resize') {
+      const {canvas,blob,original} = value;
+      $('imagePreview').append(canvas);
+      $('save').href = URL.createObjectURL(blob);
+      $('save').download = input.name.toLowerCase() === 'resized.png' ? 'resized-copy.png' : 'resized.png';
+      $('save').hidden = false;
+      $('status').textContent = original + ' → ' + canvas.width + ' × ' + canvas.height + ' px · ' + Math.ceil(blob.size/1024) + ' KiB';
+      return;
+    }
     $('output').value = value;
     $('copy').disabled = !value;
     $('status').textContent = options.find ? (input.split(options.find).length-1) + ' matches' : value ? 'Done' : 'Done · Empty result';
@@ -172,7 +200,7 @@ $('clear').onclick = () => {
 function leave() {
   if (!$('editor').hidden) {
     drafts.set(current.id, Object.fromEntries(
-      [...$('editor').querySelectorAll('#input,select,input')].map(el => [el.id,el.value])
+      [...$('editor').querySelectorAll('#input,select,input:not([type=file])')].map(el => [el.id,el.value])
     ));
     if (!recent.includes(current.id)) recent.push(current.id);
     recent.unshift(...recent.splice(recent.indexOf(current.id),1));
@@ -197,7 +225,7 @@ document.onkeydown = e => {
   } else if (e.key === 'Escape' && !$('editor').hidden) $('back').click();
   else if (e.target === $('search') && e.key === 'Enter') $('grid').querySelector('.open')?.click();
 };
-for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast'})) {
+for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image'})) {
   if (name === 'Text') $('nav').insertAdjacentHTML('beforeend','<small>Categories</small>');
   const btn = document.createElement('button');
   btn.innerHTML = icon(symbol) + name;
