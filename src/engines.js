@@ -37,11 +37,15 @@ function luminance(hex) {
 const library = typeof module !== 'undefined' ? require('./media.js') : media;
 const extra = typeof module !== 'undefined' ? require('./tools.js') : extraTools;
 const util = typeof module !== 'undefined' ? require('./utilities.js') : utilities;
+const audio = typeof module !== 'undefined' ? require('./audio.js') : audioTools;
+const b5 = typeof module !== 'undefined' ? require('./batch5.js') : batch5;
 const {fitImage, inspectImageBytes} = library;
 const engines = {
   ...library.handlers,
   ...extra.handlers,
   ...util.handlers,
+  ...audio.handlers,
+  ...b5.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -87,7 +91,8 @@ const engines = {
 
 async function processTool(id, s, options = {}) {
   if (!Object.hasOwn(engines, id)) throw Error('Unknown tool.');
-  if (Object.hasOwn(library.handlers, id) || Object.hasOwn(extra.handlers, id))
+  if (Object.hasOwn(library.handlers, id) || Object.hasOwn(extra.handlers, id) ||
+      Object.hasOwn(audio.handlers, id) || ['design.svg', 'web.sitemap', 'web.jsonld'].includes(id))
     return engines[id](s, options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
   const output = await engines[id](s, options);
@@ -95,4 +100,4 @@ async function processTool(id, s, options = {}) {
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio};

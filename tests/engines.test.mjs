@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 36);
+  assert.equal(registry.length, 56);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -347,4 +347,105 @@ test('math.units, math.stats, net.cidr, security.hmac, design.color and everyday
   assert.equal(new Set(picks).size, 2);
   const dice = await run('everyday.random', '', {mode: 'Roll dice', count: 3, sides: '6'});
   assert.match(dice, /^3d6 · Total: \d+/);
+});
+
+test('audio.inspect and audio.trim parse, trim, fade and normalize PCM WAV files', async () => {
+  const {audio} = await import('../src/engines.js');
+  const sr = 8000;
+  const samples = new Float32Array(sr); // 1.0 s mono 8kHz
+  for (let i = 0; i < sr; i++) samples[i] = 0.25 * Math.sin(2 * Math.PI * 440 * i / sr);
+  const wavBlob = audio.encodeWav16(samples, 1, sr);
+  const wavFile = new File([await wavBlob.arrayBuffer()], 'tone.wav', {type: 'audio/wav'});
+
+  const info = await run('audio.inspect', wavFile);
+  assert.match(info, /Format: PCM · 16-bit/);
+  assert.match(info, /Channels: 1 \(Mono\)/);
+  assert.match(info, /Sample rate: 8,000 Hz/);
+  assert.match(info, /Duration: 1\.000 s/);
+
+  const trimmed = await run('audio.trim', wavFile, {start: 0.2, end: 0.7, fadeIn: 50, fadeOut: 50, mode: 'Normalize to -1 dBFS'});
+  assert.equal(trimmed.name, 'trimmed.wav');
+  const parsedTrim = audio.parseWavBytes(new Uint8Array(await trimmed.blob.arrayBuffer()));
+  assert.equal(parsedTrim.frames, 4000);
+  assert.ok(Math.abs(parsedTrim.peak - Math.pow(10, -1 / 20)) < 0.01);
+  await assert.rejects(run('audio.inspect', new File([Buffer.from('not wav')], 'bad.wav')), /valid RIFF\/WAVE/);
+});
+
+test('design.svg, design.gradient, dev.cron, dev.url, dev.sql, dev.ini, dev.semver and codec.hex', async () => {
+  const svg = await run('design.svg', '<svg viewBox="0 0 10 10"><script>alert(1)</script><rect onclick="evil()" width="5" height="5"/><a href="javascript:x"></a></svg>', {mode: 'Sanitize & minify'});
+  assert.doesNotMatch(svg, /<script|onclick|javascript:/i);
+  assert.match(svg, /Removed 3 unsafe/);
+
+  const grad = await run('design.gradient', '', {mode: 'Linear', angle: 90, color1: '#112233', color2: '#445566'});
+  assert.equal(grad, 'background: linear-gradient(90deg, #112233, #445566);\nStops: #112233 → #445566');
+
+  const cron = await run('dev.cron', '0 12 * * 1-5', {startDate: '2026-12-16T00:00:00Z'});
+  assert.match(cron, /2026-12-16T12:00:00\.000Z/);
+
+  const url = await run('dev.url', 'https://example.com/p?utm_source=x&id=42#top', {mode: 'Strip tracking params'});
+  assert.match(url, /URL: https:\/\/example\.com\/p\?id=42#top/);
+  assert.match(url, /Tracking parameters removed: 1/);
+
+  const sql = await run('dev.sql', "select a, b from users where name = 'select' order by a");
+  assert.match(sql, /^SELECT a,\n  b\nFROM users\nWHERE name = 'select'\nORDER BY a$/);
+
+  const ini = await run('dev.ini', 'PORT=8080\nAPI_SECRET=topsecret', {mode: 'Redact secrets'});
+  assert.equal(ini, 'PORT=8080\nAPI_SECRET=[REDACTED]');
+  const iniJson = JSON.parse(await run('dev.ini', '[db]\nhost=localhost', {mode: 'INI / ENV to JSON'}));
+  assert.deepEqual(iniJson, {db: {host: 'localhost'}});
+
+  const sv = await run('dev.semver', '1.2.3-alpha.1', {other: '1.2.3-alpha.beta'});
+  assert.match(sv, /Next patch: 1\.2\.4/);
+  assert.match(sv, /Comparison: A < B/);
+
+  const hex = await run('codec.hex', 'Hi 🎨', {mode: 'Text to Hex'});
+  assert.equal(hex, '48 69 20 f0 9f 8e a8');
+  assert.equal(await run('codec.hex', hex, {mode: 'Hex to Text'}), 'Hi 🎨');
+});
+
+test('security.password, security.pem, math.loan, math.expression, math.base, text.slug, text.markdown, text.wrap, web.sitemap and web.jsonld', async () => {
+  const pw = await run('security.password', '', {mode: 'Evaluate strength', password: 'correct-horse-battery-staple'});
+  assert.match(pw, /Strength: Strong/);
+  const phrase = await run('security.password', '', {mode: 'Generate passphrase', words: 4});
+  assert.match(phrase, /Words: 4/);
+
+  // Minimal DER SEQUENCE { UTF8String "Toolveris", UTCTime "260101000000Z", UTCTime "270101000000Z" }
+  const der = Buffer.from([
+    0x30, 0x29,
+    0x0c, 0x09, ...Buffer.from('Toolveris'),
+    0x17, 0x0d, ...Buffer.from('260101000000Z'),
+    0x17, 0x0d, ...Buffer.from('270101000000Z')
+  ]);
+  const pem = '-----BEGIN CERTIFICATE-----\n' + der.toString('base64') + '\n-----END CERTIFICATE-----';
+  const pemOut = await run('security.pem', pem);
+  assert.match(pemOut, /PEM Type: CERTIFICATE/);
+  assert.match(pemOut, /2026-01-01T00:00:00\.000Z → 2027-01-01T00:00:00\.000Z/);
+  assert.match(pemOut, /Toolveris/);
+
+  const loan = await run('math.loan', '', {principal: 12000, rate: 0, years: 1});
+  assert.match(loan, /Monthly payment: 1000\.00/);
+
+  const calc = await run('math.expression', 'x = 3\nsqrt(x^2 + 4^2)');
+  assert.equal(calc, 'x = 3\nsqrt(x^2 + 4^2) = 5');
+  await assert.rejects(run('math.expression', '1 / 0'), /Division by zero/);
+
+  const base = await run('math.base', '0xff', {mode: 'Auto'});
+  assert.match(base, /Decimal \(10\): 255\nHex \(16\): 0xFF\nBinary \(2\): 0b11111111\nOctal \(8\): 0o377/);
+
+  assert.equal(await run('text.slug', 'Café Crème — 2026!', {mode: 'kebab-case'}), 'cafe-creme-2026');
+  assert.equal(await run('text.slug', 'hello_world test', {mode: 'camelCase'}), 'helloWorldTest');
+
+  const md = await run('text.markdown', '# Title\n\n- **Bold** [bad](javascript:alert(1))');
+  assert.match(md, /<h1>Title<\/h1>/);
+  assert.match(md, /<a href="#blocked">bad<\/a>/);
+
+  assert.equal(await run('text.wrap', 'one two three four five', {width: 20, indent: 2}), '  one two three four\n  five');
+
+  const sitemap = await run('web.sitemap', '<urlset><url><loc>https://example.com/</loc><priority>0.8</priority></url><url><loc>https://example.com/</loc></url></urlset>');
+  assert.match(sitemap, /Entries found: 2 · Unique valid URLs: 1/);
+  assert.match(sitemap, /Duplicate <loc>/);
+
+  const jsonld = await run('web.jsonld', '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Toolveris"}</script>');
+  assert.match(jsonld, /JSON-LD blocks valid: 1/);
+  assert.match(jsonld, /"name": "Toolveris"/);
 });

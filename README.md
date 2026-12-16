@@ -2,9 +2,9 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview has 36 offline tools. Search by task, favorite a tool or revisit a recent tool. Format JSON, convert CSV and JSON, diff or sort text, find and replace, count words, change case, test regex, generate UUIDs/ULIDs, decode JWT claims, convert time zones, convert units, calculate statistics, inspect IPv4/CIDR subnets, compute HMAC signatures, convert colors, check color contrast, pick random items and inspect saved HTML offline.
+This development preview has 56 offline tools. Search by task, favorite a tool or revisit a recent tool. Work offline with text, Markdown, slugs, diffs, JSON/CSV/SQL/INI, regex, cron expressions, URLs, SemVer, UUIDs/ULIDs, JWT/PEM inspection, passwords/HMAC/hashes, hex/binary/Base64, units, statistics, loans, scientific math, IPv4/CIDR, colors/gradients/SVG, images, WAV audio, PDFs, ZIP archives, sitemaps, JSON-LD and saved HTML.
 
-## Images, PDF and files
+## Images, audio, PDF and files
 
 Select a tool, choose your input and preview the result before downloading a separate copy or copying the report.
 
@@ -14,6 +14,7 @@ Select a tool, choose your input and preview the result before downloading a sep
 - Sample up to six dominant colors as hex values, or arrange thumbnails on a labeled contact sheet.
 - Create a PDF with one image per page, or paginate text with left-to-right or right-to-left layout. Text uses installed fonts and is rasterized, so it cannot be searched or selected.
 - Hash binary files with SHA-256, SHA-384 or SHA-512 and compare against an expected digest.
+- Inspect WAV audio files (format, duration, peak/RMS dBFS, clipping) and trim, fade or normalize to a 16-bit PCM WAV copy.
 - Pack files into a standard Deflate/Store ZIP archive, or inspect an archive for unsafe paths and CRC-32 integrity.
 
 PDFs use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. Image batches accept up to 12 files totaling 48 MiB. Editing existing PDFs is outside this preview.

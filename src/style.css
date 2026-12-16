@@ -68,6 +68,8 @@ button:disabled{opacity:.55;cursor:default}
 .symbol.Web{background:#ece9ff;color:#4a36b8}
 .symbol.Math{background:#e7f4e4;color:#1d6b2b}
 .symbol.Everyday{background:#fff3d6;color:#8a5600}
+.symbol.Audio{background:#e8eeff;color:#2744a6}
+#imagePreview audio{width:100%;max-width:480px}
 #otherWrap{margin-top:14px}
 #otherWrap textarea{min-height:135px}
 #imagePreview{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
