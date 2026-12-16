@@ -2,7 +2,7 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview has 24 offline tools. Search by task, favorite a tool or revisit a recent tool. Format JSON, convert CSV and JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text, check color contrast and inspect saved HTML offline.
+This development preview has 36 offline tools. Search by task, favorite a tool or revisit a recent tool. Format JSON, convert CSV and JSON, diff or sort text, find and replace, count words, change case, test regex, generate UUIDs/ULIDs, decode JWT claims, convert time zones, convert units, calculate statistics, inspect IPv4/CIDR subnets, compute HMAC signatures, convert colors, check color contrast, pick random items and inspect saved HTML offline.
 
 ## Images, PDF and files
 

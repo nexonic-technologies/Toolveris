@@ -22,7 +22,13 @@ const symbols = {
   file:'M6 2h8l5 5v15H6z M14 2v5h5',
   archive:'M4 4h16v4H4z M5 8h14v12H5z M10 12h4',
   globe:'M12 2a10 10 0 1 0 .01 0 M2 12h20 M12 2a15 15 0 0 1 0 20 M12 2a15 15 0 0 0 0 20',
-  table:'M3 4h18v16H3z M3 9h18 M3 14h18 M9 4v16 M15 4v16'
+  table:'M3 4h18v16H3z M3 9h18 M3 14h18 M9 4v16 M15 4v16',
+  diff:'M12 3v18 M4 8h5 M6.5 5.5v5 M15 16h5',
+  sort:'M4 6h10 M4 12h7 M4 18h4 M17 4v16 M14 17l3 3 3-3',
+  calc:'M5 3h14v18H5z M8 7h8 M8 12h2 M12 12h2 M16 12h0 M8 16h2 M12 16h2',
+  net:'M12 3a9 9 0 1 0 .01 0 M6 12h12 M12 3v18',
+  key:'M7 14a4 4 0 1 1 3-3l9 0v4h-3v-2h-2v2h-3',
+  dice:'M4 4h16v16H4z M9 9h.01 M15 9h.01 M12 12h.01 M9 15h.01 M15 15h.01'
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + symbols[name] + '"/></svg>';
 const modes = {
@@ -36,13 +42,21 @@ const modes = {
   'data.format':['2 spaces','4 spaces','Compact'],
   'data.csv':['CSV to JSON','JSON to CSV','Inspect & format CSV'],
   'text.case':['Uppercase','Lowercase'],
+  'text.diff':['Unified diff','Changes only'],
+  'text.sort':['A to Z','Z to A','Natural (1, 2, 10)','Shortest first','Longest first'],
+  'dev.regex':['Match details','Matched strings only'],
+  'dev.uuid':['UUID v4','ULID (sortable)','URL-safe token (24 chars)'],
+  'dev.timestamp':['Auto (sec / ms)','Seconds','Milliseconds'],
+  'math.units':['Length','Mass','Temperature','Data','Area','Speed','Time'],
   'codec.base64':['Encode','Decode'],
   'codec.url':['Encode','Decode'],
   'security.digest':['SHA-256','SHA-384','SHA-512'],
+  'security.hmac':['SHA-256','SHA-384','SHA-512'],
   'files.checksum':['SHA-256','SHA-384','SHA-512'],
   'archive.zip':['Deflate','Store'],
   'archive.inspect':['Inspect & verify CRC','Headers only'],
-  'web.inspect':['Summary report','JSON report']
+  'web.inspect':['Summary report','JSON report'],
+  'everyday.random':['Pick from list','Roll dice','Flip coins']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -110,10 +124,23 @@ function invalidate() {
   $('run').disabled = false;
 }
 
+function syncUnitOptions(cat) {
+  const list = cat === 'Temperature' ? ['°C','°F','K'] : Object.keys(utilities.UNIT_TABLES[cat] || {});
+  for (const [el, def] of [[$('from'), list[0]], [$('to'), list[1] || list[0]]]) {
+    if (!el) continue;
+    el.replaceChildren();
+    for (const u of list) el.add(new Option(u, u));
+    el.value = def;
+  }
+}
+
 function edit(tool) {
   current = tool;
   invalidate();
   $('input').value = '';
+  $('other').value = '';
+  $('otherWrap').hidden = tool.id !== 'text.diff';
+  $('inputLabel').textContent = tool.id === 'text.diff' ? 'Original text' : 'Input';
   $('catalog').hidden = true;
   $('editor').hidden = false;
   $('title').textContent = tool.display_name;
@@ -135,7 +162,7 @@ function edit(tool) {
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect';
   const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
   const previewOnly = mediaTool || id === 'archive.zip';
-  const hideSource = previewOnly || id === 'design.contrast' || id === 'files.checksum' || id === 'archive.inspect';
+  const hideSource = previewOnly || id === 'design.contrast' || id === 'files.checksum' || id === 'archive.inspect' || id === 'dev.uuid';
   $('imagePreview').hidden = !previewOnly;
   $('panes').hidden = $('copy').hidden = previewOnly;
   if (mediaTool) {
@@ -175,14 +202,50 @@ function edit(tool) {
   const labels = {
     'image.transform':'Transform','image.convert':'Format','image.compress':'Format',
     'image.crop':'Center crop','image.contact':'Columns','pdf.images':'Paper','pdf.text':'Paper',
-    'files.checksum':'Algorithm','archive.zip':'Compression','archive.inspect':'Mode','web.inspect':'Output'
+    'files.checksum':'Algorithm','security.digest':'Algorithm','security.hmac':'Algorithm',
+    'archive.zip':'Compression','archive.inspect':'Mode','web.inspect':'Output',
+    'math.units':'Category','dev.timestamp':'Input unit','everyday.random':'Mode'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
   if (id === 'text.replace') {
     field('find','Find','text','');
     field('replacement','Replace with','text','');
   }
+  if (id === 'text.diff') field('ignoreCase','Comparison','select',['Exact','Ignore case']);
+  if (id === 'text.sort') {
+    field('unique','Duplicates','select',['Keep duplicates','Remove duplicates']);
+    field('empty','Blank lines','select',['Keep blank lines','Remove blank lines']);
+  }
+  if (id === 'dev.regex') {
+    field('pattern','Pattern','text','');
+    field('flags','Flags','text','g');
+  }
+  if (id === 'dev.uuid') field('count','Count','number','5');
+  if (id === 'dev.timestamp') {
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zones = [...new Set(['UTC', localTz, 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Tokyo', 'Australia/Sydney'])];
+    field('zone','Time zone','select',zones);
+  }
+  if (id === 'math.units') {
+    field('from','From','select',[]);
+    field('to','To','select',[]);
+    syncUnitOptions($('mode').value);
+    $('mode').onchange = () => { syncUnitOptions($('mode').value); invalidate(); };
+  }
+  if (id === 'net.cidr') field('checkIp','Test IP in subnet (optional)','text','');
   if (id === 'files.checksum') field('expected','Expected digest (optional)','text','');
+  if (id === 'security.hmac') {
+    field('secret','Secret key (not saved)','password','');
+    field('expected','Expected HMAC (optional)','text','');
+  }
+  if (id === 'everyday.random') {
+    field('count','Count','number','1');
+    field('repeats','List repeats','select',['No repeats','Allow repeats']);
+    field('sides','Dice sides','select',['6','4','8','10','12','20','100']);
+    const toggleRandom = () => { $('source').hidden = $('mode').value !== 'Pick from list'; };
+    $('mode').onchange = () => { toggleRandom(); invalidate(); };
+    toggleRandom();
+  }
   if (id === 'web.inspect') {
     field('baseUrl','Base URL (optional, never fetched)','text','');
     const htmlFile = field('htmlFile','Load saved HTML (optional)','file','');
@@ -204,8 +267,8 @@ function edit(tool) {
     field('formulas','Spreadsheet formulas','select',['Keep values','Escape leading =+-@']);
   }
   const colors = id === 'design.contrast';
-  $('source').hidden = hideSource;
-  $('preview').hidden = !colors;
+  if (id !== 'everyday.random') $('source').hidden = hideSource;
+  $('preview').hidden = !(colors || id === 'design.color');
   if (colors) {
     field('foreground','Text color','color','#203052');
     field('background','Background','color','#ffffff');
@@ -221,13 +284,30 @@ function edit(tool) {
     : ' Input limit 256 KiB · Output limit 2 MiB';
   $('limit').textContent = tool.limitations + limitHint;
   const draft = drafts.get(id);
-  if (draft) for (const [key,value] of Object.entries(draft)) if ($(key)) $(key).value = value;
-  if (colors) preview();
+  if (draft) {
+    for (const [key,value] of Object.entries(draft)) {
+      if (key === 'mode' && id === 'math.units') { $('mode').value = value; syncUnitOptions(value); }
+      else if ($(key)) $(key).value = value;
+    }
+  }
+  if (id === 'everyday.random') $('source').hidden = $('mode').value !== 'Pick from list';
+  if (colors || id === 'design.color') preview();
   $('run').textContent = id === 'text.replace' ? 'Preview replacements' : tool.display_name;
   $('title').focus();
 }
 
 function preview() {
+  if (current?.id === 'design.color') {
+    $('preview').style.backgroundColor = '';
+    $('preview').style.color = '';
+    try {
+      const c = utilities.parseColor($('input').value);
+      const lum = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+      $('preview').style.backgroundColor = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + c.a + ')';
+      $('preview').style.color = lum > 0.55 || c.a < 0.4 ? '#172640' : '#ffffff';
+    } catch { /* Wait for valid color syntax. */ }
+    return;
+  }
   $('preview').style.color = $('foreground').value;
   $('preview').style.backgroundColor = $('background').value;
 }
@@ -235,13 +315,14 @@ function preview() {
 $('editor').oninput = e => {
   if (e.target === $('output')) return;
   invalidate();
-  if ($('foreground')) preview();
+  if ($('foreground') || current?.id === 'design.color') preview();
 };
 $('run').onclick = async () => {
   invalidate();
   const version = revision;
   const fields = [...$('options').querySelectorAll('select,input:not([type=file])')];
   const options = Object.fromEntries(fields.map(el => [el.id,el.type==='number'?el.valueAsNumber:el.value]));
+  if (current.id === 'text.diff') options.other = $('other').value;
   const picker = $('file');
   let input = options.foreground || $('input').value;
   if (picker) input = picker.multiple ? Array.from(picker.files) : picker.files[0];
@@ -315,12 +396,13 @@ $('clear').onclick = () => {
 function leave() {
   if (!$('editor').hidden) {
     drafts.set(current.id, Object.fromEntries(
-      [...$('editor').querySelectorAll('#input,#documentText,select,input:not([type=file])')].map(el => [el.id,el.value])
+      [...$('editor').querySelectorAll('#input,#documentText,#other,select,input:not([type=file]):not([type=password])')].map(el => [el.id,el.value])
     ));
     if (!recent.includes(current.id)) recent.push(current.id);
     recent.unshift(...recent.splice(recent.indexOf(current.id),1));
     invalidate();
     $('input').value = '';
+    $('other').value = '';
     $('options').replaceChildren();
   }
   catalog();
@@ -340,7 +422,7 @@ document.onkeydown = e => {
   } else if (e.key === 'Escape' && !$('editor').hidden) $('back').click();
   else if (e.target === $('search') && e.key === 'Enter') $('grid').querySelector('.open')?.click();
 };
-for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',PDF:'pdf',Files:'file',Web:'globe'})) {
+for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',PDF:'pdf',Files:'file',Web:'globe',Math:'calc',Everyday:'dice'})) {
   if (name === 'Text') $('nav').insertAdjacentHTML('beforeend','<small>Categories</small>');
   const btn = document.createElement('button');
   btn.innerHTML = icon(symbol) + name;

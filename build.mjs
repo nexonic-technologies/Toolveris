@@ -12,6 +12,7 @@ const page = read('src/index.html')
   .replace('/* scripts */', () => [
     read('src/media.js'),
     read('src/tools.js'),
+    read('src/utilities.js'),
     read('src/engines.js'),
     'const tools = ' + JSON.stringify(tools).replaceAll('<', '\\u003c') + ';',
     read('src/app.js')

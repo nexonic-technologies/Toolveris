@@ -36,10 +36,12 @@ function luminance(hex) {
 
 const library = typeof module !== 'undefined' ? require('./media.js') : media;
 const extra = typeof module !== 'undefined' ? require('./tools.js') : extraTools;
+const util = typeof module !== 'undefined' ? require('./utilities.js') : utilities;
 const {fitImage, inspectImageBytes} = library;
 const engines = {
   ...library.handlers,
   ...extra.handlers,
+  ...util.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -93,4 +95,4 @@ async function processTool(id, s, options = {}) {
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util};

@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 24);
+  assert.equal(registry.length, 36);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -276,4 +276,75 @@ test('data.csv converts RFC 4180 CSV and protects spreadsheet formulas', async (
   const inspected = await run('data.csv', 'a;b\n1;2\n3', {mode: 'Inspect & format CSV'});
   assert.match(inspected, /^# Rows: 2 data \(3 total\) · Columns: 2 · Ragged rows: 1/);
   await assert.rejects(run('data.csv', '"unclosed'), /Unclosed quoted/);
+});
+
+test('text.diff and text.sort handle line comparisons and natural sorting', async () => {
+  const diff = await run('text.diff', 'a\nb\nc', {other: 'a\nx\nc\nd'});
+  assert.match(diff, /^\+2 added · -1 removed · 2 unchanged/);
+  assert.match(diff, /- b\n\+ x/);
+  const sorted = await run('text.sort', 'item10\nitem2\n\nitem2\nitem1', {
+    mode: 'Natural (1, 2, 10)',
+    unique: 'Remove duplicates',
+    empty: 'Remove blank lines'
+  });
+  assert.equal(sorted, 'item1\nitem2\nitem10');
+});
+
+test('dev.regex, dev.uuid, dev.jwt and dev.timestamp work offline with bounds', async () => {
+  const rx = await run('dev.regex', 'a1 b22', {pattern: '([a-z])(\\d+)', flags: 'g'});
+  assert.match(rx, /^2 matches/);
+  assert.match(rx, /groups: \["a","1"\]/);
+  await assert.rejects(run('dev.regex', 'abc', {pattern: '['}), /Invalid regex/);
+
+  const uuids = (await run('dev.uuid', '', {mode: 'UUID v4', count: 3})).split('\n');
+  assert.equal(uuids.length, 3);
+  for (const id of uuids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  const ulids = (await run('dev.uuid', '', {mode: 'ULID (sortable)', count: 2})).split('\n');
+  for (const u of ulids) assert.match(u, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+
+  const b64u = s => Buffer.from(s).toString('base64url');
+  const jwt = b64u('{"alg":"HS256","typ":"JWT"}') + '.' + b64u('{"sub":"u1","iat":1700000000}') + '.sig';
+  const jwtOut = await run('dev.jwt', jwt);
+  assert.match(jwtOut, /Signature NOT verified/);
+  assert.match(jwtOut, /"sub": "u1"/);
+  assert.match(jwtOut, /2023-11-14T22:13:20\.000Z/);
+  await assert.rejects(run('dev.jwt', 'bad.token'), /three-part JWT/);
+
+  const tsOut = await run('dev.timestamp', '1700000000', {zone: 'Asia/Karachi'});
+  assert.match(tsOut, /2023-11-14T22:13:20\.000Z/);
+  assert.match(tsOut, /Asia\/Karachi:/);
+});
+
+test('math.units, math.stats, net.cidr, security.hmac, design.color and everyday.random', async () => {
+  assert.equal(await run('math.units', '100', {mode: 'Temperature', from: '°C', to: '°F'}), '100 °C = 212 °F');
+  assert.equal(await run('math.units', '1', {mode: 'Data', from: 'KiB', to: 'B'}), '1 KiB = 1024 B');
+  await assert.rejects(run('math.units', '-300', {mode: 'Temperature', from: '°C', to: 'K'}), /absolute zero/);
+
+  const stats = await run('math.stats', '2, 4, 4, 4, 5, 5, 7, 9');
+  assert.match(stats, /Count: 8\nSum: 40\nMean: 5\nMedian: 4\.5\nMode: 4 \(3×\)/);
+  assert.match(stats, /Std dev \(population\): 2/);
+
+  const cidr = await run('net.cidr', '192.168.1.42/24', {checkIp: '192.168.1.250'});
+  assert.match(cidr, /Network address: 192\.168\.1\.0/);
+  assert.match(cidr, /Private \(RFC 1918\)/);
+  assert.match(cidr, /Usable hosts: 254/);
+  assert.match(cidr, /Inside subnet/);
+
+  // RFC 4231 Test Case 2 ("Jefe" / "what do ya want for nothing?")
+  const hmac = await run('security.hmac', 'what do ya want for nothing?', {
+    mode: 'SHA-256',
+    secret: 'Jefe',
+    expected: '5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843'
+  });
+  assert.match(hmac, /Verification: Match/);
+
+  const color = await run('design.color', '#315bdd');
+  assert.match(color, /RGB: rgb\(49, 91, 221\)/);
+  assert.match(color, /Best text contrast: #ffffff/);
+
+  const picks = (await run('everyday.random', 'alpha\nbeta\ngamma', {mode: 'Pick from list', count: 2, repeats: 'No repeats'})).split('\n');
+  assert.equal(picks.length, 2);
+  assert.equal(new Set(picks).size, 2);
+  const dice = await run('everyday.random', '', {mode: 'Roll dice', count: 3, sides: '6'});
+  assert.match(dice, /^3d6 · Total: \d+/);
 });
