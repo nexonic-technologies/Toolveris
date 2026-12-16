@@ -27,6 +27,8 @@ const page = read('src/index.html')
     read('src/batch10b.js'),
     read('src/batch11a.js'),
     read('src/batch11b.js'),
+    read('src/batch12a.js'),
+    read('src/batch12b.js'),
     read('src/engines.js'),
     'const tools = ' + JSON.stringify(tools).replaceAll('<', '\\u003c') + ';',
     read('src/app.js')

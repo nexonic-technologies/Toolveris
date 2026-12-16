@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 200);
+  assert.equal(registry.length, 224);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -919,4 +919,47 @@ test('batch 11b: schemamock, regex_explain, redirects, pivot, meta_robots, zone,
   assert.match(await run('time.workdays', '2026-12-25', {mode: 'Count business days (A to B)', startDate: '2026-12-21', endDate: '2026-12-25'}), /Business days: 4 · Weekday holidays skipped: 1/);
   assert.match(await run('text.similarity', 'kitten', {other: 'sitting'}), /Levenshtein edit distance: 3/);
   assert.equal(await run('data.listjoin', "a\nO'Brien", {mode: "SQL IN ('a', 'b')"}), "('a', 'O''Brien')");
+});
+
+test('batch 12a: wav bitcrush/delay, radius, spacing, gradtext, uuid_inspect, systemd, otpuri, netstring and base91', async () => {
+  const wf = new File([audio.encodeWav16(new Float32Array(800).fill(0.5), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const bc = await run('audio.bitcrush', wf, {bits: 4, holdFrames: 2});
+  assert.ok(bc.blob.size > 44);
+  const dl = await run('audio.delay', wf, {delayMs: 50, feedback: 20, mix: 50});
+  assert.ok(dl.blob.size > 44);
+
+  assert.match(await run('design.radius', '', {mode: 'Organic Blob'}), /42% 58% 70% 30%/);
+  assert.match(await run('design.spacing', '', {mode: 'Geometric 1.5x', basePx: 8}), /--space-2:/);
+  assert.match(await run('design.gradtext', 'Hello'), /background-clip: text;/);
+  assert.match(await run('dev.uuid_inspect', '01937698-7c00-7000-8000-000000000001'), /Version: v7[\s\S]*Embedded v7 Timestamp/);
+  assert.match(await run('dev.systemd', '', {mode: 'Generate hardened .service', user: 'appuser'}), /User=appuser[\s\S]*NoNewPrivileges=true/);
+
+  const uri = await run('security.otpuri', 'GEZDGNBVGY3TQOJQ', {mode: 'Build otpauth:// URI', issuer: 'Toolveris', account: 'ada@test'});
+  assert.match(uri, /^otpauth:\/\/totp\/Toolveris:ada%40test\?/);
+  assert.match(await run('security.otpuri', uri, {mode: 'Parse otpauth:// URI'}), /Base32 secret length: 16 chars \(10 bytes\)/);
+
+  const ns = await run('codec.netstring', 'hello ✓', {mode: 'Encode Netstring'});
+  assert.equal(ns, '9:hello ✓,');
+  assert.equal(await run('codec.netstring', ns, {mode: 'Decode Netstring'}), 'hello ✓');
+
+  const b91 = await run('codec.base91', 'Toolveris basE91 test!', {mode: 'Encode'});
+  assert.equal(await run('codec.base91', b91, {mode: 'Decode'}), 'Toolveris basE91 test!');
+});
+
+test('batch 12b: packagejson, tsconfig, transpose, jsondedup, securitytxt, preload, npv, distribution, resistor, iso_interval, doccomment and grep', async () => {
+  assert.match(await run('dev.packagejson', '{"name":"app","version":"1.0.0","license":"MIT","dependencies":{"a":"*"}}'), /Unpinned or remote dependency spec "a": "\*"/);
+  assert.match(await run('dev.tsconfig', '// comment\n{"compilerOptions":{"target":"ES2022","strict":false}}', {mode: 'Audit pasted tsconfig'}), /Enable "strict": true/);
+  assert.equal(await run('data.transpose', 'a,b\n1,2', {mode: 'Comma-delimited (CSV)'}), 'a,1\nb,2');
+
+  const deduped = JSON.parse(await run('data.jsondedup', '[{"id":2,"v":"b"},{"id":1,"v":"a"},{"id":2,"v":"new"}]', {keyField: 'id', mode: 'Keep last duplicate', sortOrder: 'Ascending'}));
+  assert.deepEqual(deduped, [{id: 1, v: 'a'}, {id: 2, v: 'new'}]);
+
+  assert.match(await run('web.securitytxt', 'Contact: mailto:sec@a.test\nExpires: 2027-01-01T00:00:00Z'), /RFC 9116 required fields present/);
+  assert.match(await run('web.preload', '/app.css', {mode: 'preload', asType: 'auto'}), /as="style"[\s\S]*Link: <\/app\.css>; rel=preload; as=style/);
+  assert.match(await run('math.npv', '-1000, 600, 600', {rate: 10}), /Net Present Value \(NPV\): 41\.32/);
+  assert.match(await run('math.distribution', '', {mode: 'Normal Z-score & CDF', valA: 0}), /Cumulative P\(Z <= 0\) = 0\.500000/);
+  assert.match(await run('eng.resistor', 'brown black red gold', {mode: '4-band color code → Ω'}), /Resistance: 1 kΩ \(1000 Ω\)[\s\S]*±5%/);
+  assert.match(await run('time.iso_interval', 'P1DT2H30M', {mode: 'Parse ISO 8601 duration'}), /95,400 s/);
+  assert.match(await run('text.doccomment', 'Hello Toolveris docs', {mode: 'JSDoc /** ... */', width: 40}), /\/\*\*\n \* Hello Toolveris docs\n \*\//);
+  assert.match(await run('text.grep', 'ok 1\nerr 2\nok 3', {query: 'err', mode: 'Keep matches (contains)', lineNums: 'Show line #'}), /Matched 1 of 3[\s\S]*2: err 2/);
 });

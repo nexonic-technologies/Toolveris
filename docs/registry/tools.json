@@ -7289,5 +7289,863 @@
     "maturity": "engine_tested",
     "limitations": "Escapes SQL single quotes cleanly as doubled single quotes.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.noise",
+    "display_name": "Add film grain & noise",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Add deterministic luminance film grain, color speckle, or salt-and-pepper noise to static images.",
+    "aliases": [
+      "film grain",
+      "image noise"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "Static PNG/JPEG/WebP file, grain style, and intensity",
+    "output_schema": "Noisy PNG copy without metadata",
+    "engine_id": "image.noise",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports intensity 1 to 80 up to 12 MP static images.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.vignette",
+    "display_name": "Image vignette border",
+    "category": "Images",
+    "icon": "contrast",
+    "capability_definition": "Darken or tint the corners of a PNG, JPEG, or WebP image with a radial vignette gradient.",
+    "aliases": [
+      "vignette",
+      "radial shade"
+    ],
+    "tags": [
+      "images",
+      "design"
+    ],
+    "input_schema": "Static PNG/JPEG/WebP file, strength %, inner radius %, and color",
+    "output_schema": "Vignetted PNG copy without metadata",
+    "engine_id": "image.vignette",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Renders elliptical-corner gradient falloff offline.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.bitcrush",
+    "display_name": "Audio bitcrush & downsample",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Quantize WAV bit depth (2–16 bits) and apply sample-and-hold decimation for lo-fi audio.",
+    "aliases": [
+      "bitcrusher",
+      "lofi wav"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "Uncompressed WAV file, bit depth, and hold frames",
+    "output_schema": "16-bit PCM WAV copy",
+    "engine_id": "audio.bitcrush",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Exports quantized waveform packed in 16-bit PCM WAV container.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.delay",
+    "display_name": "Audio echo and delay",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Apply offline feedback echo delay with configurable delay time (ms), feedback %, and wet mix.",
+    "aliases": [
+      "echo",
+      "wav delay"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "Uncompressed WAV file, delay ms, feedback %, and mix %",
+    "output_schema": "16-bit PCM WAV copy",
+    "engine_id": "audio.delay",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports 20 to 1,000 ms delay lines with 0–80% feedback.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.radius",
+    "display_name": "CSS organic border-radius",
+    "category": "Design",
+    "icon": "crop",
+    "capability_definition": "Build 8-value organic blob, squircle, leaf, pill, or asymmetric CSS border-radius shapes.",
+    "aliases": [
+      "border radius",
+      "blob css"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Shape preset or corner radii",
+    "output_schema": "CSS border-radius declaration",
+    "engine_id": "design.radius",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses standard CSS3 slash-separated horizontal/vertical radii syntax.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.spacing",
+    "display_name": "CSS spacing token scale",
+    "category": "Design",
+    "icon": "grid",
+    "capability_definition": "Generate 4px grid or geometric CSS --space-* spacing custom properties in px and rem.",
+    "aliases": [
+      "spacing scale",
+      "design tokens"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Scale system and base px step",
+    "output_schema": "Token table and :root CSS variables",
+    "engine_id": "design.spacing",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Converts pixels to rem assuming 16px root font size.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.gradtext",
+    "display_name": "CSS gradient text",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Generate CSS background-clip: text gradient heading declarations with a solid color fallback.",
+    "aliases": [
+      "gradient text",
+      "text fill css"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Angle, two hex/rgb colors, and optional heading label",
+    "output_schema": "Cross-browser CSS gradient text snippet",
+    "engine_id": "design.gradtext",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Verify contrast on both fallback color and gradient stops.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.uuid_inspect",
+    "display_name": "Inspect UUID and ULID",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Decode UUID (v1–v7, Nil, Max) or 26-char Crockford ULID timestamps, versions, variants, and URNs.",
+    "aliases": [
+      "ulid decoder",
+      "uuid v7 inspector"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "UUID string (with/without URN/braces) or 26-char ULID",
+    "output_schema": "Version, variant, canonical format, and embedded timestamp",
+    "engine_id": "dev.uuid_inspect",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Extracts embedded timestamps from ULIDs and UUID v7 tokens.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.systemd",
+    "display_name": "Systemd .service inspect & build",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Validate Linux systemd .service units for ExecStart and hardening flags or build a hardened unit.",
+    "aliases": [
+      "systemd unit",
+      "linux service"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
+    "input_schema": ".service text or service build parameters",
+    "output_schema": "Parsed summary or hardened unit file",
+    "engine_id": "dev.systemd",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks unit file syntax statically without systemctl.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.otpuri",
+    "display_name": "OTPAuth TOTP URI tool",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Inspect otpauth://totp/... provisioning URIs or construct compliant URIs from issuer, account, and Base32 secret.",
+    "aliases": [
+      "otpauth",
+      "2fa uri"
+    ],
+    "tags": [
+      "security",
+      "developer"
+    ],
+    "input_schema": "otpauth:// URI or Base32 secret with issuer/account",
+    "output_schema": "Parsed parameters or valid otpauth:// URI",
+    "engine_id": "security.otpuri",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks Base32 secret validity without persisting secrets.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.netstring",
+    "display_name": "Netstring encoder & decoder",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode or decode Bernstein Netstrings (<length>:<bytes>,) using exact UTF-8 byte lengths.",
+    "aliases": [
+      "netstring",
+      "djb"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "UTF-8 payload or netstring frame(s)",
+    "output_schema": "Framed netstring or decoded line(s)",
+    "engine_id": "codec.netstring",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Computes framing length using strict UTF-8 byte count.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.base91",
+    "display_name": "basE91 encoder & decoder",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Compact binary-to-ASCII encoding and decoding using the 91-character basE91 alphabet.",
+    "aliases": [
+      "base91"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "UTF-8 string or basE91 text and mode",
+    "output_schema": "Encoded basE91 or decoded UTF-8 text",
+    "engine_id": "codec.base91",
+    "implementation_path": "src/batch12a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Strict fatal UTF-8 validation on decode.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.packagejson",
+    "display_name": "package.json health auditor",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Audit npm package.json manifests offline for metadata, SPDX license, node engines, and unpinned dependencies.",
+    "aliases": [
+      "npm audit",
+      "packagejson"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
+    "input_schema": "package.json text",
+    "output_schema": "Script/dependency counts and hygiene warnings",
+    "engine_id": "dev.packagejson",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Inspects dependency specs locally without npm registry queries.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.tsconfig",
+    "display_name": "tsconfig.json audit & presets",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Audit JSON/JSONC tsconfig.json strictness flags or generate strict Node 22 ESM and Browser configs.",
+    "aliases": [
+      "typescript config",
+      "tsconfig"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "tsconfig JSON/JSONC text or starter preset",
+    "output_schema": "Strictness report or starter tsconfig JSON",
+    "engine_id": "dev.tsconfig",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Strips // and /* */ comments and trailing commas during audit.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "data.transpose",
+    "display_name": "CSV and TSV matrix transpose",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Flip rows and columns cleanly across RFC 4180 CSV or tab-delimited TSV datasets.",
+    "aliases": [
+      "transpose table",
+      "flip rows columns"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "CSV or TSV table and delimiter",
+    "output_schema": "Transposed table preserving quotes",
+    "engine_id": "data.transpose",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Pads ragged short rows with empty cells before transposing.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "data.jsondedup",
+    "display_name": "Deduplicate & sort JSON array",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Remove duplicate objects in a JSON array by key field and optionally sort ascending or descending.",
+    "aliases": [
+      "json deduplicate",
+      "unique json array"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "JSON array, unique key property, and sort rule",
+    "output_schema": "Deduplicated JSON array",
+    "engine_id": "data.jsondedup",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses numeric-aware locale sorting on key values.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.securitytxt",
+    "display_name": "RFC 9116 security.txt tool",
+    "category": "Web",
+    "icon": "shield",
+    "capability_definition": "Validate /.well-known/security.txt files for Contact and ISO Expires compliance or build starter drafts.",
+    "aliases": [
+      "security.txt",
+      "rfc 9116"
+    ],
+    "tags": [
+      "web",
+      "security"
+    ],
+    "input_schema": "security.txt text or contact/expires parameters",
+    "output_schema": "Validation report or RFC 9116 file",
+    "engine_id": "web.securitytxt",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Validates syntax offline without fetching canonical URLs or PGP signatures.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.preload",
+    "display_name": "Resource hints & Early Hints",
+    "category": "Web",
+    "icon": "link",
+    "capability_definition": "Generate HTML preload/prefetch/preconnect/dns-prefetch link tags and HTTP Link Early-Hints headers.",
+    "aliases": [
+      "link preload",
+      "preconnect",
+      "early hints"
+    ],
+    "tags": [
+      "web",
+      "performance"
+    ],
+    "input_schema": "Asset URLs (one per line), rel mode, and as attribute",
+    "output_schema": "HTML <link> tags and HTTP Link header",
+    "engine_id": "web.preload",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Auto-infers style, font, script, image, or fetch from extensions.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.npv",
+    "display_name": "NPV and IRR cash-flow calculator",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Compute Net Present Value and Internal Rate of Return (bisection) from periodic cash flows.",
+    "aliases": [
+      "npv",
+      "irr",
+      "discounted cash flow"
+    ],
+    "tags": [
+      "math",
+      "finance"
+    ],
+    "input_schema": "Comma/space cash flows and discount rate %",
+    "output_schema": "NPV, IRR %, and undiscounted total",
+    "engine_id": "math.npv",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Solves single-root IRR within -99% to +500% per period.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.distribution",
+    "display_name": "Probability CDF & PMF (Z, Binom, Poisson)",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Calculate Normal Z-score CDF/tails, Binomial exact/cumulative probability, and Poisson distributions.",
+    "aliases": [
+      "z score",
+      "normal cdf",
+      "binomial",
+      "poisson"
+    ],
+    "tags": [
+      "math",
+      "statistics"
+    ],
+    "input_schema": "Distribution mode and numeric parameters",
+    "output_schema": "Exact PMF/PDF, cumulative CDF, mean, and SD",
+    "engine_id": "math.distribution",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Caps Binomial n at 1,000 and Poisson k at 170.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "eng.resistor",
+    "display_name": "Resistor color code & network",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Decode 4-band EIA resistor colors to Ohms and tolerance, or solve series & parallel resistor networks.",
+    "aliases": [
+      "resistor bands",
+      "parallel resistors"
+    ],
+    "tags": [
+      "math",
+      "electronics"
+    ],
+    "input_schema": "4 band color names or Ohm list and mode",
+    "output_schema": "Resistance (Ω/kΩ/MΩ) and tolerance or equivalent R",
+    "engine_id": "eng.resistor",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports standard 4-band resistor color codes and positive Ohm values.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "time.iso_interval",
+    "display_name": "ISO 8601 duration (PnDTnH)",
+    "category": "Everyday",
+    "icon": "clock",
+    "capability_definition": "Parse ISO 8601 P-notation durations (e.g. P2DT4H30M) into approximate seconds or construct PnDTnH strings.",
+    "aliases": [
+      "iso duration",
+      "pt1h30m"
+    ],
+    "tags": [
+      "everyday",
+      "time"
+    ],
+    "input_schema": "ISO 8601 P string or component counts",
+    "output_schema": "Component breakdown or ISO 8601 string",
+    "engine_id": "time.iso_interval",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Approximates calendar months as 30 days and years as 365 days.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.doccomment",
+    "display_name": "Wrap prose to code docblock",
+    "category": "Text",
+    "icon": "code",
+    "capability_definition": "Word-wrap comments and documentation prose into JSDoc /** */, /* */, //, #, --, or HTML comment blocks.",
+    "aliases": [
+      "jsdoc wrapper",
+      "block comment"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
+    "input_schema": "Comment text, style, and line width",
+    "output_schema": "Formatted wrapped comment block",
+    "engine_id": "text.doccomment",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports widths from 30 to 160 characters.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.grep",
+    "display_name": "Filter lines (offline grep)",
+    "category": "Text",
+    "icon": "sort",
+    "capability_definition": "Keep or invert-exclude matching lines by substring or JavaScript RegExp with optional line numbers.",
+    "aliases": [
+      "grep lines",
+      "filter logs"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
+    "input_schema": "Multiline text, filter query/regex, case, and match mode",
+    "output_schema": "Matched line count and filtered lines",
+    "engine_id": "text.grep",
+    "implementation_path": "src/batch12b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Evaluates standard JS RegExp cleanly per line.",
+    "last_verified": "2026-12-16"
   }
 ]

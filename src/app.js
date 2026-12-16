@@ -154,7 +154,24 @@ const modes = {
   'math.sets':['All summaries & sets','Intersection (A ∩ B)','Union (A ∪ B)','Difference (A \\ B)','Symmetric diff (A Δ B)'],
   'eng.checkdigit':['Luhn Mod-10','EAN-13 / ISBN-13','ISBN-10','IBAN Mod-97'],
   'time.workdays':['Count business days (A to B)','Add business days to start'],
-  'data.listjoin':["SQL IN ('a', 'b')",'JSON string array','Quoted CSV line','Markdown checklist','Custom wrapper']
+  'data.listjoin':["SQL IN ('a', 'b')",'JSON string array','Quoted CSV line','Markdown checklist','Custom wrapper'],
+  'image.noise':['Film grain (luma)','Color speckle','Salt & pepper'],
+  'design.radius':['Organic Blob','Squircle','Leaf','Pill','Custom radii'],
+  'design.spacing':['4px UI Grid (12 stops)','Geometric 1.5x'],
+  'dev.systemd':['Inspect .service unit','Generate hardened .service'],
+  'security.otpuri':['Parse otpauth:// URI','Build otpauth:// URI'],
+  'codec.netstring':['Encode Netstring','Decode Netstring'],
+  'codec.base91':['Encode','Decode'],
+  'dev.tsconfig':['Audit pasted tsconfig','Strict Node 22 ESM','Strict Browser / Bundler'],
+  'data.transpose':['Comma-delimited (CSV)','Tab-delimited (TSV)'],
+  'data.jsondedup':['Keep first duplicate','Keep last duplicate'],
+  'web.securitytxt':['Inspect security.txt','Generate security.txt'],
+  'web.preload':['preload','prefetch','preconnect','dns-prefetch','modulepreload'],
+  'math.distribution':['Normal Z-score & CDF','Binomial (k, n, p)','Poisson (k, lambda)'],
+  'eng.resistor':['4-band color code → Ω','Series & Parallel network'],
+  'time.iso_interval':['Parse ISO 8601 duration','Build ISO 8601 duration'],
+  'text.doccomment':['JSDoc /** ... */','CSS / C /* ... */','Line // ...','Python / Shell #','SQL --','HTML <!-- ... -->'],
+  'text.grep':['Keep matches (contains)','Invert (exclude matches)','Match regex','Invert regex']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -276,17 +293,17 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither'].includes(id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
-  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf'].includes(id);
+  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
-    id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' ||
+    id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' || id === 'design.radius' || id === 'design.spacing' ||
     id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
     id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
-    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' ||
+    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' || id === 'math.distribution' ||
     id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
@@ -356,9 +373,71 @@ function edit(tool) {
     'image.tilt':'Canvas edge','audio.dither':'Bit depth','design.shadowtext':'Preset',
     'dev.editorconfig':'Action','codec.varint':'Operation','codec.bcd':'Conversion',
     'dev.redirects':'Target format','data.pivot':'Output','web.meta_robots':'Action',
-    'math.sets':'Operation','eng.checkdigit':'Algorithm','time.workdays':'Mode','data.listjoin':'Output format'
+    'math.sets':'Operation','eng.checkdigit':'Algorithm','time.workdays':'Mode','data.listjoin':'Output format',
+    'image.noise':'Grain style','design.radius':'Shape preset','design.spacing':'Scale system',
+    'dev.systemd':'Action','security.otpuri':'Action','codec.netstring':'Action','dev.tsconfig':'Action / preset',
+    'data.transpose':'Delimiter','data.jsondedup':'Duplicate rule','web.securitytxt':'Action',
+    'web.preload':'Resource hint rel','math.distribution':'Distribution','eng.resistor':'Calculation',
+    'time.iso_interval':'Action','text.doccomment':'Comment style','text.grep':'Match rule'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.noise') field('intensity','Grain intensity (1–80)','number','18');
+  if (id === 'image.vignette') {
+    field('strength','Edge darkening (%)','number','60');
+    field('radius','Inner radius (%)','number','55');
+    field('tintColor','Vignette color','color','#172640');
+  }
+  if (id === 'audio.bitcrush') {
+    field('bits','Bit depth (2–16)','number','6');
+    field('holdFrames','Sample hold (1–64 frames)','number','4');
+  }
+  if (id === 'audio.delay') {
+    field('delayMs','Delay time (ms)','number','180');
+    field('feedback','Feedback (%)','number','35');
+    field('mix','Wet mix (%)','number','40');
+  }
+  if (id === 'design.spacing') field('basePx','Base unit (px)','number','4');
+  if (id === 'design.gradtext') {
+    field('angle','Angle (deg)','number','135');
+    field('color1','Start color','color','#315bdd');
+    field('color2','End color','color','#087360');
+  }
+  if (id === 'dev.systemd') {
+    field('desc','Description (build)','text','Toolveris Worker');
+    field('execStart','ExecStart path (build)','text','/usr/local/bin/toolveris-worker');
+    field('user','Run as user (build)','text','toolveris');
+  }
+  if (id === 'security.otpuri') {
+    field('issuer','Issuer (build)','text','Toolveris');
+    field('account','Account label (build)','text','user@example.com');
+  }
+  if (id === 'data.jsondedup') {
+    field('keyField','Unique key property','text','id');
+    field('sortOrder','Sort output','select',['Preserve order','Ascending','Descending']);
+  }
+  if (id === 'web.securitytxt') {
+    field('contact','Contact URI (build)','text','mailto:security@example.com');
+    field('expires','Expires ISO (build)','text','2027-12-31T23:59:59.000Z');
+  }
+  if (id === 'web.preload') field('asType','Resource "as" attribute','select',['auto','script','style','font','image','fetch']);
+  if (id === 'math.npv') field('rate','Discount rate (%)','number','8');
+  if (id === 'math.distribution') {
+    field('valA','x / k / Z-score','number','1.96');
+    field('valB','n (trials) or λ (rate)','number','10');
+    field('valC','p (Binomial probability)','number','0.5');
+  }
+  if (id === 'time.iso_interval') {
+    field('days','Days (build)','number','1');
+    field('hours','Hours (build)','number','2');
+    field('minutes','Minutes (build)','number','30');
+    field('seconds','Seconds (build)','number','0');
+  }
+  if (id === 'text.doccomment') field('width','Line width (30–160)','number','72');
+  if (id === 'text.grep') {
+    field('query','Filter query / pattern','text','');
+    field('caseMode','Case sensitivity','select',['Case sensitive','Ignore case']);
+    field('lineNums','Line numbers','select',['Plain lines','Show line #']);
+  }
   if (id === 'image.tilt') {
     field('skewX','Horizontal skew (°)','number','12');
     field('skewY','Vertical skew (°)','number','0');
