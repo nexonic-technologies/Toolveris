@@ -34,49 +34,10 @@ function luminance(hex) {
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 }
 
-function fitImage(w, h, maxWidth, maxHeight) {
-  if (![w,h,maxWidth,maxHeight].every(n => Number.isInteger(n) && n >= 1 && n <= 8192))
-    throw Error('Use whole dimensions between 1 and 8192 pixels.');
-  if (w*h > 12000000) throw Error('Choose an image up to 12 megapixels.');
-  const scale = Math.min(1,maxWidth/w,maxHeight/h);
-  return [w,h].map(n => Math.max(1,Math.round(n*scale)));
-}
-
-async function resizePNG(file, {width,height}) {
-  if (!file || !file.size || file.size > 12*1024*1024) throw Error('Choose a PNG up to 12 MiB.');
-  const data = new DataView(await file.arrayBuffer());
-  if (data.byteLength < 33 || data.getUint32(0) !== 0x89504e47 ||
-      data.getUint32(4) !== 0x0d0a1a0a || data.getUint32(8) !== 13 || data.getUint32(12) !== 0x49484452)
-    throw Error('Choose a valid PNG image.');
-  fitImage(data.getUint32(16), data.getUint32(20), width, height);
-  for (let pos = 8; pos < data.byteLength;) {
-    if (pos+12 > data.byteLength) throw Error('Incomplete PNG.');
-    const type = data.getUint32(pos+4);
-    if (type === 0x6163544c) throw Error('Animated PNGs are unsupported.');
-    pos += 12 + data.getUint32(pos);
-    if (pos > data.byteLength) throw Error('Incomplete PNG.');
-    if (type === 0x49454e44) break;
-  }
-  const bitmap = await createImageBitmap(file);
-  try {
-    const [w,h] = fitImage(bitmap.width,bitmap.height,width,height);
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw Error('Insufficient memory for preview.');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap,0,0,w,h);
-    const blob = await new Promise(done => canvas.toBlob(done,'image/png'));
-    if (!blob) throw Error('PNG export failed. Try smaller dimensions.');
-    return {canvas, blob, original: bitmap.width + ' × ' + bitmap.height};
-  } finally {
-    bitmap.close();
-  }
-}
-
+const library = typeof module !== 'undefined' ? require('./media.js') : media;
+const {fitImage} = library;
 const engines = {
-  'image.resize': resizePNG,
+  ...library.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -122,7 +83,7 @@ const engines = {
 
 async function processTool(id, s, options = {}) {
   if (!Object.hasOwn(engines, id)) throw Error('Unknown tool.');
-  if (id === 'image.resize') return resizePNG(s,options);
+  if (Object.hasOwn(library.handlers,id)) return engines[id](s,options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
   const output = await engines[id](s, options);
   if (utf8.encode(output).length > 2097152) throw Error('Output exceeds 2 MiB.');

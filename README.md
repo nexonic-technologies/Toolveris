@@ -2,7 +2,18 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview runs offline in a browser. Search by task, favorite a tool or revisit a recent tool. Format JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text check color contrast and resize a static PNG.
+This development preview has 17 offline tools. Search by task, favorite a tool or revisit a recent tool. Format JSON, find and replace text, count words, change case, convert Base64, escape URL components, hash text and check color contrast.
+
+## Images and PDF
+
+Select a tool, choose your input and preview the result before downloading a separate copy.
+
+- Resize, center-crop, rotate or mirror a static PNG. Adjust brightness, contrast and saturation. PNG exports preserve transparency.
+- Convert a PNG to JPEG with a white background, or sample up to six dominant colors as hex values.
+- Create a labeled contact sheet or a PDF with one PNG per page. Choose selection order or filename order. Contact sheets include the filenames.
+- Create a text PDF with line wrapping, page breaks and left-to-right or right-to-left layout. Text uses installed fonts and is rasterized, so it cannot be searched or selected. Check the preview for missing characters.
+
+PDFs use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. File batches accept up to 12 PNGs totaling 48 MiB. Editing existing PDFs is outside this preview.
 
 ## Run locally
 
@@ -14,7 +25,7 @@ node build.mjs
 
 Open `build/Toolveris.html` in a current desktop Chrome browser. The file is self-contained. Rebuilding replaces this generated file. Favorites use local browser storage when available. Drafts stay in memory until reset or the page closes. Clipboard access occurs only when you choose Copy result.
 
-Resize PNG accepts one static PNG up to 12 MiB, 12 megapixels and 8192 pixels per side. It fits within both requested dimensions without enlarging. Preview the result before saving a new copy. Original metadata is discarded. Reselect the file after switching tools.
+Each static PNG must fit within 12 MiB, 12 megapixels and 8192 pixels per side. Resize PNG fits within both requested dimensions without enlarging. Original metadata is discarded. Reselect files after switching tools.
 
 Text input is limited to 256 KiB and output to 2 MiB. Text tools operate on the editor's text, including its normalized line endings. Hash text does not hash raw files.
 

@@ -304,7 +304,7 @@
     "input_schema": "Static PNG, maximum width and height in pixels",
     "output_schema": "PNG preview and download",
     "engine_id": "image.resize",
-    "implementation_path": "src/engines.js",
+    "implementation_path": "src/media.js",
     "platforms": [
       "browser"
     ],
@@ -323,6 +323,306 @@
     "acceptance_tests": "tests/browser.mjs",
     "maturity": "engine_tested",
     "limitations": "Static PNG only. Keeps proportions without enlarging. Original metadata is discarded.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.crop",
+    "display_name": "Crop PNG",
+    "category": "Images",
+    "icon": "crop",
+    "capability_definition": "Crop the center to a square, landscape or portrait.",
+    "aliases": [
+      "trim",
+      "aspect ratio"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "PNG and aspect ratio",
+    "output_schema": "PNG",
+    "engine_id": "image.crop",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Centered crop only.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.transform",
+    "display_name": "Rotate and flip",
+    "category": "Images",
+    "icon": "turn",
+    "capability_definition": "Turn a PNG or mirror it across either axis.",
+    "aliases": [
+      "rotate",
+      "mirror",
+      "flip"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "PNG and transform",
+    "output_schema": "PNG",
+    "engine_id": "image.transform",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Right angles only.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.convert",
+    "display_name": "PNG to JPEG",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Flatten transparency on white and choose JPEG quality.",
+    "aliases": [
+      "jpg",
+      "convert image"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "PNG and quality",
+    "output_schema": "JPEG",
+    "engine_id": "image.convert",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Lossy output. Transparent pixels become white.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.adjust",
+    "display_name": "Adjust image",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Balance brightness, contrast and saturation.",
+    "aliases": [
+      "brightness",
+      "contrast",
+      "saturation"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "PNG and three percentages",
+    "output_schema": "PNG",
+    "engine_id": "image.adjust",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Range 0–200 percent.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.palette",
+    "display_name": "Extract palette",
+    "category": "Images",
+    "icon": "contrast",
+    "capability_definition": "Find up to six dominant colors in a PNG.",
+    "aliases": [
+      "hex",
+      "swatches"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "PNG",
+    "output_schema": "Hex colors as text",
+    "engine_id": "image.palette",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Approximate sampled colors. Skips pixels below half opacity.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.contact",
+    "display_name": "Contact sheet",
+    "category": "Images",
+    "icon": "sheet",
+    "capability_definition": "Arrange thumbnails and filenames on a single sheet.",
+    "aliases": [
+      "collage",
+      "proof sheet"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "PNG list, order and columns",
+    "output_schema": "PNG",
+    "engine_id": "image.contact",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192,
+      "maxFiles": 12,
+      "combinedBytes": 50331648
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Includes filenames in the exported sheet.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.images",
+    "display_name": "Images to PDF",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Make a PDF with one PNG per page.",
+    "aliases": [
+      "png to pdf",
+      "photo book"
+    ],
+    "tags": [
+      "pdf"
+    ],
+    "input_schema": "PNG list, order and paper",
+    "output_schema": "PDF",
+    "engine_id": "pdf.images",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192,
+      "maxFiles": 12,
+      "combinedBytes": 50331648
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Raster pages on white. No original metadata.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.text",
+    "display_name": "Text to PDF",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Wrap and paginate text for A4 or Letter paper.",
+    "aliases": [
+      "notes",
+      "print"
+    ],
+    "tags": [
+      "pdf"
+    ],
+    "input_schema": "Text, direction and paper",
+    "output_schema": "PDF",
+    "engine_id": "pdf.text",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "maxCodeUnits": 16000,
+      "maxPages": 12
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Raster pages. Text is not selectable. Uses installed fonts.",
     "last_verified": "2026-12-16"
   }
 ]
