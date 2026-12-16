@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 128);
+  assert.equal(registry.length, 152);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -167,10 +167,14 @@ test('image containers parse EXIF orientation and reject corrupt or animated inp
 
   const acTL = Buffer.alloc(8);
   const animatedPng = makeMinimalPNG(4, 4, [pngChunk('acTL', acTL)]);
-  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && id!=='image.contact')) {
+  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch'].includes(id))) {
     const opts = id === 'image.watermark' ? {text: 'x'} : {};
     await assert.rejects(run(id, new Blob([pngExif.subarray(0, 33)]), opts), /Incomplete/);
     await assert.rejects(run(id, new Blob([animatedPng]), opts), /Animated PNG/);
+  }
+  for (const id of ['image.compare', 'image.stitch']) {
+    await assert.rejects(run(id, [new Blob([pngExif.subarray(0, 33)]), new Blob([pngExif.subarray(0, 33)])]), /Incomplete/);
+    await assert.rejects(run(id, [new Blob([animatedPng]), new Blob([animatedPng])]), /Animated PNG/);
   }
 
   const jpgExif = makeMinimalJPEG(16, 8, 6);
@@ -717,4 +721,75 @@ test('batch 8b: graphql, diffjson, envdiff, useragent, spf, cookies, combinatori
 
   assert.match(await run('text.readability', 'The cat sat on the mat. The dog ran fast.', {wpm: 200}), /Words: 10 · Sentences: 2/);
   assert.match(await run('text.frequency', 'red blue red green red', {mode: 'Words'}), /3 \( 60\.0%\)  red/);
+});
+
+test('batch 9a: wav join/silence, bezier, grid, svgpath, hkdf, rsa, jwtsign and base58', async () => {
+  const w1 = new File([audio.encodeWav16(new Float32Array([0.5, 0.5, 0.5, 0.5]), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const w2 = new File([audio.encodeWav16(new Float32Array([0, 0, 0.7, 0.7, 0]), 1, 8000)], 'b.wav', {type: 'audio/wav'});
+  const joined = await run('audio.join', [w1, w2], {crossfadeMs: 0});
+  const jp = audio.parseWavBytes(new Uint8Array(await joined.blob.arrayBuffer()));
+  assert.equal(jp.frames, 9);
+
+  const trimmed = await run('audio.silence', w2, {thresholdDb: -20, padMs: 0});
+  const tp = audio.parseWavBytes(new Uint8Array(await trimmed.blob.arrayBuffer()));
+  assert.equal(tp.frames, 2);
+
+  assert.match(await run('design.bezier', '', {mode: 'springOvershoot', durationMs: 320}), /cubic-bezier\(0\.34, 1\.56, 0\.64, 1\)/);
+  assert.match(await run('design.grid', '', {mode: 'Auto-fit cards', minWidth: 260, gap: 20}), /minmax\(min\(100%, 260px\), 1fr\)/);
+
+  const sp = await run('design.svgpath', 'M 0 0 L 10 0 L 10 20 Z', {scale: 2, dx: 5, dy: 3});
+  assert.match(sp, /M 5 3 L 25 3 L 25 43 Z/);
+  assert.match(sp, /\[5, 3\] → \[25, 43\] \(20 × 40\)/);
+
+  const hk = await run('security.hkdf', '', {ikm: 'master-key', salt: 'salt1', info: 'ctx1', bits: 256, mode: 'SHA-256'});
+  assert.match(hk, /Algorithm: HKDF-SHA-256[\s\S]*Hex: [0-9a-f]{64}/);
+
+  const rsaKeys = JSON.parse(await run('security.rsa', '', {mode: 'Generate RSA-OAEP 2048'}));
+  assert.equal(rsaKeys.alg, 'RSA-OAEP-256');
+  const ct = await run('security.rsa', 'Toolveris RSA message', {mode: 'Encrypt', other: JSON.stringify(rsaKeys.publicJwk)});
+  const pt = await run('security.rsa', ct, {mode: 'Decrypt', other: JSON.stringify(rsaKeys.privateJwk)});
+  assert.equal(pt, 'Toolveris RSA message');
+
+  const tok = await run('security.jwtsign', '{"sub":"u1"}', {mode: 'Sign HS256', secret: 'topsecret', ttlSeconds: 600});
+  assert.equal(tok.split('.').length, 3);
+  assert.match(await run('security.jwtsign', tok, {mode: 'Verify HMAC JWT', secret: 'topsecret'}), /JWT HS256: Valid signature/);
+  assert.match(await run('security.jwtsign', tok, {mode: 'Verify HMAC JWT', secret: 'wrong'}), /Invalid signature/);
+
+  const b58 = await run('codec.base58', 'Hello Toolveris', {mode: 'Encode'});
+  assert.equal(await run('codec.base58', b58, {mode: 'Decode'}), 'Hello Toolveris');
+  const b58c = await run('codec.base58', 'Checked', {mode: 'Base58Check Encode'});
+  assert.equal(await run('codec.base58', b58c, {mode: 'Base58Check Decode'}), 'Checked');
+  await assert.rejects(run('codec.base58', b58c.slice(0, -1) + (b58c.endsWith('1') ? '2' : '1'), {mode: 'Base58Check Decode'}), /checksum/);
+});
+
+test('batch 9b: openapi, dockerfile, css, json2ts, manifest, cors, complex, decibel, compound, overlap, mdtable and extract', async () => {
+  const oa = await run('dev.openapi', JSON.stringify({
+    openapi: '3.0.3', info: {title: 'API', version: '1.0'}, paths: {'/health': {get: {operationId: 'healthCheck', responses: {'200': {description: 'OK'}}}}}
+  }));
+  assert.match(oa, /GET\s+\/health\s+\(healthCheck\)[\s\S]*No structural warnings/);
+
+  const df = await run('dev.dockerfile', 'FROM node:22-alpine\nRUN apt-get update\nUSER node\nCMD ["node"]');
+  assert.match(df, /Stages: 1[\s\S]*INFO: No HEALTHCHECK/);
+
+  const minCss = await run('dev.css', ':root { --brand: #315bdd; } .a { color: var(--brand); }', {mode: 'Minify'});
+  assert.equal(minCss, ':root{--brand:#315bdd}.a{color:var(--brand)}');
+  assert.match(await run('dev.css', ':root { --brand: #315bdd; }', {mode: 'List CSS variables'}), /--brand: #315bdd;/);
+
+  const ts = await run('dev.json2ts', '{"id":1,"items":[{"name":"a"},{"name":"b","extra":true}]}', {mode: 'TypeScript interfaces', rootName: 'Order'});
+  assert.match(ts, /export interface Order/);
+  assert.match(ts, /extra\?: boolean;/);
+
+  assert.match(await run('web.manifest', '{"name":"App","start_url":"/","display":"standalone","icons":[{"sizes":"192x192"},{"sizes":"512x512"}]}'), /PWA manifest checks passed/);
+  assert.match(await run('web.cors', 'Access-Control-Allow-Origin: *\nAccess-Control-Allow-Credentials: true'), /ERROR: Wildcard/);
+
+  assert.match(await run('math.complex', '3 + 4i', {mode: 'Analyze single z'}), /Modulus \|z\|: 5/);
+  assert.match(await run('math.complex', '1 + 2i', {mode: 'Multiply (A × B)', other: '3 - 4i'}), /A × B = 11 \+ 2i/);
+
+  assert.match(await run('eng.decibel', '20', {mode: 'dB to Linear Ratios'}), /Amplitude \/ Voltage gain: 10\.0+x[\s\S]*Power gain: 100\.0+x/);
+  assert.match(await run('eng.decibel', '30', {mode: 'dBm to Watts & Vrms', impedance: 50}), /1\.00000 W/);
+
+  assert.match(await run('business.compound', '', {principal: 1000, monthly: 0, rate: 10, years: 1, mode: 'Annually'}), /Final balance: 1100\.00/);
+  assert.match(await run('time.overlap', 'Europe/London\nUTC', {date: '2026-01-15', startHour: 9, endHour: 17}), /Shared hourly slots: 8/);
+  assert.match(await run('text.mdtable', 'a,b\n1,2', {mode: 'CSV / TSV to Markdown table', align: 'Right'}), /\|   a \|   b \|\n\| --: \| --: \|\n\|   1 \|   2 \|/);
+  assert.match(await run('text.extract', 'Mail u1@x.com u2@y.org u1@x.com', {mode: 'Emails', dedup: 'Unique only'}), /Matched 3 Emails \(2 output item/);
 });

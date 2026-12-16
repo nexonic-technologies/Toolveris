@@ -4689,5 +4689,872 @@
     "maturity": "engine_tested",
     "limitations": "Displays top 30 items sorted by descending frequency.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.compare",
+    "display_name": "Compare images",
+    "category": "Images",
+    "icon": "diff",
+    "capability_definition": "Compare two static PNG, JPEG, or WebP images by pixels and render a diff heatmap PNG with MAE, RMSE, and PSNR.",
+    "aliases": [
+      "image diff",
+      "pixel compare",
+      "visual diff"
+    ],
+    "tags": [
+      "images",
+      "diff"
+    ],
+    "input_schema": "Two static PNG/JPEG/WebP files and channel tolerance",
+    "output_schema": "Highlighted diff heatmap PNG and similarity metrics",
+    "engine_id": "image.compare",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Resamples second image onto first image dimensions when sizes differ.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.stitch",
+    "display_name": "Stitch images",
+    "category": "Images",
+    "icon": "sheet",
+    "capability_definition": "Join 2 to 12 PNG, JPEG, or WebP images horizontally or vertically with uniform scaling and custom gaps.",
+    "aliases": [
+      "collage",
+      "sprite strip",
+      "merge images"
+    ],
+    "tags": [
+      "images",
+      "layout"
+    ],
+    "input_schema": "Multiple static image files, layout, gap, and background color",
+    "output_schema": "Single stitched PNG copy without metadata",
+    "engine_id": "image.stitch",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Capped at 12 images and 8192 px / 12 MP output dimensions.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.histogram",
+    "display_name": "Image histogram",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Compute 256-bin R, G, B, and luma distributions with mean, median, clipping stats, and PNG chart.",
+    "aliases": [
+      "rgb histogram",
+      "exposure check"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "Static PNG/JPEG/WebP file",
+    "output_schema": "512x220 PNG histogram chart and pixel summary",
+    "engine_id": "image.histogram",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Computes ITU-R BT.709 luma from decoded RGBA pixels.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.join",
+    "display_name": "Join WAV audio",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Concatenate 2 to 8 WAV files cleanly with sample-rate matching and optional crossfade.",
+    "aliases": [
+      "merge wav",
+      "concatenate audio"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "Two to eight WAV files and crossfade duration",
+    "output_schema": "Joined 16-bit PCM WAV copy",
+    "engine_id": "audio.join",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Resamples clips linearly to the first clip sample rate and max channel count.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.silence",
+    "display_name": "Trim WAV silence",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Remove leading and trailing quiet frames below a configurable dBFS threshold with edge padding.",
+    "aliases": [
+      "strip silence",
+      "auto trim wav"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "WAV file, dBFS threshold, and padding ms",
+    "output_schema": "Trimmed 16-bit PCM WAV copy",
+    "engine_id": "audio.silence",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Trims only leading and trailing silence; preserves interior pauses.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.bezier",
+    "display_name": "CSS cubic-bezier",
+    "category": "Design",
+    "icon": "adjust",
+    "capability_definition": "Inspect or generate CSS cubic-bezier easing functions with keyframe progress samples.",
+    "aliases": [
+      "easing",
+      "animation curve",
+      "transition"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Preset or x1,y1,x2,y2 control points and duration",
+    "output_schema": "CSS transition snippet and sampled timeline",
+    "engine_id": "design.bezier",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Control points x1 and x2 must stay within 0 to 1.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.grid",
+    "display_name": "CSS Grid generator",
+    "category": "Design",
+    "icon": "grid",
+    "capability_definition": "Generate responsive auto-fit card or fixed-column CSS Grid rules with bounded gap and container width.",
+    "aliases": [
+      "css grid",
+      "responsive layout"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Layout mode, columns, card min-width, gap, and max width",
+    "output_schema": "Clean CSS Grid declarations",
+    "engine_id": "design.grid",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Generates CSS layout snippets without inline JavaScript.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.svgpath",
+    "display_name": "SVG path inspector",
+    "category": "Design",
+    "icon": "code",
+    "capability_definition": "Analyze SVG path d commands, count primitives, compute point bounds, and scale or translate geometry.",
+    "aliases": [
+      "svg d",
+      "scale path",
+      "vector bounds"
+    ],
+    "tags": [
+      "design",
+      "svg"
+    ],
+    "input_schema": "SVG path d string plus scale and dx/dy offsets",
+    "output_schema": "Transformed path, bounding box, and command histogram",
+    "engine_id": "design.svgpath",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Estimates bounding boxes from command endpoints and control points.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.hkdf",
+    "display_name": "HKDF key derivation",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Derive subkeys offline from input keying material, salt, and context info via WebCrypto HKDF.",
+    "aliases": [
+      "kdf",
+      "rfc 5869",
+      "key expansion"
+    ],
+    "tags": [
+      "security",
+      "crypto"
+    ],
+    "input_schema": "IKM secret, optional salt, context info, hash, and bit length",
+    "output_schema": "Derived hex and Base64 key material",
+    "engine_id": "security.hkdf",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports SHA-256 and SHA-512 with 128/256/512-bit output.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.rsa",
+    "display_name": "RSA-OAEP 2048 encrypt",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Generate 2048-bit RSA-OAEP SHA-256 JWK keypairs and encrypt or decrypt short UTF-8 messages offline.",
+    "aliases": [
+      "rsa",
+      "oaep",
+      "asymmetric crypto"
+    ],
+    "tags": [
+      "security",
+      "crypto"
+    ],
+    "input_schema": "Action, message/ciphertext, and JWK key",
+    "output_schema": "RSA JWK keypair, base64url ciphertext, or plaintext",
+    "engine_id": "security.rsa",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "RSA-OAEP-256 with 2048-bit modulus encrypts up to 190 UTF-8 bytes.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.jwtsign",
+    "display_name": "JWT HS256 signer",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Create or verify HMAC-SHA signed JSON Web Tokens offline with optional expiration timestamps.",
+    "aliases": [
+      "sign jwt",
+      "hs256",
+      "create token"
+    ],
+    "tags": [
+      "security",
+      "developer"
+    ],
+    "input_schema": "JSON payload or JWT, HMAC secret, algorithm, and TTL",
+    "output_schema": "Compact signed JWT or signature verification report",
+    "engine_id": "security.jwtsign",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports HS256, HS384, and HS512 symmetric signing; secret is never saved.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.base58",
+    "display_name": "Base58 and Base58Check",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode and decode UTF-8 text in Bitcoin Base58 or verified double-SHA256 Base58Check.",
+    "aliases": [
+      "base58",
+      "base58check"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "Text or encoded Base58 string and mode",
+    "output_schema": "Encoded Base58 or verified decoded UTF-8 text",
+    "engine_id": "codec.base58",
+    "implementation_path": "src/batch9a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Preserves leading zero bytes as leading 1 characters.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.openapi",
+    "display_name": "OpenAPI spec auditor",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Inspect OpenAPI 3.x JSON documents offline for endpoints, security schemes, and missing metadata.",
+    "aliases": [
+      "swagger lint",
+      "openapi 3",
+      "api audit"
+    ],
+    "tags": [
+      "developer",
+      "web"
+    ],
+    "input_schema": "OpenAPI 3.x JSON specification",
+    "output_schema": "Endpoint inventory and structural audit warnings",
+    "engine_id": "dev.openapi",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Audits JSON OpenAPI 3.x specs without remote $ref resolution.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.dockerfile",
+    "display_name": "Dockerfile linter",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Check Dockerfiles offline for build stages, mutable :latest tags, root user, secrets, and cleanup.",
+    "aliases": [
+      "docker lint",
+      "container audit"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
+    "input_schema": "Dockerfile text",
+    "output_schema": "Stage list and security/size recommendations",
+    "engine_id": "dev.dockerfile",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Static line-based inspection; does not invoke Docker.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.css",
+    "display_name": "CSS format and variables",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Format, minify, or list --custom-property declarations from CSS stylesheets offline.",
+    "aliases": [
+      "css beautify",
+      "css minify",
+      "css custom properties"
+    ],
+    "tags": [
+      "developer",
+      "design"
+    ],
+    "input_schema": "CSS stylesheet text and mode",
+    "output_schema": "Formatted/minified CSS or custom property table",
+    "engine_id": "dev.css",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Lightweight structural formatter without vendor autoprefixing.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.json2ts",
+    "display_name": "JSON to TypeScript",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Infer TypeScript interfaces or JSDoc typedefs offline from JSON objects and arrays.",
+    "aliases": [
+      "typescript generator",
+      "jsdoc",
+      "json schema types"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "JSON sample and root type name",
+    "output_schema": "TypeScript interfaces or JSDoc typedef declarations",
+    "engine_id": "dev.json2ts",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Infers optional fields across arrays of uniform objects.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.manifest",
+    "display_name": "PWA webmanifest tool",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Audit or generate W3C manifest.webmanifest JSON for icon sizes, display mode, and required metadata.",
+    "aliases": [
+      "manifest.json",
+      "pwa checker"
+    ],
+    "tags": [
+      "web"
+    ],
+    "input_schema": "manifest.webmanifest JSON or starter parameters",
+    "output_schema": "Manifest validation summary or starter JSON",
+    "engine_id": "web.manifest",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Validates manifest JSON statically without fetching icon URLs.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.cors",
+    "display_name": "CORS header inspector",
+    "category": "Web",
+    "icon": "shield",
+    "capability_definition": "Inspect HTTP CORS response headers for wildcard credential conflicts and Vary rules, or build headers.",
+    "aliases": [
+      "cors lint",
+      "access-control-allow-origin"
+    ],
+    "tags": [
+      "web",
+      "security"
+    ],
+    "input_schema": "HTTP CORS headers or builder parameters",
+    "output_schema": "Header analysis or compliant CORS header snippet",
+    "engine_id": "web.cors",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks RFC/Fetch CORS rules offline without sending HTTP preflight requests.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.complex",
+    "display_name": "Complex number calculator",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Perform rectangular complex arithmetic (+, -, *, /) and compute modulus, conjugate, and polar angle.",
+    "aliases": [
+      "imaginary numbers",
+      "polar form",
+      "phasor"
+    ],
+    "tags": [
+      "math"
+    ],
+    "input_schema": "Complex numbers a+bi (A and optional B) and operation",
+    "output_schema": "Rectangular, conjugate, modulus, radians, degrees, and polar form",
+    "engine_id": "math.complex",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Parses standard Cartesian a+bi notation.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "eng.decibel",
+    "display_name": "Decibel and dBm converter",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Convert decibels, amplitude/power ratios, dBm, Watts, and Vrms across configurable load impedance.",
+    "aliases": [
+      "db calculator",
+      "dbm to watts",
+      "vrms"
+    ],
+    "tags": [
+      "math",
+      "audio"
+    ],
+    "input_schema": "Numeric measurement, conversion mode, and load impedance",
+    "output_schema": "Equivalent ratio, dB, Watts, and Vrms",
+    "engine_id": "eng.decibel",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Assumes sinusoidal RMS steady-state power across resistive impedance.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "business.compound",
+    "display_name": "Compound savings planner",
+    "category": "Everyday",
+    "icon": "calc",
+    "capability_definition": "Project compound interest with recurring monthly deposits across compounding frequencies and yearly milestones.",
+    "aliases": [
+      "compound interest",
+      "savings growth"
+    ],
+    "tags": [
+      "everyday",
+      "finance"
+    ],
+    "input_schema": "Starting principal, monthly deposit, rate %, years, and frequency",
+    "output_schema": "Final balance, total contributions, growth, and milestones",
+    "engine_id": "business.compound",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Applies constant nominal rate without taxes or fees.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "time.overlap",
+    "display_name": "Timezone meeting overlap",
+    "category": "Everyday",
+    "icon": "clock",
+    "capability_definition": "Find shared local working hours across up to 8 IANA time zones on any date offline.",
+    "aliases": [
+      "world meeting",
+      "timezone planner"
+    ],
+    "tags": [
+      "everyday",
+      "time"
+    ],
+    "input_schema": "List of IANA time zones, date, and work hours",
+    "output_schema": "Matching UTC and per-zone local hours",
+    "engine_id": "time.overlap",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses built-in Intl IANA rules assuming uniform start/end work hours.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.mdtable",
+    "display_name": "Markdown table formatter",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Align Markdown pipe tables cleanly or convert CSV/TSV rows into padded GFM Markdown tables.",
+    "aliases": [
+      "gfm table",
+      "csv to markdown"
+    ],
+    "tags": [
+      "text",
+      "markdown"
+    ],
+    "input_schema": "Markdown table or CSV/TSV rows plus alignment",
+    "output_schema": "Padded GitHub-Flavored Markdown table",
+    "engine_id": "text.mdtable",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses code-unit column width estimation.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.extract",
+    "display_name": "Extract emails, URLs, IPs",
+    "category": "Text",
+    "icon": "sort",
+    "capability_definition": "Scan text and logs offline to extract and optionally deduplicate emails, URLs, IPv4s, or numbers.",
+    "aliases": [
+      "email extractor",
+      "url scraper",
+      "ip extractor"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
+    "input_schema": "Raw text/logs, token type, and deduplication mode",
+    "output_schema": "Match count and extracted items",
+    "engine_id": "text.extract",
+    "implementation_path": "src/batch9b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Extracts standard ASCII emails, http/https URLs, IPv4 addresses, and decimals.",
+    "last_verified": "2026-12-16"
   }
 ]
