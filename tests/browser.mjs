@@ -59,26 +59,26 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 104')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 128')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),104);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),128);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,89);
+    assert.equal(check1,108);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 104')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 128')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 104')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 128')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
-    assert.equal(check3,3);
+    assert.equal(check3,8);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -131,6 +131,20 @@ try {
     assert.equal(wmPng.readUInt32BE(0),0x89504e47);
     const frmPng = await waitForFile(resolve(folder,'framed.png'));
     assert.equal(frmPng.readUInt32BE(0),0x89504e47);
+    const filtPng = await waitForFile(resolve(folder,'filtered.png'));
+    assert.equal(filtPng.readUInt32BE(0),0x89504e47);
+    const pixPng = await waitForFile(resolve(folder,'pixelated.png'));
+    assert.equal(pixPng.readUInt32BE(0),0x89504e47);
+    const icoBytes = await waitForFile(resolve(folder,'favicon.ico'));
+    assert.equal(icoBytes.readUInt16LE(0),0);
+    assert.equal(icoBytes.readUInt16LE(2),1);
+    assert.equal(icoBytes.readUInt16LE(4),3);
+    const revWav = await waitForFile(resolve(folder,'reversed.wav'));
+    assert.equal(revWav.toString('ascii',0,4),'RIFF');
+    assert.equal(revWav.toString('ascii',8,12),'WAVE');
+    const spdWav = await waitForFile(resolve(folder,'resampled.wav'));
+    assert.equal(spdWav.toString('ascii',0,4),'RIFF');
+    assert.equal(spdWav.toString('ascii',8,12),'WAVE');
 
     for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
       const path = resolve(folder,name);
@@ -268,13 +282,33 @@ async function smoke() {
     ['Open Graph tags','','og:title'],
     ['Redact patterns','a@b.com','[EMAIL]'],
     ['NATO phonetic','AB','Alfa Bravo'],
-    ['NDJSON and JSON','{"a":1}','[\n  {\n    "a": 1\n  }\n]']
+    ['NDJSON and JSON','{"a":1}','[\n  {\n    "a": 1\n  }\n]'],
+    ['Color palette generator','#315bdd','Harmony: Complementary'],
+    ['Aspect ratio calculator','','Exact ratio: 16:9'],
+    ['Glassmorphism CSS','','backdrop-filter: blur(14px)'],
+    ['PBKDF2 key derivation','','Algorithm: PBKDF2-HMAC-SHA-256'],
+    ['ECDSA P-256 keys and sign','','"curve": "P-256"'],
+    ['Base32 and Base32hex','foobar','MZXW6YTBOI======'],
+    ['Punycode (IDNA)','münchen.de','xn--mnchen-3ya.de'],
+    ['GraphQL format and minify','query { me { id } }','me {'],
+    ['Structural JSON diff','{"a":1}','~ $.a: 1 → 2'],
+    ['Compare .env files','A=1','~ A: "1" → "2"'],
+    ['User-Agent parser','Mozilla/5.0 Chrome/120.0.0.0','Chrome 120.0.0.0'],
+    ['SPF and DMARC inspector','v=spf1 mx -all','DNS lookups: 1 / 10 max'],
+    ['HTTP Cookie inspector','sid=1; Secure; HttpOnly','Name: sid'],
+    ['Combinatorics and factorial','','Combinations nCr = 120'],
+    ['Linear regression','1,2\n2,4','R² (coefficient of determination): 1.000000'],
+    ['Fraction arithmetic and simplify','3/4 + 5/6','19/12'],
+    ['Transfer time and bandwidth','','Estimated transfer time:'],
+    ['Readability and reading time','Simple short text for test readers.','Flesch Reading Ease:'],
+    ['Token frequency and entropy','alpha beta alpha','Shannon entropy:']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     if (!get('source').hidden) set('input',input);
     if (get('otherWrap') && !get('otherWrap').hidden) {
-      set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log' : 'a\nc');
+      set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log'
+        : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2' : 'a\nc');
     }
     if (get('find')) { set('find','l'); set('replacement','X'); }
     if (get('pattern')) set('pattern','\\d+');
@@ -552,8 +586,44 @@ async function smokeExtra() {
   click('run');
   while (get('run').disabled) await new Promise(d => setTimeout(d,5));
   check(!get('save').hidden && fits(),'Code 128 barcode');
+  click('save'); click('back');
+
+  openTool('Filter image');
+  setFile(pngFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && fits(),'Filter image');
+  click('save'); click('back');
+
+  openTool('Pixelate image');
+  setFile(pngFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && fits(),'Pixelate image');
+  click('save'); click('back');
+
+  openTool('Favicon ICO builder');
+  setFile(pngFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && get('save').download === 'favicon.ico' && fits(),'Favicon ICO builder');
+  click('save'); click('back');
+
+  const wavFile = new File([audioTools.encodeWav16(new Float32Array(2000), 1, 8000)], 'sample.wav', {type: 'audio/wav'});
+  openTool('Reverse WAV audio');
+  setFile(wavFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Reverse WAV audio');
+  click('save'); click('back');
+
+  openTool('Audio speed and mono');
+  setFile(wavFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Audio speed and mono');
   click('save');
-  return 3;
+  return 8;
 }
 
 async function inspectPNG(encoded) {

@@ -899,16 +899,28 @@
     "category": "Text",
     "icon": "diff",
     "capability_definition": "Compare two texts line by line and highlight additions and removals.",
-    "aliases": ["diff", "line comparison"],
-    "tags": ["text"],
+    "aliases": [
+      "diff",
+      "line comparison"
+    ],
+    "tags": [
+      "text"
+    ],
     "input_schema": "Original text, modified text and diff options",
     "output_schema": "Line diff report",
     "engine_id": "text.diff",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -922,16 +934,29 @@
     "category": "Text",
     "icon": "sort",
     "capability_definition": "Order lines alphabetically, naturally or by length and optionally deduplicate.",
-    "aliases": ["deduplicate", "alphabetize", "unique lines"],
-    "tags": ["text"],
+    "aliases": [
+      "deduplicate",
+      "alphabetize",
+      "unique lines"
+    ],
+    "tags": [
+      "text"
+    ],
     "input_schema": "Text, sort order, duplicate and blank-line options",
     "output_schema": "Sorted lines",
     "engine_id": "text.sort",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -945,16 +970,29 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Test regular expressions offline and inspect match spans and capture groups.",
-    "aliases": ["regexp", "pattern match"],
-    "tags": ["developer"],
+    "aliases": [
+      "regexp",
+      "pattern match"
+    ],
+    "tags": [
+      "developer"
+    ],
     "input_schema": "Sample text, pattern, flags and output mode",
     "output_schema": "Match list",
     "engine_id": "dev.regex",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152, "maxMatches": 1000},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152,
+      "maxMatches": 1000
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -968,16 +1006,29 @@
     "category": "Developer",
     "icon": "key",
     "capability_definition": "Generate cryptographic UUID v4, ULID or URL-safe random tokens.",
-    "aliases": ["uuid", "ulid", "random token"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "uuid",
+      "ulid",
+      "random token"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "Format and count",
     "output_schema": "Generated identifiers",
     "engine_id": "dev.uuid",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"maxCount": 100},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "maxCount": 100
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -991,16 +1042,29 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Decode JWT headers, payload claims and timestamps without verifying signatures.",
-    "aliases": ["jwt decoder", "json web token"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "jwt decoder",
+      "json web token"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "JWT string",
     "output_schema": "Decoded header, payload and timestamps",
     "engine_id": "dev.jwt",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1014,16 +1078,30 @@
     "category": "Developer",
     "icon": "clock",
     "capability_definition": "Convert Unix timestamps and ISO dates across UTC and IANA time zones.",
-    "aliases": ["unix time", "epoch", "timezone"],
-    "tags": ["developer", "time"],
+    "aliases": [
+      "unix time",
+      "epoch",
+      "timezone"
+    ],
+    "tags": [
+      "developer",
+      "time"
+    ],
     "input_schema": "Unix timestamp, date string or blank for now, plus IANA zone",
     "output_schema": "Formatted dates and epoch values",
     "engine_id": "dev.timestamp",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1037,16 +1115,31 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Convert length, mass, temperature, data storage, area, speed and time.",
-    "aliases": ["unit converter", "metric", "imperial", "bytes"],
-    "tags": ["math", "units"],
+    "aliases": [
+      "unit converter",
+      "metric",
+      "imperial",
+      "bytes"
+    ],
+    "tags": [
+      "math",
+      "units"
+    ],
     "input_schema": "Numeric value, category, source unit and target unit",
     "output_schema": "Converted quantity",
     "engine_id": "math.units",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1060,16 +1153,31 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Calculate mean, median, mode, quartiles and standard deviation for a number list.",
-    "aliases": ["average", "variance", "std dev"],
-    "tags": ["math", "data"],
+    "aliases": [
+      "average",
+      "variance",
+      "std dev"
+    ],
+    "tags": [
+      "math",
+      "data"
+    ],
     "input_schema": "Separated numeric values",
     "output_schema": "Descriptive statistics summary",
     "engine_id": "math.stats",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152, "maxNumbers": 50000},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152,
+      "maxNumbers": 50000
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1083,16 +1191,30 @@
     "category": "Developer",
     "icon": "net",
     "capability_definition": "Calculate IPv4 subnet masks, host ranges, scope and IP containment.",
-    "aliases": ["subnet calculator", "netmask", "ip range"],
-    "tags": ["developer", "networking"],
+    "aliases": [
+      "subnet calculator",
+      "netmask",
+      "ip range"
+    ],
+    "tags": [
+      "developer",
+      "networking"
+    ],
     "input_schema": "IPv4/prefix and optional target IP",
     "output_schema": "Subnet breakdown",
     "engine_id": "net.cidr",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1106,16 +1228,30 @@
     "category": "Developer",
     "icon": "key",
     "capability_definition": "Compute and verify HMAC-SHA256, SHA-384 or SHA-512 signatures locally.",
-    "aliases": ["hmac", "message authentication"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "hmac",
+      "message authentication"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "Message, secret key, algorithm and optional expected HMAC",
     "output_schema": "Hexadecimal HMAC and verification result",
     "engine_id": "security.hmac",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152, "secretBytes": 16384},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152,
+      "secretBytes": 16384
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1129,16 +1265,29 @@
     "category": "Design",
     "icon": "contrast",
     "capability_definition": "Convert colors between HEX, RGB and HSL with luminance and text contrast hints.",
-    "aliases": ["hex to rgb", "hsl", "colour converter"],
-    "tags": ["design"],
+    "aliases": [
+      "hex to rgb",
+      "hsl",
+      "colour converter"
+    ],
+    "tags": [
+      "design"
+    ],
     "input_schema": "HEX, RGB(A) or HSL(A) color",
     "output_schema": "Converted color formats and luminance",
     "engine_id": "design.color",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1152,16 +1301,30 @@
     "category": "Everyday",
     "icon": "dice",
     "capability_definition": "Pick items from a list, roll dice or flip coins using Web Crypto.",
-    "aliases": ["dice roller", "coin flip", "random choice"],
-    "tags": ["everyday"],
+    "aliases": [
+      "dice roller",
+      "coin flip",
+      "random choice"
+    ],
+    "tags": [
+      "everyday"
+    ],
     "input_schema": "Mode, count and optional list items",
     "output_schema": "Random selections or rolls",
     "engine_id": "everyday.random",
     "implementation_path": "src/utilities.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152, "maxCount": 50},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152,
+      "maxCount": 50
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1175,16 +1338,30 @@
     "category": "Audio",
     "icon": "audio",
     "capability_definition": "Inspect WAV format, duration, sample rate, channels, peak dBFS and clipping.",
-    "aliases": ["wav info", "audio metadata", "peak level"],
-    "tags": ["audio", "wav"],
+    "aliases": [
+      "wav info",
+      "audio metadata",
+      "peak level"
+    ],
+    "tags": [
+      "audio",
+      "wav"
+    ],
     "input_schema": "PCM or IEEE-float WAV file",
     "output_schema": "Audio format and level report",
     "engine_id": "audio.inspect",
     "implementation_path": "src/audio.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["Selected file read", "explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 25165824},
+    "permissions": [
+      "Selected file read",
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 25165824
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1198,16 +1375,30 @@
     "category": "Audio",
     "icon": "audio",
     "capability_definition": "Trim a WAV clip, add fade-in/fade-out and optionally normalize to -1 dBFS.",
-    "aliases": ["cut wav", "normalize audio", "fade wav"],
-    "tags": ["audio", "wav"],
+    "aliases": [
+      "cut wav",
+      "normalize audio",
+      "fade wav"
+    ],
+    "tags": [
+      "audio",
+      "wav"
+    ],
     "input_schema": "WAV file, start/end seconds, fade ms and gain option",
     "output_schema": "16-bit PCM WAV preview and download",
     "engine_id": "audio.trim",
     "implementation_path": "src/audio.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["Selected file read", "User-initiated download"],
-    "resource_limits": {"inputBytes": 25165824},
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 25165824
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1221,16 +1412,29 @@
     "category": "Design",
     "icon": "code",
     "capability_definition": "Sanitize SVG markup offline by removing scripts, event handlers and metadata.",
-    "aliases": ["sanitize svg", "minify svg", "svg cleaner"],
-    "tags": ["design", "security"],
+    "aliases": [
+      "sanitize svg",
+      "minify svg",
+      "svg cleaner"
+    ],
+    "tags": [
+      "design",
+      "security"
+    ],
     "input_schema": "SVG markup and formatting mode",
     "output_schema": "Cleaned SVG markup",
     "engine_id": "design.svg",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 1048576},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 1048576
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1244,16 +1448,30 @@
     "category": "Design",
     "icon": "contrast",
     "capability_definition": "Preview and generate linear, radial or conic CSS gradient syntax.",
-    "aliases": ["linear gradient", "radial gradient", "css background"],
-    "tags": ["design", "css"],
+    "aliases": [
+      "linear gradient",
+      "radial gradient",
+      "css background"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
     "input_schema": "Gradient type, angle and two or three colors",
     "output_schema": "CSS background declaration",
     "engine_id": "design.gradient",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1267,16 +1485,30 @@
     "category": "Developer",
     "icon": "clock",
     "capability_definition": "Parse 5-field cron expressions and list the next five UTC schedules.",
-    "aliases": ["crontab", "schedule parser", "next cron runs"],
-    "tags": ["developer", "time"],
+    "aliases": [
+      "crontab",
+      "schedule parser",
+      "next cron runs"
+    ],
+    "tags": [
+      "developer",
+      "time"
+    ],
     "input_schema": "Cron expression and optional reference UTC date",
     "output_schema": "Human summary and upcoming UTC timestamps",
     "engine_id": "dev.cron",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1290,16 +1522,30 @@
     "category": "Developer",
     "icon": "link",
     "capability_definition": "Break down URL parts and query parameters offline or strip tracking parameters.",
-    "aliases": ["url inspector", "query parser", "strip utm"],
-    "tags": ["developer", "web"],
+    "aliases": [
+      "url inspector",
+      "query parser",
+      "strip utm"
+    ],
+    "tags": [
+      "developer",
+      "web"
+    ],
     "input_schema": "Full URL and tracking-strip mode",
     "output_schema": "Parsed URL components and query table",
     "engine_id": "dev.url",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1313,16 +1559,30 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Indent SQL clauses and uppercase keywords while preserving strings and comments.",
-    "aliases": ["sql formatter", "pretty sql", "minify sql"],
-    "tags": ["developer", "data"],
+    "aliases": [
+      "sql formatter",
+      "pretty sql",
+      "minify sql"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
     "input_schema": "SQL text and formatting mode",
     "output_schema": "Formatted SQL",
     "engine_id": "dev.sql",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1336,16 +1596,30 @@
     "category": "Developer",
     "icon": "braces",
     "capability_definition": "Convert INI or .env configs to JSON, serialize back, or redact secret values.",
-    "aliases": ["env parser", "ini to json", "redact env"],
-    "tags": ["developer", "config"],
+    "aliases": [
+      "env parser",
+      "ini to json",
+      "redact env"
+    ],
+    "tags": [
+      "developer",
+      "config"
+    ],
     "input_schema": "INI/.env or JSON text and mode",
     "output_schema": "JSON, INI or redacted config",
     "engine_id": "dev.ini",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1359,16 +1633,28 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Validate SemVer 2.0.0 versions, compute next bumps and compare precedence.",
-    "aliases": ["semantic version", "version compare"],
-    "tags": ["developer"],
+    "aliases": [
+      "semantic version",
+      "version compare"
+    ],
+    "tags": [
+      "developer"
+    ],
     "input_schema": "Version A and optional version B",
     "output_schema": "Normalized version, bumps and comparison",
     "engine_id": "dev.semver",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1382,16 +1668,29 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Encode UTF-8 text to hex or binary bytes and decode back.",
-    "aliases": ["hexadecimal", "binary text", "utf8 bytes"],
-    "tags": ["developer"],
+    "aliases": [
+      "hexadecimal",
+      "binary text",
+      "utf8 bytes"
+    ],
+    "tags": [
+      "developer"
+    ],
     "input_schema": "Text, hex string or binary bits",
     "output_schema": "Encoded or decoded UTF-8 text",
     "engine_id": "codec.hex",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1405,16 +1704,30 @@
     "category": "Developer",
     "icon": "shield",
     "capability_definition": "Estimate password entropy offline or generate a CSPRNG passphrase.",
-    "aliases": ["password strength", "passphrase generator", "entropy"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "password strength",
+      "passphrase generator",
+      "entropy"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "Password or word count",
     "output_schema": "Strength report or generated passphrase",
     "engine_id": "security.password",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1428,16 +1741,30 @@
     "category": "Developer",
     "icon": "shield",
     "capability_definition": "Decode PEM certificates, CSRs or keys offline and inspect ASN.1 fields and fingerprint.",
-    "aliases": ["x509", "certificate viewer", "ssl cert"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "x509",
+      "certificate viewer",
+      "ssl cert"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "PEM block",
     "output_schema": "ASN.1 summary and SHA-256 fingerprint",
     "engine_id": "security.pem",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1451,16 +1778,30 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Compute monthly payments, total interest and annual amortization schedule.",
-    "aliases": ["mortgage", "amortization", "interest calculator"],
-    "tags": ["math", "finance"],
+    "aliases": [
+      "mortgage",
+      "amortization",
+      "interest calculator"
+    ],
+    "tags": [
+      "math",
+      "finance"
+    ],
     "input_schema": "Principal, annual rate (%) and term in years",
     "output_schema": "Payment summary and yearly breakdown",
     "engine_id": "math.loan",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1474,16 +1815,29 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Evaluate math expressions, constants and variables offline without eval.",
-    "aliases": ["formula", "trig", "calculator"],
-    "tags": ["math"],
+    "aliases": [
+      "formula",
+      "trig",
+      "calculator"
+    ],
+    "tags": [
+      "math"
+    ],
     "input_schema": "Mathematical expressions or variable assignments",
     "output_schema": "Evaluated results",
     "engine_id": "math.expression",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1497,16 +1851,30 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Convert exact BigInt integers across binary, octal, decimal and hexadecimal.",
-    "aliases": ["radix", "hex to dec", "binary converter"],
-    "tags": ["math", "developer"],
+    "aliases": [
+      "radix",
+      "hex to dec",
+      "binary converter"
+    ],
+    "tags": [
+      "math",
+      "developer"
+    ],
     "input_schema": "Integer and input base",
     "output_schema": "All four bases and bit width",
     "engine_id": "math.base",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1520,16 +1888,30 @@
     "category": "Text",
     "icon": "case",
     "capability_definition": "Convert phrases into URL slugs, snake_case, camelCase, PascalCase or CONSTANT_CASE.",
-    "aliases": ["slugify", "kebab case", "camel case"],
-    "tags": ["text", "developer"],
+    "aliases": [
+      "slugify",
+      "kebab case",
+      "camel case"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
     "input_schema": "Text and identifier format",
     "output_schema": "Formatted identifier or URL slug",
     "engine_id": "text.slug",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1543,16 +1925,29 @@
     "category": "Text",
     "icon": "code",
     "capability_definition": "Convert Markdown into escaped, link-sanitized HTML offline.",
-    "aliases": ["md to html", "markdown converter"],
-    "tags": ["text", "web"],
+    "aliases": [
+      "md to html",
+      "markdown converter"
+    ],
+    "tags": [
+      "text",
+      "web"
+    ],
     "input_schema": "Markdown document",
     "output_schema": "Sanitized HTML fragment",
     "engine_id": "text.markdown",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1566,16 +1961,29 @@
     "category": "Text",
     "icon": "lines",
     "capability_definition": "Wrap paragraphs at a column width and apply consistent leading indentation.",
-    "aliases": ["word wrap", "line wrap", "indent text"],
-    "tags": ["text"],
+    "aliases": [
+      "word wrap",
+      "line wrap",
+      "indent text"
+    ],
+    "tags": [
+      "text"
+    ],
     "input_schema": "Text, column width and indent spaces",
     "output_schema": "Wrapped text",
     "engine_id": "text.wrap",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1589,16 +1997,28 @@
     "category": "Web",
     "icon": "globe",
     "capability_definition": "Validate sitemap XML entries, duplicate URLs, dates, changefreq and priority offline.",
-    "aliases": ["sitemap validator", "xml sitemap"],
-    "tags": ["web", "seo"],
+    "aliases": [
+      "sitemap validator",
+      "xml sitemap"
+    ],
+    "tags": [
+      "web",
+      "seo"
+    ],
     "input_schema": "Sitemap XML",
     "output_schema": "Validation summary and URL list",
     "engine_id": "web.sitemap",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 1048576},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 1048576
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1612,16 +2032,29 @@
     "category": "Web",
     "icon": "globe",
     "capability_definition": "Extract and validate Schema.org JSON-LD structured data blocks offline.",
-    "aliases": ["structured data", "schema.org", "ld+json"],
-    "tags": ["web", "seo"],
+    "aliases": [
+      "structured data",
+      "schema.org",
+      "ld+json"
+    ],
+    "tags": [
+      "web",
+      "seo"
+    ],
     "input_schema": "HTML with JSON-LD scripts or raw JSON-LD",
     "output_schema": "Validation findings and formatted JSON-LD",
     "engine_id": "web.jsonld",
     "implementation_path": "src/batch5.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 1048576},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 1048576
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1635,16 +2068,29 @@
     "category": "Audio",
     "icon": "audio",
     "capability_definition": "Synthesize sine, square, triangle or sawtooth WAV test tones offline.",
-    "aliases": ["signal generator", "sine wave", "audio tone"],
-    "tags": ["audio", "wav"],
+    "aliases": [
+      "signal generator",
+      "sine wave",
+      "audio tone"
+    ],
+    "tags": [
+      "audio",
+      "wav"
+    ],
     "input_schema": "Waveform, frequency Hz, duration, sample rate and dBFS gain",
     "output_schema": "16-bit mono PCM WAV audio and download",
     "engine_id": "audio.tone",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["User-initiated download"],
-    "resource_limits": {"maxDurationSec": 10},
+    "permissions": [
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "maxDurationSec": 10
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1658,16 +2104,31 @@
     "category": "Audio",
     "icon": "audio",
     "capability_definition": "Render a peak-amplitude waveform PNG image from a local WAV file.",
-    "aliases": ["audio waveform", "sound graph", "wav plot"],
-    "tags": ["audio", "wav", "image"],
+    "aliases": [
+      "audio waveform",
+      "sound graph",
+      "wav plot"
+    ],
+    "tags": [
+      "audio",
+      "wav",
+      "image"
+    ],
     "input_schema": "PCM or IEEE-float WAV file",
     "output_schema": "PNG waveform preview and download",
     "engine_id": "audio.waveform",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["Selected file read", "User-initiated download"],
-    "resource_limits": {"inputBytes": 25165824},
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 25165824
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
@@ -1681,16 +2142,28 @@
     "category": "Design",
     "icon": "grid",
     "capability_definition": "Generate a standard ISO 18004 QR code PNG offline from text or URLs.",
-    "aliases": ["qr generator", "barcode", "2d code"],
-    "tags": ["design"],
+    "aliases": [
+      "qr generator",
+      "barcode",
+      "2d code"
+    ],
+    "tags": [
+      "design"
+    ],
     "input_schema": "Text up to 271 UTF-8 bytes and ECC level (L or M)",
     "output_schema": "PNG QR code preview and download",
     "engine_id": "design.qr",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["User-initiated download"],
-    "resource_limits": {"maxBytes": 271},
+    "permissions": [
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "maxBytes": 271
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1704,16 +2177,30 @@
     "category": "Design",
     "icon": "case",
     "capability_definition": "Generate modular CSS typography scales with rem values and line-height hints.",
-    "aliases": ["font scale", "modular scale", "css typography"],
-    "tags": ["design", "css"],
+    "aliases": [
+      "font scale",
+      "modular scale",
+      "css typography"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
     "input_schema": "Scale ratio, base px size and step count",
     "output_schema": "CSS variables and scale table",
     "engine_id": "design.typography",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1727,16 +2214,28 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Validate matching XML tags and indent or minify XML markup offline.",
-    "aliases": ["pretty xml", "xml validator", "minify xml"],
-    "tags": ["developer"],
+    "aliases": [
+      "pretty xml",
+      "xml validator",
+      "minify xml"
+    ],
+    "tags": [
+      "developer"
+    ],
     "input_schema": "XML markup and mode",
     "output_schema": "Formatted XML",
     "engine_id": "dev.xml",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 1048576},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 1048576
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1750,16 +2249,30 @@
     "category": "Developer",
     "icon": "braces",
     "capability_definition": "Convert between clean YAML mappings/lists and JSON offline.",
-    "aliases": ["yaml to json", "json to yaml", "yml"],
-    "tags": ["developer", "config"],
+    "aliases": [
+      "yaml to json",
+      "json to yaml",
+      "yml"
+    ],
+    "tags": [
+      "developer",
+      "config"
+    ],
     "input_schema": "YAML or JSON and direction",
     "output_schema": "JSON or YAML",
     "engine_id": "dev.yaml",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1773,16 +2286,30 @@
     "category": "Developer",
     "icon": "braces",
     "capability_definition": "Parse TOML tables, array-of-tables and scalars into formatted JSON.",
-    "aliases": ["toml parser", "cargo toml", "pyproject"],
-    "tags": ["developer", "config"],
+    "aliases": [
+      "toml parser",
+      "cargo toml",
+      "pyproject"
+    ],
+    "tags": [
+      "developer",
+      "config"
+    ],
     "input_schema": "TOML configuration",
     "output_schema": "JSON",
     "engine_id": "dev.toml",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1796,16 +2323,29 @@
     "category": "Developer",
     "icon": "braces",
     "capability_definition": "Extract matching values from JSON using dot, bracket, wildcard and recursive paths.",
-    "aliases": ["json query", "extract json"],
-    "tags": ["developer", "data"],
+    "aliases": [
+      "json query",
+      "extract json"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
     "input_schema": "JSON data and JSONPath expression",
     "output_schema": "Matched JSON array",
     "engine_id": "dev.jsonpath",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1819,16 +2359,31 @@
     "category": "Developer",
     "icon": "globe",
     "capability_definition": "Inspect HTTP headers for security flags or look up HTTP status codes offline.",
-    "aliases": ["http status", "header audit", "response headers"],
-    "tags": ["developer", "web", "security"],
+    "aliases": [
+      "http status",
+      "header audit",
+      "response headers"
+    ],
+    "tags": [
+      "developer",
+      "web",
+      "security"
+    ],
     "input_schema": "Raw HTTP headers or 3-digit status code",
     "output_schema": "Parsed headers and security findings",
     "engine_id": "dev.http",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1842,16 +2397,29 @@
     "category": "Web",
     "icon": "shield",
     "capability_definition": "Parse Content-Security-Policy headers and flag unsafe directives offline.",
-    "aliases": ["content security policy", "csp analyzer"],
-    "tags": ["web", "security"],
+    "aliases": [
+      "content security policy",
+      "csp analyzer"
+    ],
+    "tags": [
+      "web",
+      "security"
+    ],
     "input_schema": "CSP policy string",
     "output_schema": "Directive breakdown and warnings",
     "engine_id": "dev.csp",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1865,16 +2433,29 @@
     "category": "Web",
     "icon": "globe",
     "capability_definition": "Parse robots.txt directives and test allow/disallow matching for a path and user-agent.",
-    "aliases": ["robots tester", "crawl rules"],
-    "tags": ["web", "seo"],
+    "aliases": [
+      "robots tester",
+      "crawl rules"
+    ],
+    "tags": [
+      "web",
+      "seo"
+    ],
     "input_schema": "robots.txt content, user-agent and path",
     "output_schema": "Allow or disallow decision and matched rule",
     "engine_id": "web.robots",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1888,16 +2469,30 @@
     "category": "Web",
     "icon": "file",
     "capability_definition": "Unfold RFC 5322 email headers and extract routing hops and SPF/DKIM/DMARC summaries.",
-    "aliases": ["eml headers", "spf dkim dmarc", "mail trace"],
-    "tags": ["web", "security"],
+    "aliases": [
+      "eml headers",
+      "spf dkim dmarc",
+      "mail trace"
+    ],
+    "tags": [
+      "web",
+      "security"
+    ],
     "input_schema": "Raw email header block",
     "output_schema": "Routing trace and authentication summary",
     "engine_id": "web.email",
     "implementation_path": "src/batch6a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1911,16 +2506,30 @@
     "category": "Developer",
     "icon": "shield",
     "capability_definition": "Compute and verify RFC 6238 TOTP authenticator codes locally from a Base32 secret.",
-    "aliases": ["2fa code", "otp", "authenticator"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "2fa code",
+      "otp",
+      "authenticator"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "Base32 secret, algorithm, period, digits and optional code",
     "output_schema": "Current and adjacent TOTP codes",
     "engine_id": "security.totp",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1934,16 +2543,30 @@
     "category": "Developer",
     "icon": "shield",
     "capability_definition": "Generate Subresource Integrity Base64 hashes for scripts, stylesheets or local files.",
-    "aliases": ["subresource integrity", "integrity attribute"],
-    "tags": ["developer", "security", "web"],
+    "aliases": [
+      "subresource integrity",
+      "integrity attribute"
+    ],
+    "tags": [
+      "developer",
+      "security",
+      "web"
+    ],
     "input_schema": "Text or local file and SHA algorithm",
     "output_schema": "SRI hash and HTML attribute",
     "engine_id": "security.sri",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["Selected file read", "explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 25165824},
+    "permissions": [
+      "Selected file read",
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 25165824
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1957,16 +2580,30 @@
     "category": "Developer",
     "icon": "net",
     "capability_definition": "Expand or compress IPv6 addresses per RFC 5952 and calculate CIDR network ranges.",
-    "aliases": ["ipv6 subnet", "rfc 5952", "ipv6 prefix"],
-    "tags": ["developer", "networking"],
+    "aliases": [
+      "ipv6 subnet",
+      "rfc 5952",
+      "ipv6 prefix"
+    ],
+    "tags": [
+      "developer",
+      "networking"
+    ],
     "input_schema": "IPv6 address or CIDR",
     "output_schema": "Canonical, expanded, scope and network range",
     "engine_id": "net.ipv6",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -1980,16 +2617,30 @@
     "category": "Developer",
     "icon": "net",
     "capability_definition": "Normalize MAC-48 formats, check unicast/local bits and derive IPv6 EUI-64 IDs.",
-    "aliases": ["eui-64", "oui", "hardware address"],
-    "tags": ["developer", "networking"],
+    "aliases": [
+      "eui-64",
+      "oui",
+      "hardware address"
+    ],
+    "tags": [
+      "developer",
+      "networking"
+    ],
     "input_schema": "MAC-48 hex string",
     "output_schema": "Normalized notations, flags and EUI-64",
     "engine_id": "net.mac",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2003,16 +2654,29 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Test primality, compute prime factorization and find GCD and LCM for two integers.",
-    "aliases": ["factorize", "gcd", "lcm", "prime check"],
-    "tags": ["math"],
+    "aliases": [
+      "factorize",
+      "gcd",
+      "lcm",
+      "prime check"
+    ],
+    "tags": [
+      "math"
+    ],
     "input_schema": "Integer A and optional integer B",
     "output_schema": "Primality, prime factors, GCD and LCM",
     "engine_id": "math.prime",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"maxValue": 1000000000000},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "maxValue": 1000000000000
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2026,16 +2690,28 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Compute matrix transpose, determinant, trace, inverse and A × B products.",
-    "aliases": ["linear algebra", "determinant", "matrix inverse"],
-    "tags": ["math"],
+    "aliases": [
+      "linear algebra",
+      "determinant",
+      "matrix inverse"
+    ],
+    "tags": [
+      "math"
+    ],
     "input_schema": "Matrix A (up to 10x10), operation and optional Matrix B",
     "output_schema": "Result matrix or scalar metrics",
     "engine_id": "math.matrix",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"maxSide": 10},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "maxSide": 10
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2049,16 +2725,30 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Calculate percentage of a value, percent change, share, markup and gross margin.",
-    "aliases": ["percentage", "markup", "profit margin"],
-    "tags": ["math", "business"],
+    "aliases": [
+      "percentage",
+      "markup",
+      "profit margin"
+    ],
+    "tags": [
+      "math",
+      "business"
+    ],
     "input_schema": "Mode and two numeric values",
     "output_schema": "Computed percentage and profit metrics",
     "engine_id": "math.percent",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2072,16 +2762,30 @@
     "category": "Everyday",
     "icon": "calc",
     "capability_definition": "Total itemized quantities, unit prices, discounts and taxes in a chosen currency.",
-    "aliases": ["quote helper", "tax total", "subtotal"],
-    "tags": ["business", "everyday"],
+    "aliases": [
+      "quote helper",
+      "tax total",
+      "subtotal"
+    ],
+    "tags": [
+      "business",
+      "everyday"
+    ],
     "input_schema": "Line items (Description, Qty, Price), currency, discount and tax %",
     "output_schema": "Itemized invoice totals",
     "engine_id": "business.invoice",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2095,16 +2799,30 @@
     "category": "Developer",
     "icon": "clock",
     "capability_definition": "Calculate exact elapsed time and weekdays between dates or add a time offset.",
-    "aliases": ["date diff", "business days", "add days"],
-    "tags": ["time", "everyday"],
+    "aliases": [
+      "date diff",
+      "business days",
+      "add days"
+    ],
+    "tags": [
+      "time",
+      "everyday"
+    ],
     "input_schema": "Start date, mode, end date or offset",
     "output_schema": "Duration breakdown or shifted UTC date",
     "engine_id": "time.duration",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2118,16 +2836,29 @@
     "category": "Text",
     "icon": "case",
     "capability_definition": "Translate text to International Morse code and decode Morse sequences back.",
-    "aliases": ["itu morse", "dots dashes"],
-    "tags": ["text", "codec"],
+    "aliases": [
+      "itu morse",
+      "dots dashes"
+    ],
+    "tags": [
+      "text",
+      "codec"
+    ],
     "input_schema": "Text or Morse code and direction",
     "output_schema": "Morse code or decoded text",
     "engine_id": "text.morse",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2141,16 +2872,29 @@
     "category": "Text",
     "icon": "case",
     "capability_definition": "List Unicode code points, UTF-8 hex bytes and HTML decimal entities for each character.",
-    "aliases": ["codepoints", "utf8 inspector", "ascii table"],
-    "tags": ["text", "developer"],
+    "aliases": [
+      "codepoints",
+      "utf8 inspector",
+      "ascii table"
+    ],
+    "tags": [
+      "text",
+      "developer"
+    ],
     "input_schema": "Text up to 2,000 code points",
     "output_schema": "Per-character code point table",
     "engine_id": "text.ascii",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"maxCodePoints": 2000},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "maxCodePoints": 2000
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2164,16 +2908,29 @@
     "category": "Developer",
     "icon": "table",
     "capability_definition": "Compare two CSV tables by key column and report added, removed and changed rows.",
-    "aliases": ["csv diff", "table compare"],
-    "tags": ["developer", "data"],
+    "aliases": [
+      "csv diff",
+      "table compare"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
     "input_schema": "Original CSV, modified CSV and key column",
     "output_schema": "Row-level diff summary",
     "engine_id": "files.csvdiff",
     "implementation_path": "src/batch6b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2187,16 +2944,30 @@
     "category": "Images",
     "icon": "image",
     "capability_definition": "Overlay a text watermark in a corner, center or tiled pattern.",
-    "aliases": ["stamp image", "copyright overlay"],
-    "tags": ["images"],
+    "aliases": [
+      "stamp image",
+      "copyright overlay"
+    ],
+    "tags": [
+      "images"
+    ],
     "input_schema": "Static PNG, JPEG or WebP, watermark text, position, size, opacity and color",
     "output_schema": "Watermarked PNG preview and download",
     "engine_id": "image.watermark",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["Selected file read", "User-initiated download"],
-    "resource_limits": {"inputBytes": 12582912, "maxPixels": 12000000, "maxSide": 8192},
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
@@ -2210,16 +2981,31 @@
     "category": "Images",
     "icon": "crop",
     "capability_definition": "Add uniform padding, a solid or transparent border, and rounded corners.",
-    "aliases": ["image frame", "rounded corners", "add margin"],
-    "tags": ["images"],
+    "aliases": [
+      "image frame",
+      "rounded corners",
+      "add margin"
+    ],
+    "tags": [
+      "images"
+    ],
     "input_schema": "Static PNG, JPEG or WebP, padding px, corner radius px and background color",
     "output_schema": "Framed PNG preview and download",
     "engine_id": "image.border",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["Selected file read", "User-initiated download"],
-    "resource_limits": {"inputBytes": 12582912, "maxPixels": 12000000, "maxSide": 8192},
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
@@ -2233,16 +3019,28 @@
     "category": "Design",
     "icon": "lines",
     "capability_definition": "Generate a standard ISO 15417 Code 128B barcode PNG offline.",
-    "aliases": ["barcode generator", "code128"],
-    "tags": ["design", "barcode"],
+    "aliases": [
+      "barcode generator",
+      "code128"
+    ],
+    "tags": [
+      "design",
+      "barcode"
+    ],
     "input_schema": "Printable ASCII text (1–64 chars)",
     "output_schema": "PNG barcode preview and download",
     "engine_id": "design.barcode",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["User-initiated download"],
-    "resource_limits": {"maxLength": 64},
+    "permissions": [
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "maxLength": 64
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2256,16 +3054,29 @@
     "category": "Design",
     "icon": "contrast",
     "capability_definition": "Preview and generate CSS box-shadow declarations offline.",
-    "aliases": ["drop shadow", "css shadow"],
-    "tags": ["design", "css"],
+    "aliases": [
+      "drop shadow",
+      "css shadow"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
     "input_schema": "Style, offsets X/Y, blur, spread and shadow color",
     "output_schema": "CSS box-shadow declaration",
     "engine_id": "design.boxshadow",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2279,16 +3090,30 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Escape reserved or non-ASCII characters as HTML entities and decode back.",
-    "aliases": ["escape html", "unescape html", "entities"],
-    "tags": ["developer", "web"],
+    "aliases": [
+      "escape html",
+      "unescape html",
+      "entities"
+    ],
+    "tags": [
+      "developer",
+      "web"
+    ],
     "input_schema": "Text or entity-encoded HTML and mode",
     "output_schema": "Encoded or decoded text",
     "engine_id": "dev.htmlentities",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2302,16 +3127,29 @@
     "category": "Developer",
     "icon": "braces",
     "capability_definition": "Infer a Draft 2020-12 JSON Schema from sample JSON or validate data against a schema.",
-    "aliases": ["validate json schema", "infer schema"],
-    "tags": ["developer", "data"],
+    "aliases": [
+      "validate json schema",
+      "infer schema"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
     "input_schema": "Sample JSON, mode and optional JSON Schema",
     "output_schema": "Generated JSON Schema or validation report",
     "engine_id": "dev.jsonschema",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2325,16 +3163,29 @@
     "category": "Developer",
     "icon": "code",
     "capability_definition": "Parse curl commands offline into HTTP method, URL, headers and a fetch snippet.",
-    "aliases": ["curl to fetch", "inspect curl"],
-    "tags": ["developer", "web"],
+    "aliases": [
+      "curl to fetch",
+      "inspect curl"
+    ],
+    "tags": [
+      "developer",
+      "web"
+    ],
     "input_schema": "curl command text",
     "output_schema": "Parsed HTTP request and fetch snippet",
     "engine_id": "dev.curl",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2348,16 +3199,29 @@
     "category": "Developer",
     "icon": "key",
     "capability_definition": "Convert Unix permissions between octal (755) and symbolic (rwxr-xr-x) notation.",
-    "aliases": ["file permissions", "octal permissions"],
-    "tags": ["developer", "system"],
+    "aliases": [
+      "file permissions",
+      "octal permissions"
+    ],
+    "tags": [
+      "developer",
+      "system"
+    ],
     "input_schema": "Octal or 9-character symbolic mode",
     "output_schema": "Octal, symbolic and per-role breakdown",
     "engine_id": "dev.chmod",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2371,16 +3235,29 @@
     "category": "Developer",
     "icon": "file",
     "capability_definition": "Evaluate .gitignore rules and negation patterns against a list of file paths offline.",
-    "aliases": ["gitignore matcher", "ignore rules"],
-    "tags": ["developer", "git"],
+    "aliases": [
+      "gitignore matcher",
+      "ignore rules"
+    ],
+    "tags": [
+      "developer",
+      "git"
+    ],
     "input_schema": "Gitignore rules and file paths",
     "output_schema": "Per-path ignored or kept status",
     "engine_id": "dev.gitignore",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2394,16 +3271,30 @@
     "category": "Text",
     "icon": "replace",
     "capability_definition": "Apply reversible ROT13, ROT47 or Caesar shifts to text.",
-    "aliases": ["rot13", "caesar cipher", "rot47"],
-    "tags": ["text", "codec"],
+    "aliases": [
+      "rot13",
+      "caesar cipher",
+      "rot47"
+    ],
+    "tags": [
+      "text",
+      "codec"
+    ],
     "input_schema": "Text, cipher mode and shift",
     "output_schema": "Transformed text",
     "engine_id": "codec.rot",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2417,16 +3308,29 @@
     "category": "Developer",
     "icon": "key",
     "capability_definition": "Generate deterministic RFC 4122 SHA-1 namespace UUID v5 identifiers offline.",
-    "aliases": ["deterministic uuid", "namespace uuid"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "deterministic uuid",
+      "namespace uuid"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "Name string and namespace UUID",
     "output_schema": "UUID v5 string",
     "engine_id": "security.uuidv5",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2440,16 +3344,30 @@
     "category": "Developer",
     "icon": "shield",
     "capability_definition": "Encrypt or decrypt text locally with AES-256-GCM and PBKDF2-SHA256.",
-    "aliases": ["aes encrypt", "decrypt text", "passphrase encryption"],
-    "tags": ["developer", "security"],
+    "aliases": [
+      "aes encrypt",
+      "decrypt text",
+      "passphrase encryption"
+    ],
+    "tags": [
+      "developer",
+      "security"
+    ],
     "input_schema": "Plaintext or JSON ciphertext envelope, action and passphrase",
     "output_schema": "JSON envelope or decrypted plaintext",
     "engine_id": "security.aes",
     "implementation_path": "src/batch7a.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2463,16 +3381,29 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Calculate area, perimeter, surface area and volume for 2D and 3D shapes.",
-    "aliases": ["area", "volume", "circle sphere cylinder"],
-    "tags": ["math"],
+    "aliases": [
+      "area",
+      "volume",
+      "circle sphere cylinder"
+    ],
+    "tags": [
+      "math"
+    ],
     "input_schema": "Shape and positive dimensions",
     "output_schema": "Computed geometric properties",
     "engine_id": "math.geometry",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2486,16 +3417,29 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Solve linear and quadratic equations including discriminant and complex roots.",
-    "aliases": ["quadratic formula", "roots", "algebra"],
-    "tags": ["math"],
+    "aliases": [
+      "quadratic formula",
+      "roots",
+      "algebra"
+    ],
+    "tags": [
+      "math"
+    ],
     "input_schema": "Coefficients a, b and c",
     "output_schema": "Discriminant and roots",
     "engine_id": "math.quadratic",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2509,16 +3453,29 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Convert between integers (1–3999) and canonical Roman numerals.",
-    "aliases": ["roman to number", "numeral converter"],
-    "tags": ["math", "text"],
+    "aliases": [
+      "roman to number",
+      "numeral converter"
+    ],
+    "tags": [
+      "math",
+      "text"
+    ],
     "input_schema": "Integer or Roman numeral and mode",
     "output_schema": "Roman numeral or integer",
     "engine_id": "math.roman",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2532,16 +3489,29 @@
     "category": "Math",
     "icon": "calc",
     "capability_definition": "Solve voltage, current, resistance and DC power from any two known values.",
-    "aliases": ["electrical power", "voltage current resistance"],
-    "tags": ["math", "engineering"],
+    "aliases": [
+      "electrical power",
+      "voltage current resistance"
+    ],
+    "tags": [
+      "math",
+      "engineering"
+    ],
     "input_schema": "Two positive values among V, I, R and P",
     "output_schema": "All four DC quantities",
     "engine_id": "eng.ohm",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2555,16 +3525,30 @@
     "category": "Everyday",
     "icon": "calc",
     "capability_definition": "Compute ROI, annualized CAGR or break-even unit volume and margin.",
-    "aliases": ["cagr", "break even", "return on investment"],
-    "tags": ["business", "math"],
+    "aliases": [
+      "cagr",
+      "break even",
+      "return on investment"
+    ],
+    "tags": [
+      "business",
+      "math"
+    ],
     "input_schema": "Mode and three financial inputs",
     "output_schema": "ROI/CAGR or break-even summary",
     "engine_id": "business.roi",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2578,16 +3562,29 @@
     "category": "Everyday",
     "icon": "calc",
     "capability_definition": "Convert pre-tax compensation across hourly, daily, weekly, monthly and annual rates.",
-    "aliases": ["salary calculator", "hourly to annual"],
-    "tags": ["business", "everyday"],
+    "aliases": [
+      "salary calculator",
+      "hourly to annual"
+    ],
+    "tags": [
+      "business",
+      "everyday"
+    ],
     "input_schema": "Amount, input period, hours/week and weeks/year",
     "output_schema": "Equivalent pay across periods",
     "engine_id": "business.salary",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2601,16 +3598,30 @@
     "category": "Everyday",
     "icon": "clock",
     "capability_definition": "Find the ISO 8601 week number, day of year, leap status and month calendar grid.",
-    "aliases": ["week number", "day of year", "month calendar"],
-    "tags": ["time", "everyday"],
+    "aliases": [
+      "week number",
+      "day of year",
+      "month calendar"
+    ],
+    "tags": [
+      "time",
+      "everyday"
+    ],
     "input_schema": "Date string (or blank for today)",
     "output_schema": "ISO week metadata and text calendar",
     "engine_id": "time.countdown",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2624,16 +3635,29 @@
     "category": "Web",
     "icon": "link",
     "capability_definition": "Build validated UTM campaign URLs offline without losing existing query parameters.",
-    "aliases": ["campaign builder", "utm generator"],
-    "tags": ["web", "marketing"],
+    "aliases": [
+      "campaign builder",
+      "utm generator"
+    ],
+    "tags": [
+      "web",
+      "marketing"
+    ],
     "input_schema": "Base URL and utm_source/medium/campaign/term/content",
     "output_schema": "Formatted URL with UTM parameters",
     "engine_id": "web.utm",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2647,16 +3671,30 @@
     "category": "Web",
     "icon": "globe",
     "capability_definition": "Generate escaped Open Graph and social card HTML meta tags offline.",
-    "aliases": ["og tags", "social meta", "meta card"],
-    "tags": ["web", "seo"],
+    "aliases": [
+      "og tags",
+      "social meta",
+      "meta card"
+    ],
+    "tags": [
+      "web",
+      "seo"
+    ],
     "input_schema": "og:type, title, description, URL and image URL",
     "output_schema": "HTML meta tags",
     "engine_id": "web.opengraph",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2670,16 +3708,30 @@
     "category": "Text",
     "icon": "shield",
     "capability_definition": "Mask email addresses, IPv4 addresses, bearer tokens or custom text before sharing logs.",
-    "aliases": ["mask pii", "sanitize logs", "anonymize text"],
-    "tags": ["text", "security"],
+    "aliases": [
+      "mask pii",
+      "sanitize logs",
+      "anonymize text"
+    ],
+    "tags": [
+      "text",
+      "security"
+    ],
     "input_schema": "Text, pattern preset and optional custom literal",
     "output_schema": "Redacted text and match count",
     "engine_id": "text.redact",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2693,16 +3745,28 @@
     "category": "Text",
     "icon": "case",
     "capability_definition": "Convert alphanumeric text into ICAO/NATO phonetic code words and decode back.",
-    "aliases": ["phonetic alphabet", "alfa bravo"],
-    "tags": ["text"],
+    "aliases": [
+      "phonetic alphabet",
+      "alfa bravo"
+    ],
+    "tags": [
+      "text"
+    ],
     "input_schema": "Text or NATO phonetic words and mode",
     "output_schema": "Phonetic spelling or decoded text",
     "engine_id": "text.nato",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
@@ -2716,21 +3780,914 @@
     "category": "Developer",
     "icon": "braces",
     "capability_definition": "Convert between JSON arrays and Newline-Delimited JSON (JSONL) or validate lines.",
-    "aliases": ["jsonl", "json lines", "ndjson validator"],
-    "tags": ["developer", "data"],
+    "aliases": [
+      "jsonl",
+      "json lines",
+      "ndjson validator"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
     "input_schema": "NDJSON lines or JSON array and mode",
     "output_schema": "Converted JSON or validation count",
     "engine_id": "data.ndjson",
     "implementation_path": "src/batch7b.js",
-    "platforms": ["browser"],
+    "platforms": [
+      "browser"
+    ],
     "connectivity": "offline",
-    "permissions": ["explicit clipboard copy only"],
-    "resource_limits": {"inputBytes": 262144, "outputBytes": 2097152},
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
     "source_evidence": "Original implementation",
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
     "maturity": "engine_tested",
     "limitations": "Validates per-line JSON syntax up to 256 KiB.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.filter",
+    "display_name": "Filter image",
+    "category": "Images",
+    "icon": "adjust",
+    "capability_definition": "Apply grayscale, sepia, invert, blur, or sharpen kernels to PNG, JPEG, or WebP images.",
+    "aliases": [
+      "grayscale",
+      "sepia",
+      "blur",
+      "sharpen"
+    ],
+    "tags": [
+      "images",
+      "filters"
+    ],
+    "input_schema": "image/png, image/jpeg, or image/webp plus filter preset",
+    "output_schema": "Filtered PNG copy without metadata",
+    "engine_id": "image.filter",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports static images up to 12 MiB and 12 MP.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.pixelate",
+    "display_name": "Pixelate image",
+    "category": "Images",
+    "icon": "grid",
+    "capability_definition": "Pixelate or censor an image globally or inside a fixed band with block averaging.",
+    "aliases": [
+      "censor",
+      "mosaic",
+      "blur face"
+    ],
+    "tags": [
+      "images",
+      "privacy"
+    ],
+    "input_schema": "image/png, image/jpeg, or image/webp plus block size and region",
+    "output_schema": "Pixelated PNG copy without metadata",
+    "engine_id": "image.pixelate",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports static images up to 12 MiB and 12 MP.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.ico",
+    "display_name": "Favicon ICO builder",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Package a static image into a multi-size Windows ICO favicon container.",
+    "aliases": [
+      "favicon",
+      "ico",
+      "icon"
+    ],
+    "tags": [
+      "images",
+      "web"
+    ],
+    "input_schema": "image/png, image/jpeg, or image/webp plus size preset",
+    "output_schema": "Multi-size PNG-in-ICO file",
+    "engine_id": "image.ico",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Embeds PNG frames (16, 32, 48, or 64 px) inside a standard ICO header.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.reverse",
+    "display_name": "Reverse WAV audio",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Reverse uncompressed PCM WAV audio frames cleanly in the time domain.",
+    "aliases": [
+      "reverse audio",
+      "backwards wav"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "Uncompressed PCM/float WAV up to 24 MiB",
+    "output_schema": "16-bit PCM WAV copy",
+    "engine_id": "audio.reverse",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Exports uncompressed 16-bit PCM WAV.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "audio.speed",
+    "display_name": "Audio speed and mono",
+    "category": "Audio",
+    "icon": "audio",
+    "capability_definition": "Resample WAV playback speed (0.25x to 4.00x) and optionally downmix to mono.",
+    "aliases": [
+      "tempo",
+      "resample",
+      "mono",
+      "speed"
+    ],
+    "tags": [
+      "audio"
+    ],
+    "input_schema": "WAV file, speed factor, and channel mode",
+    "output_schema": "16-bit PCM WAV copy",
+    "engine_id": "audio.speed",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "local file selection only"
+    ],
+    "resource_limits": {
+      "maxInputBytes": 25165824
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses linear interpolation; changes duration and pitch proportionally.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.palette",
+    "display_name": "Color palette generator",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Generate complementary, analogous, triadic, split, tetradic, or monochrome palettes with contrast scores.",
+    "aliases": [
+      "harmony",
+      "swatches",
+      "theme colors"
+    ],
+    "tags": [
+      "design",
+      "accessibility"
+    ],
+    "input_schema": "Base CSS color and harmony mode",
+    "output_schema": "Swatches, WCAG ratios, and CSS custom properties",
+    "engine_id": "design.palette",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Evaluates swatches against #ffffff and #172640.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.aspect",
+    "display_name": "Aspect ratio calculator",
+    "category": "Design",
+    "icon": "crop",
+    "capability_definition": "Compute simplified screen ratios, pixel totals, presets, and proportionally scaled dimensions.",
+    "aliases": [
+      "resolution",
+      "ratio",
+      "resize calc"
+    ],
+    "tags": [
+      "design"
+    ],
+    "input_schema": "Width, height, and optional target width or height",
+    "output_schema": "Exact ratio, preset match, and scaled sizes",
+    "engine_id": "design.aspect",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Accepts positive integers up to 1,000,000 px.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.glass",
+    "display_name": "Glassmorphism CSS",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Generate frosted backdrop-filter CSS tokens with configurable tint, blur, and border opacity.",
+    "aliases": [
+      "glass",
+      "backdrop-filter",
+      "blur css"
+    ],
+    "tags": [
+      "design",
+      "css"
+    ],
+    "input_schema": "Tint color, opacity, blur px, and border opacity",
+    "output_schema": "CSS declarations and contrast guidance",
+    "engine_id": "design.glass",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Generates backdrop-filter with -webkit-backdrop-filter prefix.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.pbkdf2",
+    "display_name": "PBKDF2 key derivation",
+    "category": "Developer",
+    "icon": "key",
+    "capability_definition": "Derive cryptographic keys offline using WebCrypto PBKDF2-HMAC-SHA256 or SHA-512.",
+    "aliases": [
+      "key derivation",
+      "kdf",
+      "salt"
+    ],
+    "tags": [
+      "security",
+      "crypto"
+    ],
+    "input_schema": "Password, salt, iterations, and key bit length",
+    "output_schema": "Derived key in hex and Base64",
+    "engine_id": "security.pbkdf2",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports 1,000 to 1,000,000 iterations and 128/256/512-bit output.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.ecdsa",
+    "display_name": "ECDSA P-256 keys and sign",
+    "category": "Developer",
+    "icon": "shield",
+    "capability_definition": "Generate ECDSA P-256 JWK keypairs and sign or verify UTF-8 text offline.",
+    "aliases": [
+      "ecdsa",
+      "p-256",
+      "digital signature"
+    ],
+    "tags": [
+      "security",
+      "crypto"
+    ],
+    "input_schema": "Action, message text, JWK key, and signature",
+    "output_schema": "JWK keypair, base64url signature, or verify result",
+    "engine_id": "security.ecdsa",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses WebCrypto P-256 / SHA-256 IEEE P1363 signatures.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.base32",
+    "display_name": "Base32 and Base32hex",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode and decode UTF-8 text using canonical RFC 4648 Base32 or Base32hex.",
+    "aliases": [
+      "base32",
+      "rfc 4648",
+      "base32hex"
+    ],
+    "tags": [
+      "developer",
+      "codec"
+    ],
+    "input_schema": "Text or padded Base32 string and mode",
+    "output_schema": "Encoded Base32 or decoded UTF-8 text",
+    "engine_id": "codec.base32",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Enforces RFC 4648 canonical padding and zero trailing bits.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.punycode",
+    "display_name": "Punycode (IDNA)",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Convert internationalized domain labels between Unicode and ASCII xn-- Punycode.",
+    "aliases": [
+      "idna",
+      "xn--",
+      "international domain"
+    ],
+    "tags": [
+      "web",
+      "networking"
+    ],
+    "input_schema": "Domain name or label and direction",
+    "output_schema": "Converted Punycode or Unicode domain",
+    "engine_id": "codec.punycode",
+    "implementation_path": "src/batch8a.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Implements RFC 3492 bootstring per dot-separated label.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.graphql",
+    "display_name": "GraphQL format and minify",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Format or minify GraphQL queries and SDL schemas while preserving strings and comments.",
+    "aliases": [
+      "graphql",
+      "gql",
+      "sdl"
+    ],
+    "tags": [
+      "developer",
+      "formatting"
+    ],
+    "input_schema": "GraphQL query or schema and mode",
+    "output_schema": "Formatted or minified GraphQL",
+    "engine_id": "dev.graphql",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Tokenizes GraphQL syntax without network introspection.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.diffjson",
+    "display_name": "Structural JSON diff",
+    "category": "Developer",
+    "icon": "diff",
+    "capability_definition": "Compare two JSON documents by key path and array index to list added, removed, and changed values.",
+    "aliases": [
+      "json diff",
+      "compare json",
+      "object diff"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "Original JSON A and modified JSON B",
+    "output_schema": "Summary and path-level diff list",
+    "engine_id": "dev.diffjson",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Limits output display to 500 differences.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.envdiff",
+    "display_name": "Compare .env files",
+    "category": "Developer",
+    "icon": "diff",
+    "capability_definition": "Compare environment variable files by key and optionally mask secret values.",
+    "aliases": [
+      "dotenv diff",
+      "env compare",
+      "config diff"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "Original .env A, modified .env B, and mask option",
+    "output_schema": "Key-level diff report",
+    "engine_id": "dev.envdiff",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Parses KEY=VALUE and export KEY=VALUE lines.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "dev.useragent",
+    "display_name": "User-Agent parser",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Inspect HTTP User-Agent strings offline for browser, engine, OS, device class, and crawler hints.",
+    "aliases": [
+      "ua parser",
+      "browser string",
+      "bot check"
+    ],
+    "tags": [
+      "web",
+      "developer"
+    ],
+    "input_schema": "HTTP User-Agent string",
+    "output_schema": "Parsed client, engine, OS, architecture, and bot flag",
+    "engine_id": "dev.useragent",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Heuristic matching on standard desktop, mobile, and CLI agents.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.spf",
+    "display_name": "SPF and DMARC inspector",
+    "category": "Web",
+    "icon": "shield",
+    "capability_definition": "Audit DNS TXT SPF (v=spf1) lookup budgets and DMARC (v=DMARC1) alignment policies.",
+    "aliases": [
+      "spf",
+      "dmarc",
+      "email dns"
+    ],
+    "tags": [
+      "web",
+      "security"
+    ],
+    "input_schema": "SPF or DMARC DNS TXT record",
+    "output_schema": "Mechanism breakdown, lookup count, and warnings",
+    "engine_id": "web.spf",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Evaluates TXT syntax only; does not query external DNS.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.cookies",
+    "display_name": "HTTP Cookie inspector",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Parse HTTP Cookie / Set-Cookie headers for security attributes or build hardened Set-Cookie headers.",
+    "aliases": [
+      "set-cookie",
+      "cookie security",
+      "samesite"
+    ],
+    "tags": [
+      "web",
+      "security"
+    ],
+    "input_schema": "Header string or cookie parameters and mode",
+    "output_schema": "Attribute breakdown, security notes, or Set-Cookie header",
+    "engine_id": "web.cookies",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Checks Secure, HttpOnly, SameSite, and __Host- rules.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.combinatorics",
+    "display_name": "Combinatorics and factorial",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Compute exact BigInt factorials, permutations (nPr), combinations (nCr), Fibonacci, and Catalan numbers.",
+    "aliases": [
+      "factorial",
+      "ncr",
+      "npr",
+      "binomial"
+    ],
+    "tags": [
+      "math"
+    ],
+    "input_schema": "Integers n and r (0 <= r <= n <= 500)",
+    "output_schema": "Exact integer results",
+    "engine_id": "math.combinatorics",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Caps n at 500 (Catalan up to n = 200).",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.regression",
+    "display_name": "Linear regression",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Fit ordinary least-squares linear regression (y = mx + b) with Pearson r, R^2, and RMSE.",
+    "aliases": [
+      "least squares",
+      "trendline",
+      "correlation"
+    ],
+    "tags": [
+      "math",
+      "statistics"
+    ],
+    "input_schema": "Lines of x,y coordinate pairs and optional predictX",
+    "output_schema": "Equation, correlation metrics, RMSE, and prediction",
+    "engine_id": "math.regression",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Requires at least 2 points up to 10,000 rows.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "math.fraction",
+    "display_name": "Fraction arithmetic and simplify",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Simplify fractions, convert decimals to exact reduced fractions, or evaluate a/b + c/d expressions.",
+    "aliases": [
+      "rational",
+      "simplify fraction",
+      "decimal to fraction"
+    ],
+    "tags": [
+      "math"
+    ],
+    "input_schema": "Decimal, fraction, or binary arithmetic expression",
+    "output_schema": "Reduced fraction, mixed number, decimal, and percentage",
+    "engine_id": "math.fraction",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Supports exact BigInt rational arithmetic (+, -, *).",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "eng.bandwidth",
+    "display_name": "Transfer time and bandwidth",
+    "category": "Math",
+    "icon": "calc",
+    "capability_definition": "Estimate file transfer duration across data size units, link speed units, and protocol overhead.",
+    "aliases": [
+      "download time",
+      "throughput",
+      "mbps to mb/s"
+    ],
+    "tags": [
+      "math",
+      "networking"
+    ],
+    "input_schema": "Data size, size unit, link speed, unit, and overhead %",
+    "output_schema": "Normalized speeds and total HH:MM:SS ETA",
+    "engine_id": "eng.bandwidth",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses ideal steady-state throughput minus overhead percentage.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.readability",
+    "display_name": "Readability and reading time",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Estimate Flesch Reading Ease, Flesch-Kincaid Grade, ARI, Gunning Fog, and reading duration.",
+    "aliases": [
+      "flesch",
+      "reading time",
+      "grade level"
+    ],
+    "tags": [
+      "text",
+      "writing"
+    ],
+    "input_schema": "Prose text and reading speed (WPM)",
+    "output_schema": "Sentence, syllable, readability indices, and reading time",
+    "engine_id": "text.readability",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses English heuristic vowel-group syllable estimation.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.frequency",
+    "display_name": "Token frequency and entropy",
+    "category": "Text",
+    "icon": "sort",
+    "capability_definition": "Rank words, graphemes, lines, or bigrams by frequency and compute Shannon entropy.",
+    "aliases": [
+      "word frequency",
+      "histogram",
+      "entropy"
+    ],
+    "tags": [
+      "text",
+      "statistics"
+    ],
+    "input_schema": "Text input and token mode",
+    "output_schema": "Ranked counts, percentages, and Shannon entropy",
+    "engine_id": "text.frequency",
+    "implementation_path": "src/batch8b.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Displays top 30 items sorted by descending frequency.",
     "last_verified": "2026-12-16"
   }
 ]

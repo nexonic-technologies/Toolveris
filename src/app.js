@@ -95,7 +95,21 @@ const modes = {
   'web.opengraph':['website','article','product'],
   'text.redact':['All standard patterns','Emails','IPv4 addresses','Bearer / tokens'],
   'text.nato':['Encode','Decode'],
-  'data.ndjson':['NDJSON to JSON array','JSON array to NDJSON','Validate lines']
+  'data.ndjson':['NDJSON to JSON array','JSON array to NDJSON','Validate lines'],
+  'image.filter':['Grayscale','Sepia','Invert','Blur (Box 3x3)','Sharpen'],
+  'image.pixelate':['Full image','Center 50%','Top strip','Bottom strip'],
+  'image.ico':['Standard (16, 32, 48 px)','Single 32 px','Desktop suite (16, 32, 48, 64 px)'],
+  'audio.speed':['Keep channels','Mix to mono'],
+  'design.palette':['Complementary','Analogous','Triadic','Split-complementary','Tetradic','Monochromatic'],
+  'security.pbkdf2':['SHA-256','SHA-512'],
+  'security.ecdsa':['Generate keypair','Sign text','Verify signature'],
+  'codec.base32':['Encode (RFC 4648)','Decode (RFC 4648)','Base32hex Encode','Base32hex Decode'],
+  'codec.punycode':['Unicode to Punycode (IDNA)','Punycode to Unicode'],
+  'dev.graphql':['Format','Minify'],
+  'dev.envdiff':['Show values','Mask values'],
+  'web.cookies':['Parse Set-Cookie / Cookie header','Build Set-Cookie header'],
+  'eng.bandwidth':['Mbps (megabits/s)','Gbps (gigabits/s)','Kbps (kilobits/s)','MB/s (megabytes/s)','MiB/s (mebibytes/s)'],
+  'text.frequency':['Words','Characters','Lines','Bigrams']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -178,7 +192,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -186,7 +200,10 @@ function edit(tool) {
     'math.prime':['Integer A','Integer B (optional for GCD/LCM)'],
     'math.matrix':['Matrix A','Matrix B (for A × B)'],
     'dev.jsonschema':['JSON data','JSON Schema (for validation)'],
-    'dev.gitignore':['.gitignore rules','File paths (one per line)']
+    'dev.gitignore':['.gitignore rules','File paths (one per line)'],
+    'security.ecdsa':['Message text','P-256 JWK key (for sign / verify)'],
+    'dev.diffjson':['Original JSON (A)','Modified JSON (B)'],
+    'dev.envdiff':['Original .env (A)','Modified .env (B)']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -208,16 +225,17 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || id === 'image.watermark' || id === 'image.border';
-  const audioFileTool = id === 'audio.inspect' || id === 'audio.trim' || id === 'audio.waveform';
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
-  const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim' || id === 'audio.tone' || id === 'audio.waveform';
+  const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim' || id === 'audio.tone' || id === 'audio.waveform' || id === 'audio.reverse' || id === 'audio.speed';
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
-    id === 'design.boxshadow' || id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
-    id === 'security.totp' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
-    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'eng.ohm' ||
-    id === 'business.roi' || id === 'business.salary' || id === 'web.opengraph';
+    id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' ||
+    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
+    id === 'security.totp' || id === 'security.pbkdf2' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
+    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' ||
+    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'web.opengraph';
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
@@ -268,9 +286,53 @@ function edit(tool) {
     'math.matrix':'Operation','math.percent':'Mode','time.duration':'Mode',
     'image.watermark':'Position','image.border':'Background','design.boxshadow':'Style',
     'security.uuidv5':'Namespace','security.aes':'Action','math.geometry':'Shape',
-    'business.roi':'Calculation','business.salary':'Input period','web.opengraph':'og:type'
+    'business.roi':'Calculation','business.salary':'Input period','web.opengraph':'og:type',
+    'image.filter':'Filter','image.pixelate':'Region','image.ico':'Icon sizes',
+    'audio.speed':'Channels','design.palette':'Harmony','security.pbkdf2':'Hash',
+    'security.ecdsa':'Action','codec.punycode':'Direction','dev.envdiff':'Secret display',
+    'web.cookies':'Action','eng.bandwidth':'Speed unit','text.frequency':'Token unit'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.filter') field('amount','Intensity (%)','number','100');
+  if (id === 'image.pixelate') field('blockSize','Block size (px)','number','12');
+  if (id === 'audio.speed') field('speed','Speed factor (0.25–4.0)','number','1.25');
+  if (id === 'design.aspect') {
+    field('width','Width (px)','number','1920');
+    field('height','Height (px)','number','1080');
+    field('targetWidth','Scale to width (optional)','number','0');
+    field('targetHeight','Scale to height (optional)','number','0');
+  }
+  if (id === 'design.glass') {
+    field('tintColor','Tint color','color','#ffffff');
+    field('opacity','Surface opacity (%)','number','72');
+    field('blur','Backdrop blur (px)','number','14');
+    field('borderOpacity','Border opacity (%)','number','35');
+  }
+  if (id === 'security.pbkdf2') {
+    field('password','Password (not saved)','password','');
+    field('salt','Salt','text','toolveris-salt');
+    field('iterations','Iterations','number','210000');
+    field('bits','Key bits','select',['256','128','512']);
+  }
+  if (id === 'security.ecdsa') field('signature','Base64url signature (verify)','text','');
+  if (id === 'web.cookies') {
+    field('cookieName','Cookie name (build)','text','session');
+    field('path','Path (build)','text','/');
+    field('maxAge','Max-Age s (build)','text','3600');
+    field('sameSite','SameSite (build)','select',['Lax','Strict','None','None (omit)']);
+  }
+  if (id === 'math.combinatorics') {
+    field('n','n (0–500)','number','10');
+    field('r','r (0–n)','number','3');
+  }
+  if (id === 'math.regression') field('predictX','Predict y for x (optional)','number','');
+  if (id === 'eng.bandwidth') {
+    field('size','File / data size','number','10');
+    field('sizeUnit','Size unit','select',['GB (decimal 10^9)','GiB (binary 2^30)','MB (10^6 B)','MiB (2^20 B)','TB (10^12 B)']);
+    field('rate','Transfer speed','number','100');
+    field('overhead','Protocol overhead (%)','number','5');
+  }
+  if (id === 'text.readability') field('wpm','Reading speed (WPM)','number','200');
   if (id === 'image.watermark') {
     field('text','Watermark text','text','Toolveris');
     field('fontSize','Font size (px)','number','32');

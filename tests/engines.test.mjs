@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {engines, fitImage, inspectImageBytes, processTool as run} from '../src/engines.js';
+import {engines, fitImage, inspectImageBytes, processTool as run, b8a, audio} from '../src/engines.js';
 import media from '../src/media.js';
 
 function pngChunk(type, payload) {
@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 104);
+  assert.equal(registry.length, 128);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -633,4 +633,88 @@ test('batch 7b: geometry, quadratic, roman, ohm, roi, salary, calendar, utm, ope
   const nd = await run('data.ndjson', '{"a":1}\n{"a":2}', {mode: 'NDJSON to JSON array'});
   assert.deepEqual(JSON.parse(nd), [{a: 1}, {a: 2}]);
   assert.equal(await run('data.ndjson', nd, {mode: 'JSON array to NDJSON'}), '{"a":1}\n{"a":2}');
+});
+
+test('batch 8a: ico container, wav reverse/speed, palette, aspect, glass, pbkdf2, ecdsa, base32 and punycode', async () => {
+  const ico = b8a.buildIcoBytes([{size: 16, bytes: new Uint8Array([1, 2, 3])}, {size: 32, bytes: new Uint8Array([4, 5])}]);
+  assert.equal(ico[0], 0);
+  assert.equal(ico[2], 1);
+  assert.equal(ico[4], 2);
+  assert.equal(ico[6], 16);
+  assert.equal(ico[22], 32);
+
+  const wavBlob = audio.encodeWav16(new Float32Array([0.1, -0.1, 0.4, -0.4, 0.8, -0.8]), 2, 8000);
+  const wavFile = new File([wavBlob], 'stereo.wav', {type: 'audio/wav'});
+  const rev = await run('audio.reverse', wavFile);
+  assert.ok(rev.blob.size > 44);
+  const revParsed = audio.parseWavBytes(new Uint8Array(await rev.blob.arrayBuffer()));
+  assert.ok(revParsed.samples[0] > 0.7 && revParsed.samples[1] < -0.7);
+
+  const monoSlow = await run('audio.speed', wavFile, {speed: 0.5, mode: 'Mix to mono'});
+  const slowParsed = audio.parseWavBytes(new Uint8Array(await monoSlow.blob.arrayBuffer()));
+  assert.equal(slowParsed.channels, 1);
+  assert.equal(slowParsed.frames, 6);
+
+  assert.match(await run('design.palette', '#315bdd', {mode: 'Triadic'}), /#315bdd/);
+  assert.match(await run('design.aspect', '', {width: 1920, height: 1080, targetWidth: 1280}), /16:9[\s\S]*1280 × 720 px/);
+  assert.match(await run('design.glass', '', {tintColor: '#ffffff', opacity: 70, blur: 12, borderOpacity: 30}), /backdrop-filter: blur\(12px\)/);
+
+  const dk = await run('security.pbkdf2', 'secret', {mode: 'SHA-256', salt: 's1', iterations: 1000, bits: 256});
+  assert.match(dk, /Length: 256 bits \(32 bytes\)/);
+  assert.match(dk, /Hex: [0-9a-f]{64}/);
+
+  const kpJson = await run('security.ecdsa', '', {mode: 'Generate keypair'});
+  const kp = JSON.parse(kpJson);
+  assert.equal(kp.curve, 'P-256');
+  const sigOut = await run('security.ecdsa', 'Verify Toolveris', {mode: 'Sign text', other: JSON.stringify(kp.privateJwk)});
+  const sigB64u = sigOut.match(/Signature \(base64url\): ([A-Za-z0-9_-]+)/)[1];
+  assert.match(await run('security.ecdsa', 'Verify Toolveris', {mode: 'Verify signature', other: JSON.stringify(kp.publicJwk), signature: sigB64u}), /Valid signature/);
+  assert.match(await run('security.ecdsa', 'Tampered', {mode: 'Verify signature', other: JSON.stringify(kp.publicJwk), signature: sigB64u}), /Invalid signature/);
+
+  assert.equal(await run('codec.base32', 'foobar', {mode: 'Encode (RFC 4648)'}), 'MZXW6YTBOI======');
+  assert.equal(await run('codec.base32', 'MZXW6YTBOI======', {mode: 'Decode (RFC 4648)'}), 'foobar');
+  await assert.rejects(run('codec.base32', 'MZXW6YTBOJ======', {mode: 'Decode (RFC 4648)'}), /trailing/);
+
+  assert.equal(await run('codec.punycode', 'münchen.de', {mode: 'Unicode to Punycode (IDNA)'}), 'xn--mnchen-3ya.de');
+  assert.equal(await run('codec.punycode', 'xn--mnchen-3ya.de', {mode: 'Punycode to Unicode'}), 'münchen.de');
+});
+
+test('batch 8b: graphql, diffjson, envdiff, useragent, spf, cookies, combinatorics, regression, fraction, bandwidth, readability and frequency', async () => {
+  const gql = await run('dev.graphql', 'query Get($id:ID!){user(id:$id){name email}}', {mode: 'Format'});
+  assert.match(gql, /query Get\(\$id: ID!\) \{[\s\S]*name[\s\S]*email/);
+  assert.equal(await run('dev.graphql', gql, {mode: 'Minify'}), 'query Get($id:ID!){user(id:$id){name email}}');
+
+  const jdiff = await run('dev.diffjson', '{"a":1,"b":[1,2]}', {other: '{"a":2,"b":[1,2,3],"c":true}'});
+  assert.match(jdiff, /\+ \$\.c: true/);
+  assert.match(jdiff, /~ \$\.a: 1 → 2/);
+  assert.match(jdiff, /\+ \$\.b\[2\]: 3/);
+
+  const ediff = await run('dev.envdiff', 'A=1\nSECRET=abc', {other: 'A=1\nSECRET=xyz\nB=2', mode: 'Mask values'});
+  assert.match(ediff, /Added: 1/);
+  assert.match(ediff, /~ SECRET: \[redacted:3 chars\] → \[redacted:3 chars\]/);
+
+  const ua = await run('dev.useragent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36');
+  assert.match(ua, /Chrome 120\.0\.0\.0[\s\S]*Blink[\s\S]*macOS 10\.15\.7[\s\S]*Desktop/);
+
+  const spf = await run('web.spf', 'v=spf1 include:_spf.example.com mx a +all');
+  assert.match(spf, /DNS lookups: 3 \/ 10 max/);
+  assert.match(spf, /WARN: \+all/);
+  assert.match(await run('web.spf', 'v=DMARC1; p=reject; adkim=s;'), /Strong \(reject\)/);
+
+  assert.match(await run('web.cookies', '__Host-sid=abc; Secure; Path=/; HttpOnly; SameSite=Strict'), /Security flags look healthy/);
+  assert.match(await run('web.cookies', 'tok123', {mode: 'Build Set-Cookie header', cookieName: 'sid', path: '/', maxAge: '600', sameSite: 'Lax'}), /Set-Cookie: sid=tok123; Path=\/; Max-Age=600; SameSite=Lax; Secure; HttpOnly/);
+
+  assert.match(await run('math.combinatorics', '', {n: 10, r: 3}), /Combinations nCr = 120[\s\S]*Fibonacci F\(10\) = 55/);
+
+  const reg = await run('math.regression', '1,2\n2,4\n3,6', {predictX: 5});
+  assert.match(reg, /R² \(coefficient of determination\): 1\.000000/);
+  assert.match(reg, /Predicted y at x = 5: 10\.000000/);
+
+  assert.match(await run('math.fraction', '3/4 + 5/6'), /Simplified fraction: 19\/12[\s\S]*Mixed number: 1 7\/12/);
+  assert.match(await run('math.fraction', '0.375'), /Simplified fraction: 3\/8/);
+
+  assert.match(await run('eng.bandwidth', '', {size: 1, sizeUnit: 'GB (decimal 10^9)', rate: 100, mode: 'Mbps (megabits/s)', overhead: 0}), /80\.00 s total/);
+
+  assert.match(await run('text.readability', 'The cat sat on the mat. The dog ran fast.', {wpm: 200}), /Words: 10 · Sentences: 2/);
+  assert.match(await run('text.frequency', 'red blue red green red', {mode: 'Words'}), /3 \( 60\.0%\)  red/);
 });
