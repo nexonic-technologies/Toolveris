@@ -501,6 +501,6 @@ const media = (() => {
   for (const id of ['image.resize', 'image.crop', 'image.transform', 'image.convert',
     'image.adjust', 'image.palette', 'image.compress', 'image.metadata'])
     handlers[id] = (file, o) => image(id, file, o);
-  return {handlers, fitImage, inspectImageBytes, parseExifOrientation, crc32};
+  return {handlers, fitImage, inspectImageBytes, parseExifOrientation, crc32, decode, surface, encode};
 })();
 if (typeof module !== 'undefined') module.exports = media;

@@ -41,6 +41,8 @@ const audio = typeof module !== 'undefined' ? require('./audio.js') : audioTools
 const b5 = typeof module !== 'undefined' ? require('./batch5.js') : batch5;
 const b6a = typeof module !== 'undefined' ? require('./batch6a.js') : batch6a;
 const b6b = typeof module !== 'undefined' ? require('./batch6b.js') : batch6b;
+const b7a = typeof module !== 'undefined' ? require('./batch7a.js') : batch7a;
+const b7b = typeof module !== 'undefined' ? require('./batch7b.js') : batch7b;
 const {fitImage, inspectImageBytes} = library;
 const engines = {
   ...library.handlers,
@@ -50,6 +52,8 @@ const engines = {
   ...b5.handlers,
   ...b6a.handlers,
   ...b6b.handlers,
+  ...b7a.handlers,
+  ...b7b.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -97,7 +101,8 @@ async function processTool(id, s, options = {}) {
   if (!Object.hasOwn(engines, id)) throw Error('Unknown tool.');
   if (Object.hasOwn(library.handlers, id) || Object.hasOwn(extra.handlers, id) ||
       Object.hasOwn(audio.handlers, id) || id === 'audio.waveform' || id === 'audio.tone' ||
-      id === 'security.sri' || ['design.svg', 'web.sitemap', 'web.jsonld', 'dev.xml'].includes(id))
+      id === 'image.watermark' || id === 'image.border' || id === 'security.sri' ||
+      ['design.svg', 'web.sitemap', 'web.jsonld', 'dev.xml'].includes(id))
     return engines[id](s, options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
   const output = await engines[id](s, options);
@@ -105,4 +110,4 @@ async function processTool(id, s, options = {}) {
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra, util, audio, b6a, b6b, b7a, b7b};
