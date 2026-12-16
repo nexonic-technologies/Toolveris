@@ -171,7 +171,21 @@ const modes = {
   'eng.resistor':['4-band color code → Ω','Series & Parallel network'],
   'time.iso_interval':['Parse ISO 8601 duration','Build ISO 8601 duration'],
   'text.doccomment':['JSDoc /** ... */','CSS / C /* ... */','Line // ...','Python / Shell #','SQL --','HTML <!-- ... -->'],
-  'text.grep':['Keep matches (contains)','Invert (exclude matches)','Match regex','Invert regex']
+  'text.grep':['Keep matches (contains)','Invert (exclude matches)','Match regex','Invert regex'],
+  'image.edges':['Sobel edges','Emboss (3x3)'],
+  'audio.filter':['Low-pass filter','High-pass filter'],
+  'audio.sweep':['Logarithmic chirp','Linear chirp'],
+  'design.filters':['filter','backdrop-filter'],
+  'design.clippath':['Hexagon','Octagon','Triangle','Chevron right','Chamfer card','Inset rounded'],
+  'codec.uuencode':['UUencode','UUdecode'],
+  'data.csvfilter':['Contains','Equals','Greater than (>)','Less than (<)'],
+  'data.xmljson':['XML to JSON','JSON to XML'],
+  'web.cachecontrol':['Inspect Cache-Control','Build Cache-Control header'],
+  'web.viewport':['Audit viewport meta','Generate accessible viewport meta'],
+  'eng.kinematics':['SUVAT 1D motion (u, a, t)','Projectile trajectory (v, angle)'],
+  'everyday.pace':['5K','10K','1 mile','Half marathon (21.0975 km)','Marathon (42.195 km)','Custom km'],
+  'text.titlecase':['Title Case (AP / Chicago)','Sentence case'],
+  'text.cut':['Comma (,)','Tab','Whitespace','Colon (:)','Pipe (|)']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -254,7 +268,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex','dev.semver_range','text.template','math.sets','text.similarity','dev.uritemplate','dev.jsonmerge','math.vector'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -271,7 +285,10 @@ function edit(tool) {
     'dev.semver_range':['Versions (one per line or comma)','SemVer range (e.g. ^1.2.0 || >=2.0.0)'],
     'text.template':['Template ({{var|default}})','JSON variables object'],
     'math.sets':['Set A (one item per line or comma)','Set B (one item per line or comma)'],
-    'text.similarity':['String A','String B']
+    'text.similarity':['String A','String B'],
+    'dev.uritemplate':['RFC 6570 URI template','JSON variables object'],
+    'dev.jsonmerge':['Target JSON (A)','JSON Merge Patch (B)'],
+    'math.vector':['Vector A (x, y, z)','Vector B (x, y, z)']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -293,18 +310,19 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay'].includes(id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
-  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay'].includes(id);
+  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
     id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' || id === 'design.radius' || id === 'design.spacing' ||
+    id === 'design.filters' || id === 'design.clippath' || id === 'design.focusring' ||
     id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
     id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
     id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' || id === 'math.bitwise' || id === 'math.interpolate' || id === 'math.distribution' ||
-    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
+    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'eng.kinematics' || id === 'everyday.pace' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'business.prorate' || id === 'web.opengraph';
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
@@ -378,9 +396,68 @@ function edit(tool) {
     'dev.systemd':'Action','security.otpuri':'Action','codec.netstring':'Action','dev.tsconfig':'Action / preset',
     'data.transpose':'Delimiter','data.jsondedup':'Duplicate rule','web.securitytxt':'Action',
     'web.preload':'Resource hint rel','math.distribution':'Distribution','eng.resistor':'Calculation',
-    'time.iso_interval':'Action','text.doccomment':'Comment style','text.grep':'Match rule'
+    'time.iso_interval':'Action','text.doccomment':'Comment style','text.grep':'Match rule',
+    'image.edges':'Edge kernel','audio.filter':'Filter type','audio.sweep':'Sweep curve',
+    'design.filters':'CSS property','design.clippath':'Polygon shape','codec.uuencode':'Action',
+    'data.csvfilter':'Filter rule','data.xmljson':'Direction','web.cachecontrol':'Action',
+    'web.viewport':'Action','eng.kinematics':'Physics model','everyday.pace':'Distance preset',
+    'text.titlecase':'Casing rule','text.cut':'Delimiter'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.edges') field('strength','Edge strength (0.2–10)','number','1.5');
+  if (id === 'image.split') {
+    field('cols','Columns (1–8)','number','2');
+    field('rows','Rows (1–8)','number','2');
+  }
+  if (id === 'audio.filter') field('cutoffHz','Cutoff frequency (Hz)','number','1200');
+  if (id === 'audio.sweep') {
+    field('startHz','Start frequency (Hz)','number','100');
+    field('endHz','End frequency (Hz)','number','4000');
+    field('duration','Duration (s)','number','2');
+  }
+  if (id === 'design.filters') {
+    field('blur','Blur (px)','number','4');
+    field('brightness','Brightness (%)','number','100');
+    field('contrast','Contrast (%)','number','100');
+    field('saturate','Saturate (%)','number','100');
+    field('grayscale','Grayscale (%)','number','0');
+    field('hueRotate','Hue rotate (deg)','number','0');
+  }
+  if (id === 'design.focusring') {
+    field('ringColor','Outline color','color','#315bdd');
+    field('haloColor','Offset halo color','color','#ffffff');
+    field('widthPx','Outline width (px)','number','3');
+    field('offsetPx','Outline offset (px)','number','2');
+  }
+  if (id === 'data.csvfilter') {
+    field('col','Column (# or name)','text','1');
+    field('val','Match value','text','');
+    field('sortDir','Sort rows','select',['Original order','Ascending','Descending']);
+  }
+  if (id === 'dev.regexreplace') {
+    field('pattern','Regex pattern','text','');
+    field('replacement','Replacement ($1, $2)','text','');
+    field('flags','Flags (gimsuy)','text','g');
+  }
+  if (id === 'web.cachecontrol') {
+    field('visibility','Visibility (build)','select',['public','private','no-store']);
+    field('maxAge','max-age seconds (build)','number','3600');
+    field('sMaxAge','s-maxage seconds (CDN)','number','0');
+    field('immutable','immutable (build)','select',['No','Yes']);
+  }
+  if (id === 'eng.kinematics') {
+    field('u','Initial speed u (m/s)','number','0');
+    field('a','Acceleration / gravity (m/s²)','number','9.80665');
+    field('t','Time t (s, 1D mode)','number','3');
+    field('angleDeg','Launch angle (°, projectile)','number','45');
+  }
+  if (id === 'everyday.pace') {
+    field('customKm','Custom distance (km)','number','5');
+    field('hours','Hours','number','0');
+    field('minutes','Minutes','number','25');
+    field('seconds','Seconds','number','0');
+  }
+  if (id === 'text.cut') field('fieldNum','Field number (1-based)','number','1');
   if (id === 'image.noise') field('intensity','Grain intensity (1–80)','number','18');
   if (id === 'image.vignette') {
     field('strength','Edge darkening (%)','number','60');

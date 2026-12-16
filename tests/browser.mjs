@@ -45,7 +45,7 @@ const waitForFile = async path => {
   assert.ok(existsSync(path), 'Missing download: ' + path);
   return readFileSync(path);
 };
-const timeout = setTimeout(() => child.kill(), 90000);
+const timeout = setTimeout(() => child.kill(), 120000);
 try {
   const {targetId} = await send('Target.createTarget',{url:'about:blank'});
   ({sessionId} = await send('Target.attachToTarget',{targetId,flatten:true}));
@@ -59,40 +59,47 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 224')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),224);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),248);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,187);
+    assert.equal(check1,207);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 224')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 224')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 224')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
     assert.equal(check4,9);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra3'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 224')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check5 = await evaluate('('+smokeExtra3.toString()+')()');
     assert.equal(check5,8);
+    await send('Page.navigate',{url:url+'?width='+width+'&phase=extra4'});
+    for (let n=0;n<100;n++) {
+      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 248')) break;
+      await new Promise(done => setTimeout(done,50));
+    }
+    const check6 = await evaluate('('+smokeExtra4.toString()+')()');
+    assert.equal(check6,4);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -159,11 +166,14 @@ try {
     const spdWav = await waitForFile(resolve(folder,'resampled.wav'));
     assert.equal(spdWav.toString('ascii',0,4),'RIFF');
     assert.equal(spdWav.toString('ascii',8,12),'WAVE');
-    for (const pngName of ['diff.png','stitched.png','histogram.png','spritesheet.png','posterized.png','tilted.png','duotone.png','noisy.png','vignette.png']) {
+    for (const pngName of ['diff.png','stitched.png','histogram.png','spritesheet.png','posterized.png','tilted.png','duotone.png','noisy.png','vignette.png','edges.png']) {
       const p = await waitForFile(resolve(folder,pngName));
       assert.equal(p.readUInt32BE(0),0x89504e47);
     }
-    for (const wavName of ['joined.wav','trimmed-silence.wav','gain.wav','normalized.wav','dithered.wav','dtmf.wav','bitcrushed.wav','delayed.wav']) {
+    const tileZip = await waitForFile(resolve(folder,'tiles.zip'));
+    assert.equal(tileZip.readUInt32LE(0),0x04034b50);
+    assert.match(await processTool('archive.inspect', new File([tileZip], 'tiles.zip')), /tile-r1-c1\.png .* CRC OK/);
+    for (const wavName of ['joined.wav','trimmed-silence.wav','gain.wav','normalized.wav','dithered.wav','dtmf.wav','bitcrushed.wav','delayed.wav','eq-filtered.wav','sweep.wav']) {
       const w = await waitForFile(resolve(folder,wavName));
       assert.equal(w.toString('ascii',0,4),'RIFF');
       assert.equal(w.toString('ascii',8,12),'WAVE');
@@ -403,7 +413,27 @@ async function smoke() {
     ['Resistor color code & network','brown black red gold','1000 Ω'],
     ['ISO 8601 duration (PnDTnH)','P1DT2H','93,600 s'],
     ['Wrap prose to code docblock','Hello world','* Hello world'],
-    ['Filter lines (offline grep)','ok\nerr','err']
+    ['Filter lines (offline grep)','ok\nerr','err'],
+    ['CSS filter & backdrop builder','','filter: blur(4px)'],
+    ['CSS clip-path shapes','','clip-path: polygon('],
+    ['WCAG 2.2 focus ring builder','',':focus-visible'],
+    ['RFC 6570 URI template expander','https://a.test/{id}','https://a.test/42'],
+    ['Makefile target & tab linter','all:\n\techo ok','Targets: 1'],
+    ['Crypt hash & MCF identifier','$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW','bcrypt (MCF)'],
+    ['HTML to plain text extractor','<p>Hi</p>','Hi'],
+    ['UUencode & UUdecode','Man','begin 644'],
+    ['RFC 7396 JSON Merge Patch','{"a":1}','{\n  "a": 1,\n  "b": 2\n}'],
+    ['Filter & sort CSV rows','k,v\na,1\nb,2','b,2'],
+    ['XML to JSON & JSON to XML','<a>1</a>','"a": "1"'],
+    ['Regex capture find & replace','a1','X1'],
+    ['Cache-Control header tool','public, max-age=60','Directives (2):'],
+    ['Mobile viewport meta auditor','width=device-width, user-scalable=no','ERROR (a11y)'],
+    ['3D vector dot & cross product','1,0,0','Cross product (A × B): <0, 0, 1>'],
+    ['Linear system solver (Ax = b)','2 1 5\n1 -1 1','x = 2\ny = 1'],
+    ['Kinematics SUVAT & projectile','','Final velocity'],
+    ['Running pace & race splits','','Pace: 5:00 /km'],
+    ['Smart Title Case & Sentence case','hello from the API','Hello from the API'],
+    ['Delimited column & field slicer','a,b\n1,2','a\n1']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
@@ -412,10 +442,13 @@ async function smoke() {
       set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log'
         : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2'
         : name === 'SemVer range matcher' ? '^1.0.0' : name === 'Offline template renderer' ? '{"name":"Ada"}'
-        : name === 'Set operations & Jaccard' ? 'b\nc' : name === 'Text similarity & edit distance' ? 'sitting' : 'a\nc');
+        : name === 'Set operations & Jaccard' ? 'b\nc' : name === 'Text similarity & edit distance' ? 'sitting'
+        : name === 'RFC 6570 URI template expander' ? '{"id":42}' : name === 'RFC 7396 JSON Merge Patch' ? '{"b":2}'
+        : name === '3D vector dot & cross product' ? '0,1,0' : 'a\nc');
     }
     if (get('find')) { set('find','l'); set('replacement','X'); }
-    if (get('pattern')) set('pattern','\\d+');
+    if (get('pattern')) { set('pattern', name === 'Regex capture find & replace' ? 'a(\\d)' : '\\d+'); if (get('replacement')) set('replacement','X$1'); }
+    if (get('val') && name === 'Filter & sort CSV rows') set('val','b');
     if (get('query')) set('query','err');
     if (get('secret')) set('secret', name === 'Verify TOTP' ? 'GEZDGNBVGY3TQOJQ' : 'my-secret');
     if (get('password')) set('password','correct-horse-battery');
@@ -912,6 +945,63 @@ async function smokeExtra3() {
   check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Audio echo and delay');
   click('save');
   return 8;
+}
+
+async function smokeExtra4() {
+  const get = id => document.getElementById(id);
+  const click = id => get(id).click();
+  const set = (id,value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  function check(value,name) { if (!value) throw Error(name); }
+  const fits = () => document.documentElement.scrollWidth <= innerWidth;
+  const openTool = name => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item,name+' missing');
+    item.click();
+  };
+  const c = document.createElement('canvas');
+  c.width = 24; c.height = 18;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#315bdd'; ctx.fillRect(0,0,12,18);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(12,0,12,18);
+  const imgFile = new File([await new Promise(d => c.toBlob(d))], 'split.png', {type:'image/png'});
+  const setFiles = files => {
+    const dt = new DataTransfer();
+    for (const f of files) dt.items.add(f);
+    get('file').files = dt.files;
+  };
+
+  openTool('Sobel edges & emboss');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(),'Sobel edges & emboss');
+  click('save'); click('back');
+
+  openTool('Slice image into tile ZIP');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && get('save').download === 'tiles.zip' && fits(),'Slice image into tile ZIP');
+  click('save'); click('back');
+
+  const wavFile = new File([audioTools.encodeWav16(Float32Array.from({length: 1600}, (_, i) => Math.sin(i * 0.3) * 0.5), 1, 8000)], 'a.wav', {type:'audio/wav'});
+  openTool('WAV low-pass / high-pass filter');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'WAV low-pass / high-pass filter');
+  click('save'); click('back');
+
+  openTool('Frequency sweep chirp generator');
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Frequency sweep chirp generator');
+  click('save');
+  return 4;
 }
 
 async function inspectPNG(encoded) {

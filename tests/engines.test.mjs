@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {engines, fitImage, inspectImageBytes, processTool as run, b8a, audio} from '../src/engines.js';
+import {engines, fitImage, inspectImageBytes, processTool as run, b8a, b13a, audio} from '../src/engines.js';
 import media from '../src/media.js';
 
 function pngChunk(type, payload) {
@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 224);
+  assert.equal(registry.length, 248);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -962,4 +962,54 @@ test('batch 12b: packagejson, tsconfig, transpose, jsondedup, securitytxt, prelo
   assert.match(await run('time.iso_interval', 'P1DT2H30M', {mode: 'Parse ISO 8601 duration'}), /95,400 s/);
   assert.match(await run('text.doccomment', 'Hello Toolveris docs', {mode: 'JSDoc /** ... */', width: 40}), /\/\*\*\n \* Hello Toolveris docs\n \*\//);
   assert.match(await run('text.grep', 'ok 1\nerr 2\nok 3', {query: 'err', mode: 'Keep matches (contains)', lineNums: 'Show line #'}), /Matched 1 of 3[\s\S]*2: err 2/);
+});
+
+test('batch 13a: tile store zip, audio filter/sweep, css filters/clippath/focusring, uritemplate, makefile, mcf, htmltext and uuencode', async () => {
+  const tz = b13a.packStoreZip([{name: 't1.txt', bytes: new TextEncoder().encode('hello')}, {name: 't2.txt', bytes: new TextEncoder().encode('world')}]);
+  const tzReport = await run('archive.inspect', new File([tz], 'tiles.zip', {type: 'application/zip'}));
+  assert.match(tzReport, /t1\.txt .* CRC OK[\s\S]*t2\.txt .* CRC OK/);
+
+  const wf = new File([audio.encodeWav16(Float32Array.from({length: 4000}, (_, i) => Math.sin(i * 0.4) * 0.6), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const lp = await run('audio.filter', wf, {mode: 'Low-pass filter', cutoffHz: 400});
+  assert.ok(lp.blob.size > 44);
+  const sw = await run('audio.sweep', '', {mode: 'Logarithmic chirp', startHz: 100, endHz: 2000, duration: 0.5});
+  const swp = audio.parseWavBytes(new Uint8Array(await sw.blob.arrayBuffer()));
+  assert.equal(swp.frames, 22050);
+
+  assert.match(await run('design.filters', '', {mode: 'filter', blur: 6, brightness: 110}), /filter: blur\(6px\) brightness\(110%\);/);
+  assert.match(await run('design.clippath', '', {mode: 'Hexagon'}), /clip-path: polygon\(25% 5%/);
+  assert.match(await run('design.focusring', '', {ringColor: '#315bdd', widthPx: 3, offsetPx: 2}), /outline: 3px solid rgb\(49, 91, 221\)/);
+
+  assert.equal(await run('dev.uritemplate', 'https://example.com/u/{id}{?q,page}', {other: '{"id":"ada","q":"toolveris"}'}),
+    'https://example.com/u/ada?q=toolveris');
+
+  assert.match(await run('dev.makefile', 'clean:\n  rm -rf build'), /ERROR L2: Recipe line starts with spaces/);
+  assert.match(await run('security.mcf', '$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW'), /Format: bcrypt \(MCF\)[\s\S]*Cost factor: 2\^12/);
+  assert.equal(await run('codec.htmltext', '<script>evil()</script><p>Hello <b>Toolveris &amp; Co</b>!</p><div>Line 2</div>'), 'Hello Toolveris & Co!\nLine 2');
+
+  const uu = await run('codec.uuencode', 'Hello Unix 🌍', {mode: 'UUencode', filename: 'hi.txt'});
+  assert.match(uu, /^begin 644 hi\.txt/);
+  assert.equal(await run('codec.uuencode', uu, {mode: 'UUdecode'}), 'Hello Unix 🌍');
+});
+
+test('batch 13b: jsonmerge, csvfilter, xmljson, regexreplace, cachecontrol, viewport, vector, linsolve, kinematics, pace, titlecase and cut', async () => {
+  const merged = JSON.parse(await run('dev.jsonmerge', '{"a":1,"b":{"x":1,"y":2}}', {other: '{"b":{"y":null,"z":3}}'}));
+  assert.deepEqual(merged, {a: 1, b: {x: 1, z: 3}});
+
+  assert.equal(await run('data.csvfilter', 'k,v\na,5\nb,20\nc,10', {col: 'v', mode: 'Greater than (>)', val: '6', sortDir: 'Descending'}), 'k,v\nb,20\nc,10');
+
+  const x2j = JSON.parse(await run('data.xmljson', '<book id="9"><title>Rust</title></book>', {mode: 'XML to JSON'}));
+  assert.deepEqual(x2j, {book: {'@attributes': {id: '9'}, title: 'Rust'}});
+  assert.match(await run('data.xmljson', JSON.stringify(x2j), {mode: 'JSON to XML'}), /<book id="9">\s*<title>Rust<\/title>\s*<\/book>/);
+
+  assert.equal(await run('dev.regexreplace', 'a-10 b-20', {pattern: '([a-z])-(\\d+)', replacement: '$1:$2', flags: 'g'}), 'a:10 b:20');
+  assert.match(await run('web.cachecontrol', 'public, immutable', {mode: 'Inspect Cache-Control'}), /WARN: immutable/);
+  assert.match(await run('web.viewport', '<meta name="viewport" content="width=device-width, user-scalable=no">', {mode: 'Audit viewport meta'}), /ERROR \(a11y\)/);
+
+  assert.match(await run('math.vector', '1, 0, 0', {other: '0, 1, 0'}), /Dot product \(A · B\): 0\.000000[\s\S]*Cross product \(A × B\): <0, 0, 1>[\s\S]*Angle between A and B: 90\.0000°/);
+  assert.equal(await run('math.linsolve', '2 1 5\n1 -1 1'), 'x = 2\ny = 1');
+  assert.match(await run('eng.kinematics', '', {mode: 'SUVAT 1D motion (u, a, t)', u: 0, a: 10, t: 4}), /Final velocity .* 40\.0000[\s\S]*Displacement .* 80\.0000/);
+  assert.match(await run('everyday.pace', '', {mode: '5K', hours: 0, minutes: 25, seconds: 0}), /Pace: 5:00 \/km[\s\S]*Speed: 12\.00 km\/h/);
+  assert.equal(await run('text.titlecase', 'getting started with the API in practice', {mode: 'Title Case (AP / Chicago)'}), 'Getting Started with the API in Practice');
+  assert.equal(await run('text.cut', 'alice:1001:/bin/zsh\nbob:1002:/bin/sh', {mode: 'Colon (:)', fieldNum: 3}), '/bin/zsh\n/bin/sh');
 });
