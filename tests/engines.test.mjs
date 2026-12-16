@@ -67,3 +67,27 @@ test('reject invalid IDs and enforce byte limits', async () => {
   assert.equal((await run('text.case','a'.repeat(262144))).length,262144);
   await assert.rejects(run('text.case','é'.repeat(131073)),/256 KiB/);
 });
+
+test('image batch limits reject before decoding', async () => {
+  for (const id of ['image.contact','pdf.images']) {
+    await assert.rejects(run(id,[]),/1 to 12/);
+    await assert.rejects(run(id,Array(13).fill({size:1})),/1 to 12/);
+    await assert.rejects(run(id,Array(5).fill({size:12*1024*1024})),/48 MiB/);
+  }
+});
+
+test('PDF text limits apply before page allocation', async () => {
+  await assert.rejects(run('pdf.text','   '),/Enter text/);
+  await assert.rejects(run('pdf.text','x'.repeat(16001)),/16,000/);
+  await assert.rejects(run('pdf.images','bad'),/list of PNGs/);
+});
+
+test('static PNG tools reject truncated and animated data before rendering',async () => {
+  const bytes = Buffer.alloc(45);
+  Buffer.from('89504e470d0a1a0a0000000d494844520000000100000001','hex').copy(bytes);
+  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && id!=='image.contact')) {
+    await assert.rejects(run(id,new Blob([bytes.subarray(0,33)])),/Incomplete/);
+    bytes.write('acTL',37);
+    await assert.rejects(run(id,new Blob([bytes])),/Animated/);
+  }
+});

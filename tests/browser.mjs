@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,existsSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -53,12 +53,12 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 9')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 17')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),9);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),17);
     const check = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check,9);
+    assert.equal(check,17);
     const saved = resolve(folder,'resized-copy.png');
     for (let n=0;n<100 && !existsSync(saved);n++) await new Promise(done => setTimeout(done,50));
     const bytes = readFileSync(saved);
@@ -66,6 +66,24 @@ try {
     assert.equal(bytes.readUInt32BE(20),30);
     const pixels = await evaluate('('+inspectPNG.toString()+')("'+bytes.toString('base64')+'")');
     assert.deepEqual(pixels,[255,0,0,255,0]);
+    const jpg = resolve(folder,'converted.jpg');
+    for (let n=0;n<100 && !existsSync(jpg);n++) await new Promise(done => setTimeout(done,50));
+    assert.equal(readFileSync(jpg).readUInt16BE(0),0xffd8);
+    for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
+      const path = resolve(folder,name);
+      for (let n=0;n<100 && !existsSync(path);n++) await new Promise(done => setTimeout(done,50));
+      const pdf = readFileSync(path).toString('latin1');
+      assert.ok(pdf.startsWith('%PDF-1.4'));
+      assert.equal(pdf.split('/Type /Page ').length-1,count);
+      const offset = Number(pdf.split('startxref\n').pop().split('\n')[0]);
+      assert.equal(pdf.slice(offset,offset+4),'xref');
+      const table = pdf.slice(offset).split('\n');
+      for (let i=1;i<3+3*count;i++) {
+        const pos = Number(table[i+2].slice(0,10));
+        assert.ok(pdf.slice(pos).startsWith(i+' 0 obj\n'));
+      }
+      if (process.env.KEEP_PDF_FIXTURES === '1') copyFileSync(path,resolve('build',name));
+    }
     console.log(width+'px offline browser checks passed');
   }
   assert.deepEqual(errors,[]);
@@ -139,7 +157,61 @@ async function smoke() {
   while (get('run').disabled) await new Promise(done => setTimeout(done,5));
   check(!get('save').hidden && fits(),'PNG preview');
   click('save');
-  return cases.length+1;
+  click('back');
+  const file = data.files[0];
+  ctx.fillStyle = 'blue';
+  ctx.fillRect(0,0,80,60);
+  const blue = new File([await new Promise(done => canvas.toBlob(done))],'blue.png',{type:'image/png'});
+  const run = async (name,options={},files=[file]) => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent===name);
+    check(item,name+' missing');
+    item.click();
+    if (get('file')) {
+      const batch = new DataTransfer();
+      for (const f of files) batch.items.add(f);
+      get('file').files = batch.files;
+    }
+    for (const [key,value] of Object.entries(options)) set(key,value);
+    click('run');
+    while (get('run').disabled) await new Promise(done => setTimeout(done,5));
+    check(!get('save').hidden && fits(),name+' '+get('status').textContent);
+    return document.querySelector('#imagePreview canvas');
+  };
+  const pixel = (c,x,y) => [...c.getContext('2d').getImageData(x,y,1,1).data].join(',');
+  let result = await run('Crop PNG');
+  check(result.width===60 && result.height===60 && pixel(result,50,5)==='0,0,0,0','Crop');
+  click('back');
+  result = await run('Rotate and flip');
+  check(result.width===60 && result.height===80 && pixel(result,55,5)==='255,0,0,255' &&
+        pixel(result,55,75)==='0,0,0,0','Rotation');
+  click('back');
+  result = await run('Rotate and flip',{mode:'Mirror horizontal'});
+  check(pixel(result,70,5)==='255,0,0,255','Mirror');
+  click('back');
+  result = await run('PNG to JPEG');
+  check(pixel(result,70,5)==='255,255,255,255' && get('save').download.endsWith('.jpg'),'White matte');
+  click('save');
+  click('back');
+  result = await run('Adjust image',{light:'0'});
+  check(pixel(result,10,5)==='0,0,0,255','Brightness');
+  click('back');
+  await run('Extract palette');
+  check(get('imagePreview').textContent==='#ff0000','Palette');
+  click('back');
+  result = await run('Contact sheet',{order:'Filename'},[file,blue]);
+  check(result.width===800 && pixel(result,200,150)==='0,0,255,255','Contact sheet order');
+  click('back');
+  await run('Images to PDF',{order:'Filename'},[file,blue]);
+  const pages = document.querySelectorAll('figure canvas');
+  check(pages.length===2 && pixel(pages[0],100,200)==='0,0,255,255' &&
+        pixel(pages[1],100,200)==='255,0,0,255','PDF page order');
+  click('save');
+  click('back');
+  await run('Text to PDF',{mode:'Letter',documentText:Array(90).fill('Hello 世界 · مرحبا').join('\n')});
+  check(document.querySelectorAll('figure').length===3,'Pagination');
+  click('save');
+  return cases.length+9;
 }
 
 async function inspectPNG(encoded) {

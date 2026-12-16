@@ -10,6 +10,7 @@ if (ids.size !== tools.length || ids.size !== Object.keys(engines).length ||
 const page = read('src/index.html')
   .replace('/* styles */', () => read('src/style.css'))
   .replace('/* scripts */', () => [
+    read('src/media.js'),
     read('src/engines.js'),
     'const tools = ' + JSON.stringify(tools).replaceAll('<', '\\u003c') + ';',
     read('src/app.js')

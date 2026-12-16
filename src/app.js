@@ -2,6 +2,11 @@
 
 const $ = id => document.getElementById(id);
 const symbols = {
+  pdf:'M5 2h9l5 5v15H5z M14 2v6h5 M8 13h8 M8 17h6',
+  crop:'M6 2v16h16 M2 6h16v16',
+  turn:'M3 10a9 9 0 1 1 2 8 M3 3v7h7',
+  adjust:'M3 6h18 M3 12h18 M3 18h18 M8 4v4 M17 10v4 M6 16v4',
+  sheet:'M2 3h20v18H2z M12 3v18 M2 12h20',
   image:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M15 7h1v1h-1z',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   star:'M12 2l3 6.6 7 .9-5.2 5 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.2-5 7-.9z',
@@ -17,6 +22,12 @@ const symbols = {
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + symbols[name] + '"/></svg>';
 const modes = {
+  'image.crop':['Square','Landscape 16:9','Portrait 4:5'],
+  'image.convert':['90','75','60','100'],
+  'image.transform':['Right 90°','Left 90°','Turn 180°','Mirror horizontal','Mirror vertical'],
+  'image.contact':['3','2','4'],
+  'pdf.images':['A4','Letter'],
+  'pdf.text':['A4','Letter'],
   'data.format':['2 spaces','4 spaces','Compact'],
   'text.case':['Uppercase','Lowercase'],
   'codec.base64':['Encode','Decode'],
@@ -110,17 +121,43 @@ function edit(tool) {
     $('options').append(label);
   };
   const id = tool.id;
-  const image = id === 'image.resize';
-  $('imagePreview').hidden = !image;
-  $('panes').hidden = $('copy').hidden = image;
-  if (image) {
-    field('file','Choose a PNG','file','');
-    $('file').accept = 'image/png';
-    field('width','Max width (px)','number','1200');
-    field('height','Max height (px)','number','1200');
-    $('limit').textContent = tool.limitations + ' Up to 12 MiB, 12 MP and 8192 px per side.';
+  const mediaTool = Object.hasOwn(media.handlers,id);
+  const multi = id === 'pdf.images' || id === 'image.contact';
+  $('imagePreview').hidden = !mediaTool;
+  $('panes').hidden = $('copy').hidden = mediaTool;
+  if (mediaTool) {
+    if (id === 'pdf.text') {
+      field('direction','Writing direction','select',['Left to right','Right to left']);
+      const label = document.createElement('label');
+      label.className = 'document';
+      label.textContent = 'Document text';
+      const area = document.createElement('textarea');
+      area.id = 'documentText';
+      area.dir = 'auto';
+      area.placeholder = 'Paste or type your document…';
+      label.append(area);
+      $('options').append(label);
+    } else {
+      field('file',multi?'Choose PNGs':'Choose a PNG','file','');
+      $('file').accept = 'image/png';
+      $('file').multiple = multi;
+      if (multi) field('order','Order','select',['Selection','Filename']);
+    }
+    if (id === 'image.resize') {
+      field('width','Max width (px)','number','1200');
+      field('height','Max height (px)','number','1200');
+    }
+    if (id === 'image.adjust') {
+      field('light','Brightness (%)','number','110');
+      field('contrast','Contrast (%)','number','100');
+      field('saturation','Saturation (%)','number','100');
+    }
+    $('limit').textContent = tool.limitations + (id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.' :
+      ' Each PNG up to 12 MiB, 12 MP and 8192 px per side.' + (multi?' Up to 12 files, 48 MiB combined.':''));
   }
-  if (modes[id]) field('mode','Format','select',modes[id]);
+  const labels = {'image.transform':'Transform','image.convert':'Quality (%)','image.crop':'Center crop',
+    'image.contact':'Columns','pdf.images':'Paper','pdf.text':'Paper'};
+  if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
   if (id === 'text.replace') {
     field('find','Find','text','');
     field('replacement','Replace with','text','');
@@ -152,23 +189,40 @@ $('editor').oninput = e => {
 $('run').onclick = async () => {
   invalidate();
   const version = revision;
-  const options = Object.fromEntries([...$('options').querySelectorAll('select,input')].map(el => [el.id,el.value]));
-  const input = $('file') ? $('file').files[0] : options.foreground || $('input').value;
-  if ($('file')) {
-    options.width = Number(options.width);
-    options.height = Number(options.height);
-  }
+  const fields = [...$('options').querySelectorAll('select,input:not([type=file])')];
+  const options = Object.fromEntries(fields.map(el => [el.id,el.type==='number'?el.valueAsNumber:el.value]));
+  const picker = $('file');
+  let input = options.foreground || $('input').value;
+  if (picker) input = picker.multiple ? Array.from(picker.files) : picker.files[0];
+  if ($('documentText')) input = $('documentText').value;
+  options.check = () => { if (revision !== version) throw Error('Canceled'); };
+  $('status').textContent = 'Processing…';
   $('run').disabled = true;
   try {
     const value = await processTool(current.id, input, options);
     if (version !== revision) return;
-    if (current.id === 'image.resize') {
-      const {canvas,blob,original} = value;
-      $('imagePreview').append(canvas);
+    if (value.blob) {
+      const {canvas,blob,name,summary} = value;
+      if (canvas) $('imagePreview').append(canvas);
+      for (const [i,page] of (value.pages || []).entries()) {
+        const figure = document.createElement('figure');
+        const label = document.createElement('figcaption');
+        label.textContent = 'Page ' + (i+1);
+        figure.append(page,label);
+        $('imagePreview').append(figure);
+      }
+      for (const color of value.colors || []) {
+        const chip = document.createElement('span');
+        chip.textContent = color;
+        chip.style.borderColor = color;
+        $('imagePreview').append(chip);
+      }
       $('save').href = URL.createObjectURL(blob);
-      $('save').download = input.name.toLowerCase() === 'resized.png' ? 'resized-copy.png' : 'resized.png';
+      const conflict = Array.from(picker?.files || []).some(f => f.name.toLowerCase() === name);
+      $('save').download = conflict ? name.replace('.', '-copy.') : name;
+      $('save').textContent = 'Save ' + name.split('.').pop().toUpperCase() + ' copy';
       $('save').hidden = false;
-      $('status').textContent = original + ' → ' + canvas.width + ' × ' + canvas.height + ' px · ' + Math.ceil(blob.size/1024) + ' KiB';
+      $('status').textContent = summary+' · '+Math.ceil(blob.size/1024)+' KiB';
       return;
     }
     $('output').value = value;
@@ -200,7 +254,7 @@ $('clear').onclick = () => {
 function leave() {
   if (!$('editor').hidden) {
     drafts.set(current.id, Object.fromEntries(
-      [...$('editor').querySelectorAll('#input,select,input:not([type=file])')].map(el => [el.id,el.value])
+      [...$('editor').querySelectorAll('#input,#documentText,select,input:not([type=file])')].map(el => [el.id,el.value])
     ));
     if (!recent.includes(current.id)) recent.push(current.id);
     recent.unshift(...recent.splice(recent.indexOf(current.id),1));
@@ -225,7 +279,7 @@ document.onkeydown = e => {
   } else if (e.key === 'Escape' && !$('editor').hidden) $('back').click();
   else if (e.target === $('search') && e.key === 'Enter') $('grid').querySelector('.open')?.click();
 };
-for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image'})) {
+for (const [name, symbol] of Object.entries({'All tools':'grid',Favorites:'star',Recent:'clock',Text:'case',Developer:'code',Design:'contrast',Images:'image',PDF:'pdf'})) {
   if (name === 'Text') $('nav').insertAdjacentHTML('beforeend','<small>Categories</small>');
   const btn = document.createElement('button');
   btn.innerHTML = icon(symbol) + name;
