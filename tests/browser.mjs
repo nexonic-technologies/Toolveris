@@ -45,7 +45,7 @@ const waitForFile = async path => {
   assert.ok(existsSync(path), 'Missing download: ' + path);
   return readFileSync(path);
 };
-const timeout = setTimeout(() => child.kill(), 90000);
+const timeout = setTimeout(() => child.kill(), 120000);
 try {
   const {targetId} = await send('Target.createTarget',{url:'about:blank'});
   ({sessionId} = await send('Target.attachToTarget',{targetId,flatten:true}));
@@ -59,33 +59,47 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),152);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),248);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,127);
+    assert.equal(check1,207);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 152')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 248')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
-    assert.equal(check4,5);
+    assert.equal(check4,9);
+    await send('Page.navigate',{url:url+'?width='+width+'&phase=extra3'});
+    for (let n=0;n<100;n++) {
+      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 248')) break;
+      await new Promise(done => setTimeout(done,50));
+    }
+    const check5 = await evaluate('('+smokeExtra3.toString()+')()');
+    assert.equal(check5,8);
+    await send('Page.navigate',{url:url+'?width='+width+'&phase=extra4'});
+    for (let n=0;n<100;n++) {
+      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 248')) break;
+      await new Promise(done => setTimeout(done,50));
+    }
+    const check6 = await evaluate('('+smokeExtra4.toString()+')()');
+    assert.equal(check6,4);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -152,11 +166,14 @@ try {
     const spdWav = await waitForFile(resolve(folder,'resampled.wav'));
     assert.equal(spdWav.toString('ascii',0,4),'RIFF');
     assert.equal(spdWav.toString('ascii',8,12),'WAVE');
-    for (const pngName of ['diff.png','stitched.png','histogram.png']) {
+    for (const pngName of ['diff.png','stitched.png','histogram.png','spritesheet.png','posterized.png','tilted.png','duotone.png','noisy.png','vignette.png','edges.png']) {
       const p = await waitForFile(resolve(folder,pngName));
       assert.equal(p.readUInt32BE(0),0x89504e47);
     }
-    for (const wavName of ['joined.wav','trimmed-silence.wav']) {
+    const tileZip = await waitForFile(resolve(folder,'tiles.zip'));
+    assert.equal(tileZip.readUInt32LE(0),0x04034b50);
+    assert.match(await processTool('archive.inspect', new File([tileZip], 'tiles.zip')), /tile-r1-c1\.png .* CRC OK/);
+    for (const wavName of ['joined.wav','trimmed-silence.wav','gain.wav','normalized.wav','dithered.wav','dtmf.wav','bitcrushed.wav','delayed.wav','eq-filtered.wav','sweep.wav']) {
       const w = await waitForFile(resolve(folder,wavName));
       assert.equal(w.toString('ascii',0,4),'RIFF');
       assert.equal(w.toString('ascii',8,12),'WAVE');
@@ -336,17 +353,103 @@ async function smoke() {
     ['Compound savings planner','','Final balance:'],
     ['Timezone meeting overlap','UTC\nEurope/London','Shared hourly slots:'],
     ['Markdown table formatter','|a|b|\n|---|---|\n|1|2|','| a   | b   |'],
-    ['Extract emails, URLs, IPs','hi a@b.com','a@b.com']
+    ['Extract emails, URLs, IPs','hi a@b.com','a@b.com'],
+    ['CSS fluid clamp','','clamp('],
+    ['CSS background patterns','','background-image:'],
+    ['CSS keyframes builder','','@keyframes tvFadeSlideUp'],
+    ['OpenSSH public key inspector','ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTAx','256-bit Ed25519 key'],
+    ['X.509 certificate inspector','MGMwYQIBATALBgkqhkiG9w0BAQswDzENMAsGA1UEAwwEUm9vdDAeFw0yNjAxMDEwMDAwMDBaFw0yNzAxMDEwMDAwMDBaMA8xDTALBgNVBAMMBEhvc3QwDTALBgkqhkiG9w0BAQE=','Subject: CN=Host'],
+    ['Unicode normalizer (NFC/NFKD)','e\u0301','Code points: 1'],
+    ['Quoted-Printable codec','Hello = World','=3D'],
+    ['Ascii85 and Z85','Man ','<~9jqo^~>'],
+    ['SemVer range matcher','1.4.0','MATCH'],
+    ['JSON to SQL INSERT & DDL','[{"id":1}]','CREATE TABLE "records"'],
+    ['HAR HTTP archive analyzer','{"log":{"entries":[]}}','Requests: 0'],
+    ['Flatten and unflatten JSON','{"a":{"b":1}}','"a.b": 1'],
+    ['SEO hreflang validator','en https://example.com/','hreflang="en"'],
+    ['RSS and Atom feed inspector','<rss version="2.0"><channel><title>T</title></channel></rss>','Feed format: RSS 2.0'],
+    ['Bitwise 32-bit calculator','','Decimal (unsigned):'],
+    ['Interpolation and range map','','Linear lerp:'],
+    ['CRC-32 and CRC-16 checksums','123456789','0xCBF43926'],
+    ['Billing proration calculator','','Cycle proration fraction:'],
+    ['Clean and normalize text','“Hi\u200B”','"Hi"'],
+    ['Offline template renderer','Hi {{name}}','Hi Ada'],
+    ['CSS text-shadow builder','','text-shadow:'],
+    ['Brand color tint scale (50–950)','#315bdd','--tint-500: #315bdd;'],
+    ['SPDX license classifier','Permission is hereby granted, free of charge and without warranty The software is provided "AS IS"','MIT'],
+    ['EditorConfig inspect & build','root = true\n[*]\nindent_size = 2','Root declared: Yes'],
+    ['MurmurHash3 & FNV-1a (32-bit)','hello','0x248BFA47'],
+    ['JWKS key set auditor','{"keys":[{"kid":"a","kty":"EC"}]}','Keys in JWKS: 1'],
+    ['LEB128 Varint & ZigZag codec','300','AC 02'],
+    ['Gray code and 8421 BCD','13','Gray code: 1011'],
+    ['JSON Schema sample generator','{"type":"object","properties":{"id":{"type":"integer"}}}','"id": 1'],
+    ['RegExp explainer & risk lint','^\\d+$','digit [0-9]'],
+    ['HTTP redirect rule converter','/a /b 301','return 301 /b;'],
+    ['CSV group-by aggregator','k,v\nx,5','x: count=1, sum=5'],
+    ['Meta robots & X-Robots-Tag','noindex, nofollow','Allow indexing: No'],
+    ['Bind DNS zone inspector','www IN A 192.0.2.1','Parsed records: 1'],
+    ['Polynomial calculus evaluator','1, -5, 6','P(2) = 0'],
+    ['Set operations & Jaccard','a\nb','Intersection (1):'],
+    ['Luhn, EAN-13, ISBN & IBAN check','7992739871','79927398713'],
+    ['Business days & holiday counter','2026-12-25','Business days:'],
+    ['Text similarity & edit distance','kitten','Levenshtein edit distance:'],
+    ['List to SQL IN / JSON / CSV','a\nb',"('a', 'b')"],
+    ['CSS organic border-radius','','border-radius:'],
+    ['CSS spacing token scale','','--space-0'],
+    ['CSS gradient text','Heading','background-clip: text;'],
+    ['Inspect UUID and ULID','01937698-7c00-7000-8000-000000000001','Version: v7'],
+    ['Systemd .service inspect & build','[Unit]\n[Service]\nExecStart=/bin/app','ExecStart: /bin/app'],
+    ['OTPAuth TOTP URI tool','otpauth://totp/App:user?secret=GEZDGNBVGY3TQOJQ','Algorithm: SHA1'],
+    ['Netstring encoder & decoder','hi','2:hi,'],
+    ['basE91 encoder & decoder','Man','8D$J'],
+    ['package.json health auditor','{"name":"x","version":"1.0.0"}','Package: x@1.0.0'],
+    ['tsconfig.json audit & presets','{"compilerOptions":{"strict":true}}','Strict: true'],
+    ['CSV and TSV matrix transpose','a,b\n1,2','a,1\nb,2'],
+    ['Deduplicate & sort JSON array','[{"id":1},{"id":1}]','"id": 1'],
+    ['RFC 9116 security.txt tool','Contact: mailto:a@b\nExpires: 2027-01-01T00:00:00Z','RFC 9116 required fields present'],
+    ['Resource hints & Early Hints','/a.css','as="style"'],
+    ['NPV and IRR cash-flow calculator','-1000, 600, 600','Net Present Value (NPV):'],
+    ['Probability CDF & PMF (Z, Binom, Poisson)','','Cumulative P(Z <= 1.96)'],
+    ['Resistor color code & network','brown black red gold','1000 Ω'],
+    ['ISO 8601 duration (PnDTnH)','P1DT2H','93,600 s'],
+    ['Wrap prose to code docblock','Hello world','* Hello world'],
+    ['Filter lines (offline grep)','ok\nerr','err'],
+    ['CSS filter & backdrop builder','','filter: blur(4px)'],
+    ['CSS clip-path shapes','','clip-path: polygon('],
+    ['WCAG 2.2 focus ring builder','',':focus-visible'],
+    ['RFC 6570 URI template expander','https://a.test/{id}','https://a.test/42'],
+    ['Makefile target & tab linter','all:\n\techo ok','Targets: 1'],
+    ['Crypt hash & MCF identifier','$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW','bcrypt (MCF)'],
+    ['HTML to plain text extractor','<p>Hi</p>','Hi'],
+    ['UUencode & UUdecode','Man','begin 644'],
+    ['RFC 7396 JSON Merge Patch','{"a":1}','{\n  "a": 1,\n  "b": 2\n}'],
+    ['Filter & sort CSV rows','k,v\na,1\nb,2','b,2'],
+    ['XML to JSON & JSON to XML','<a>1</a>','"a": "1"'],
+    ['Regex capture find & replace','a1','X1'],
+    ['Cache-Control header tool','public, max-age=60','Directives (2):'],
+    ['Mobile viewport meta auditor','width=device-width, user-scalable=no','ERROR (a11y)'],
+    ['3D vector dot & cross product','1,0,0','Cross product (A × B): <0, 0, 1>'],
+    ['Linear system solver (Ax = b)','2 1 5\n1 -1 1','x = 2\ny = 1'],
+    ['Kinematics SUVAT & projectile','','Final velocity'],
+    ['Running pace & race splits','','Pace: 5:00 /km'],
+    ['Smart Title Case & Sentence case','hello from the API','Hello from the API'],
+    ['Delimited column & field slicer','a,b\n1,2','a\n1']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     if (!get('source').hidden) set('input',input);
     if (get('otherWrap') && !get('otherWrap').hidden) {
       set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log'
-        : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2' : 'a\nc');
+        : name === 'Structural JSON diff' ? '{"a":2}' : name === 'Compare .env files' ? 'A=2'
+        : name === 'SemVer range matcher' ? '^1.0.0' : name === 'Offline template renderer' ? '{"name":"Ada"}'
+        : name === 'Set operations & Jaccard' ? 'b\nc' : name === 'Text similarity & edit distance' ? 'sitting'
+        : name === 'RFC 6570 URI template expander' ? '{"id":42}' : name === 'RFC 7396 JSON Merge Patch' ? '{"b":2}'
+        : name === '3D vector dot & cross product' ? '0,1,0' : 'a\nc');
     }
     if (get('find')) { set('find','l'); set('replacement','X'); }
-    if (get('pattern')) set('pattern','\\d+');
+    if (get('pattern')) { set('pattern', name === 'Regex capture find & replace' ? 'a(\\d)' : '\\d+'); if (get('replacement')) set('replacement','X$1'); }
+    if (get('val') && name === 'Filter & sort CSV rows') set('val','b');
+    if (get('query')) set('query','err');
     if (get('secret')) set('secret', name === 'Verify TOTP' ? 'GEZDGNBVGY3TQOJQ' : 'my-secret');
     if (get('password')) set('password','correct-horse-battery');
     if (get('ikm')) set('ikm','ikm-secret');
@@ -728,8 +831,177 @@ async function smokeExtra2() {
   click('run');
   while (get('run').disabled) await new Promise(d => setTimeout(d,5));
   check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Trim WAV silence');
+  click('save'); click('back');
+
+  openTool('Sprite sheet packer');
+  setFiles([p1,p2]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas').width === 52 && fits(),'Sprite sheet packer');
+  click('save'); click('back');
+
+  openTool('Posterize and threshold');
+  setFiles([p1]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas').width === 24 && fits(),'Posterize and threshold');
+  click('save'); click('back');
+
+  openTool('WAV gain and swap');
+  setFiles([w1]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'WAV gain and swap');
+  click('save'); click('back');
+
+  openTool('Normalize and DC offset');
+  setFiles([w1]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Normalize and DC offset');
   click('save');
-  return 5;
+  return 9;
+}
+
+async function smokeExtra3() {
+  const get = id => document.getElementById(id);
+  const click = id => get(id).click();
+  const set = (id,value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  function check(value,name) { if (!value) throw Error(name); }
+  const fits = () => document.documentElement.scrollWidth <= innerWidth;
+  const openTool = name => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item,name+' missing');
+    item.click();
+  };
+  const c = document.createElement('canvas');
+  c.width = 24; c.height = 18;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#315bdd'; ctx.fillRect(0,0,24,18);
+  const imgFile = new File([await new Promise(d => c.toBlob(d))], 'img.png', {type:'image/png'});
+  const setFiles = files => {
+    const dt = new DataTransfer();
+    for (const f of files) dt.items.add(f);
+    get('file').files = dt.files;
+  };
+
+  openTool('Tilt and skew image');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(),'Tilt and skew image');
+  click('save'); click('back');
+
+  openTool('Duotone color tint');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(),'Duotone color tint');
+  click('save'); click('back');
+
+  const wavFile = new File([audioTools.encodeWav16(new Float32Array([0.1,-0.1,0.4,-0.4]), 1, 8000)], 'a.wav', {type:'audio/wav'});
+  openTool('TPDF audio dither (8/16-bit)');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'TPDF audio dither (8/16-bit)');
+  click('save'); click('back');
+
+  openTool('DTMF dial tone generator');
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'DTMF dial tone generator');
+  click('save'); click('back');
+
+  openTool('Add film grain & noise');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(),'Add film grain & noise');
+  click('save'); click('back');
+
+  openTool('Image vignette border');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(),'Image vignette border');
+  click('save'); click('back');
+
+  openTool('Audio bitcrush & downsample');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Audio bitcrush & downsample');
+  click('save'); click('back');
+
+  openTool('Audio echo and delay');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Audio echo and delay');
+  click('save');
+  return 8;
+}
+
+async function smokeExtra4() {
+  const get = id => document.getElementById(id);
+  const click = id => get(id).click();
+  const set = (id,value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  function check(value,name) { if (!value) throw Error(name); }
+  const fits = () => document.documentElement.scrollWidth <= innerWidth;
+  const openTool = name => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item,name+' missing');
+    item.click();
+  };
+  const c = document.createElement('canvas');
+  c.width = 24; c.height = 18;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#315bdd'; ctx.fillRect(0,0,12,18);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(12,0,12,18);
+  const imgFile = new File([await new Promise(d => c.toBlob(d))], 'split.png', {type:'image/png'});
+  const setFiles = files => {
+    const dt = new DataTransfer();
+    for (const f of files) dt.items.add(f);
+    get('file').files = dt.files;
+  };
+
+  openTool('Sobel edges & emboss');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview canvas') && fits(),'Sobel edges & emboss');
+  click('save'); click('back');
+
+  openTool('Slice image into tile ZIP');
+  setFiles([imgFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && get('save').download === 'tiles.zip' && fits(),'Slice image into tile ZIP');
+  click('save'); click('back');
+
+  const wavFile = new File([audioTools.encodeWav16(Float32Array.from({length: 1600}, (_, i) => Math.sin(i * 0.3) * 0.5), 1, 8000)], 'a.wav', {type:'audio/wav'});
+  openTool('WAV low-pass / high-pass filter');
+  setFiles([wavFile]);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'WAV low-pass / high-pass filter');
+  click('save'); click('back');
+
+  openTool('Frequency sweep chirp generator');
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && document.querySelector('#imagePreview audio') && fits(),'Frequency sweep chirp generator');
+  click('save');
+  return 4;
 }
 
 async function inspectPNG(encoded) {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {engines, fitImage, inspectImageBytes, processTool as run, b8a, audio} from '../src/engines.js';
+import {engines, fitImage, inspectImageBytes, processTool as run, b8a, b13a, audio} from '../src/engines.js';
 import media from '../src/media.js';
 
 function pngChunk(type, payload) {
@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 152);
+  assert.equal(registry.length, 248);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -167,12 +167,12 @@ test('image containers parse EXIF orientation and reject corrupt or animated inp
 
   const acTL = Buffer.alloc(8);
   const animatedPng = makeMinimalPNG(4, 4, [pngChunk('acTL', acTL)]);
-  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch'].includes(id))) {
+  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && !['image.contact','image.compare','image.stitch','image.sprite'].includes(id))) {
     const opts = id === 'image.watermark' ? {text: 'x'} : {};
     await assert.rejects(run(id, new Blob([pngExif.subarray(0, 33)]), opts), /Incomplete/);
     await assert.rejects(run(id, new Blob([animatedPng]), opts), /Animated PNG/);
   }
-  for (const id of ['image.compare', 'image.stitch']) {
+  for (const id of ['image.compare', 'image.stitch', 'image.sprite']) {
     await assert.rejects(run(id, [new Blob([pngExif.subarray(0, 33)]), new Blob([pngExif.subarray(0, 33)])]), /Incomplete/);
     await assert.rejects(run(id, [new Blob([animatedPng]), new Blob([animatedPng])]), /Animated PNG/);
   }
@@ -792,4 +792,224 @@ test('batch 9b: openapi, dockerfile, css, json2ts, manifest, cors, complex, deci
   assert.match(await run('time.overlap', 'Europe/London\nUTC', {date: '2026-01-15', startHour: 9, endHour: 17}), /Shared hourly slots: 8/);
   assert.match(await run('text.mdtable', 'a,b\n1,2', {mode: 'CSV / TSV to Markdown table', align: 'Right'}), /\|   a \|   b \|\n\| --: \| --: \|\n\|   1 \|   2 \|/);
   assert.match(await run('text.extract', 'Mail u1@x.com u2@y.org u1@x.com', {mode: 'Emails', dedup: 'Unique only'}), /Matched 3 Emails \(2 output item/);
+});
+
+test('batch 10a: wav gain/normalize, clamp, pattern, keyframes, sshkey, x509, unicode, qp and ascii85', async () => {
+  const st = new File([audio.encodeWav16(new Float32Array([0.4, -0.4, 0.4, -0.4]), 2, 8000)], 'st.wav', {type: 'audio/wav'});
+  const swapped = await run('audio.gain', st, {mode: 'Swap L/R channels'});
+  const sp = audio.parseWavBytes(new Uint8Array(await swapped.blob.arrayBuffer()));
+  assert.ok(sp.samples[0] < -0.3 && sp.samples[1] > 0.3);
+
+  const biased = new File([audio.encodeWav16(new Float32Array([0.5, 0.5, 0.7, 0.7]), 1, 8000)], 'dc.wav', {type: 'audio/wav'});
+  const norm = await run('audio.normalize', biased, {mode: 'Remove DC offset'});
+  const np = audio.parseWavBytes(new Uint8Array(await norm.blob.arrayBuffer()));
+  assert.ok(Math.abs(np.samples.reduce((a, b) => a + b, 0)) < 0.01);
+
+  assert.match(await run('design.clamp', '', {minPx: 16, maxPx: 32, minVw: 400, maxVw: 1200, rootPx: 16}), /clamp\(1rem, 0\.5rem \+ 2vw, 2rem\)/);
+  assert.match(await run('design.pattern', '', {mode: 'Grid', sizePx: 24}), /background-size: 24px 24px/);
+  assert.match(await run('design.keyframes', '', {mode: 'Spin', durationMs: 800}), /@keyframes tvSpin[\s\S]*prefers-reduced-motion/);
+
+  const sshStr = (s => {
+    const b = Buffer.from(s);
+    const out = Buffer.alloc(4 + b.length);
+    out.writeUInt32BE(b.length, 0);
+    b.copy(out, 4);
+    return out;
+  });
+  const sshBlob = Buffer.concat([sshStr('ssh-ed25519'), sshStr('01234567890123456789012345678901')]);
+  const sshOut = await run('security.sshkey', `ssh-ed25519 ${sshBlob.toString('base64')} dev@toolveris`);
+  assert.match(sshOut, /256-bit Ed25519 key[\s\S]*Comment: dev@toolveris[\s\S]*SHA256:/);
+
+  const der = (tag, body) => Buffer.concat([Buffer.from([tag, body.length]), body]);
+  const oidRsa = Buffer.from([0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01]);
+  const oidShaRsa = Buffer.from([0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b]);
+  const cnAttr = s => der(0x31, der(0x30, Buffer.concat([Buffer.from([0x06, 0x03, 0x55, 0x04, 0x03]), der(0x0c, Buffer.from(s))])));
+  const nameSeq = s => der(0x30, cnAttr(s));
+  const validity = der(0x30, Buffer.concat([der(0x17, Buffer.from('260101000000Z')), der(0x17, Buffer.from('270101000000Z'))]));
+  const tbs = der(0x30, Buffer.concat([
+    der(0x02, Buffer.from([0x01, 0x02])),
+    der(0x30, oidShaRsa),
+    nameSeq('Toolveris CA'),
+    validity,
+    nameSeq('toolveris.example'),
+    der(0x30, der(0x30, oidRsa))
+  ]));
+  const certDer = der(0x30, tbs);
+  const certInfo = await run('security.x509', certDer.toString('base64'));
+  assert.match(certInfo, /Serial: 01:02[\s\S]*Issuer: CN=Toolveris CA[\s\S]*Subject: CN=toolveris\.example[\s\S]*sha256WithRSAEncryption/);
+
+  assert.match(await run('codec.unicode', 'e\u0301', {mode: 'NFC'}), /^é[\s\S]*Code points: 1/);
+  const qp = await run('codec.qp', 'Hello = Toolveris ✓', {mode: 'Encode'});
+  assert.match(qp, /=3D/);
+  assert.equal(await run('codec.qp', qp, {mode: 'Decode'}), 'Hello = Toolveris ✓');
+
+  const a85 = await run('codec.ascii85', 'Man ', {mode: 'Ascii85 Encode'});
+  assert.equal(a85, '<~9jqo^~>');
+  assert.equal(await run('codec.ascii85', a85, {mode: 'Ascii85 Decode'}), 'Man ');
+  const z85 = await run('codec.ascii85', 'Test', {mode: 'Z85 Encode'});
+  assert.equal(await run('codec.ascii85', z85, {mode: 'Z85 Decode'}), 'Test');
+});
+
+test('batch 10b: semver_range, sql_insert, har, json_flatten, hreflang, rss, bitwise, interpolate, crc, prorate, sanitize and template', async () => {
+  const sr = await run('dev.semver_range', '1.0.0\n1.4.2\n2.0.0', {other: '^1.2.0'});
+  assert.match(sr, /MATCH\s+1\.4\.2[\s\S]*Highest match: 1\.4\.2/);
+
+  const sql = await run('dev.sql_insert', '[{"id":1,"name":"O\'Reilly","ok":true}]', {tableName: 'users'});
+  assert.match(sql, /CREATE TABLE "users"[\s\S]*INSERT INTO "users" \("id", "name", "ok"\) VALUES \(1, 'O''Reilly', TRUE\);/);
+
+  const har = await run('dev.har', JSON.stringify({log: {creator: {name: 'Test'}, entries: [{time: 42, request: {method: 'GET', url: 'https://a.test/'}, response: {status: 200, content: {mimeType: 'text/html', size: 2048}}}]}}));
+  assert.match(har, /Requests: 1[\s\S]*42 ms\s+\[200\] GET/);
+
+  const flat = await run('dev.json_flatten', '{"a":{"b":[10,20]}}', {mode: 'Flatten dot paths'});
+  assert.deepEqual(JSON.parse(flat), {'a.b[0]': 10, 'a.b[1]': 20});
+  assert.deepEqual(JSON.parse(await run('dev.json_flatten', flat, {mode: 'Unflatten to nested JSON'})), {a: {b: [10, 20]}});
+
+  assert.match(await run('web.hreflang', 'en https://example.com/\nx-default https://example.com/'), /Hreflang annotations valid \(2 tags\)/);
+  assert.match(await run('web.rss', '<rss version="2.0"><channel><title>News</title><item><title>Post</title><guid>1</guid></item></channel></rss>'), /Feed format: RSS 2\.0[\s\S]*Items: 1/);
+
+  assert.match(await run('math.bitwise', '', {mode: 'XOR (A ^ B)', valA: '0x0F', valB: '0x03'}), /Decimal \(unsigned\): 12[\s\S]*0x0000000C/);
+  assert.match(await run('math.interpolate', '', {mode: 'Linear & Smoothstep', a: 10, b: 20, t: 0.25}), /Linear lerp: 12\.500000/);
+
+  assert.match(await run('eng.crc', '123456789', {mode: 'UTF-8 text'}), /CRC-32 \(IEEE 802\.3\):\s+0xCBF43926/);
+  assert.match(await run('business.prorate', '', {oldPrice: 20, newPrice: 60, totalDays: 30, remDays: 15}), /Net invoice adjustment:\s+\+20\.00/);
+  assert.equal(await run('text.sanitize', '“Hello\u200B  world!”', {mode: 'All safe normalizations'}), '"Hello world!"');
+  assert.equal(await run('text.template', 'Hi {{user.name}}, role={{role|guest}}', {other: '{"user":{"name":"<b>Ada</b>"}}', mode: 'HTML-escape values'}), 'Hi &lt;b&gt;Ada&lt;/b&gt;, role=guest');
+});
+
+test('batch 11a: wav dither/dtmf, text-shadow, tint, spdx, editorconfig, murmur3, jwks, varint and bcd/gray', async () => {
+  const wf = new File([audio.encodeWav16(new Float32Array([0.1, -0.2, 0.3, -0.4]), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const d8 = await run('audio.dither', wf, {mode: '8-bit unsigned (TPDF dither)'});
+  const p8 = audio.parseWavBytes(new Uint8Array(await d8.blob.arrayBuffer()));
+  assert.equal(p8.bitsPerSample, 8);
+  assert.equal(p8.frames, 4);
+
+  const dtmf = await run('audio.dtmf', '19*#', {toneMs: 100, pauseMs: 50});
+  const dp = audio.parseWavBytes(new Uint8Array(await dtmf.blob.arrayBuffer()));
+  assert.equal(dp.sampleRate, 8000);
+  assert.equal(dp.frames, 4 * 1200);
+
+  assert.match(await run('design.shadowtext', '', {mode: 'Crisp 3D extrude'}), /text-shadow: 1px 1px 0/);
+  assert.match(await run('design.tint', '#315bdd'), /--tint-500: #315bdd;/);
+  assert.match(await run('dev.spdx', 'Permission is hereby granted, free of charge... The software is provided "AS IS"'), /Detected SPDX match: MIT/);
+  assert.match(await run('dev.editorconfig', '', {mode: 'Generate .editorconfig', indentStyle: 'space', indentSize: 4}), /indent_size = 4/);
+  assert.match(await run('dev.murmurhash', 'hello', {seed: 0}), /MurmurHash3 \(32-bit\): 0x248BFA47/);
+  assert.match(await run('security.jwks', '{"keys":[{"kid":"k1","kty":"EC","alg":"ES256","use":"sig"}]}'), /No public-JWKS issues detected/);
+
+  const zig = await run('codec.varint', '-1000', {mode: 'Encode ZigZag Signed LEB128'});
+  assert.equal(await run('codec.varint', zig, {mode: 'Decode ZigZag Signed LEB128'}), '-1000');
+
+  assert.match(await run('codec.bcd', '13', {mode: 'Decimal to Gray & BCD'}), /Binary: 1101[\s\S]*Gray code: 1011[\s\S]*0001 0011/);
+  assert.match(await run('codec.bcd', '1011', {mode: 'Gray code binary to Decimal'}), /Decimal: 13/);
+});
+
+test('batch 11b: schemamock, regex_explain, redirects, pivot, meta_robots, zone, polynomial, sets, checkdigit, workdays, similarity and listjoin', async () => {
+  const mock = JSON.parse(await run('dev.schemamock', '{"type":"object","properties":{"email":{"type":"string","format":"email"},"n":{"type":"integer","minimum":5}}}'));
+  assert.equal(mock.email, 'user@toolveris.example');
+  assert.equal(mock.n, 5);
+
+  assert.match(await run('dev.regex_explain', '(a+)+$'), /WARN: Nested quantifiers/);
+  assert.match(await run('dev.redirects', '/old /new 301', {mode: 'Nginx return/rewrite'}), /location = \/old \{ return 301 \/new; \}/);
+  assert.match(await run('data.pivot', 'team,pts\na,10\na,20\nb,5', {groupCol: 'team', valueCol: 'pts'}), /a: count=2, sum=30, avg=15\.00/);
+  assert.match(await run('web.meta_robots', 'noindex, nofollow'), /Allow indexing: No[\s\S]*Follow links: No/);
+  assert.match(await run('web.zone', 'www IN A 192.0.2.1\nwww IN CNAME a.example.'), /ERROR: www has CNAME/);
+  assert.match(await run('math.polynomial', '1, -5, 6', {xVal: 4}), /Derivative P'\(x\) = 2x - 5[\s\S]*P\(4\) = 2,\s+P'\(4\) = 3/);
+  assert.match(await run('math.sets', 'a\nb', {other: 'b\nc'}), /Intersection \(1\): b/);
+  assert.match(await run('eng.checkdigit', '7992739871', {mode: 'Luhn Mod-10'}), /Appended Luhn check digit: 79927398713/);
+  assert.match(await run('eng.checkdigit', 'DE89370400440532013000', {mode: 'IBAN Mod-97'}), /Valid check digits/);
+  assert.match(await run('time.workdays', '2026-12-25', {mode: 'Count business days (A to B)', startDate: '2026-12-21', endDate: '2026-12-25'}), /Business days: 4 · Weekday holidays skipped: 1/);
+  assert.match(await run('text.similarity', 'kitten', {other: 'sitting'}), /Levenshtein edit distance: 3/);
+  assert.equal(await run('data.listjoin', "a\nO'Brien", {mode: "SQL IN ('a', 'b')"}), "('a', 'O''Brien')");
+});
+
+test('batch 12a: wav bitcrush/delay, radius, spacing, gradtext, uuid_inspect, systemd, otpuri, netstring and base91', async () => {
+  const wf = new File([audio.encodeWav16(new Float32Array(800).fill(0.5), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const bc = await run('audio.bitcrush', wf, {bits: 4, holdFrames: 2});
+  assert.ok(bc.blob.size > 44);
+  const dl = await run('audio.delay', wf, {delayMs: 50, feedback: 20, mix: 50});
+  assert.ok(dl.blob.size > 44);
+
+  assert.match(await run('design.radius', '', {mode: 'Organic Blob'}), /42% 58% 70% 30%/);
+  assert.match(await run('design.spacing', '', {mode: 'Geometric 1.5x', basePx: 8}), /--space-2:/);
+  assert.match(await run('design.gradtext', 'Hello'), /background-clip: text;/);
+  assert.match(await run('dev.uuid_inspect', '01937698-7c00-7000-8000-000000000001'), /Version: v7[\s\S]*Embedded v7 Timestamp/);
+  assert.match(await run('dev.systemd', '', {mode: 'Generate hardened .service', user: 'appuser'}), /User=appuser[\s\S]*NoNewPrivileges=true/);
+
+  const uri = await run('security.otpuri', 'GEZDGNBVGY3TQOJQ', {mode: 'Build otpauth:// URI', issuer: 'Toolveris', account: 'ada@test'});
+  assert.match(uri, /^otpauth:\/\/totp\/Toolveris:ada%40test\?/);
+  assert.match(await run('security.otpuri', uri, {mode: 'Parse otpauth:// URI'}), /Base32 secret length: 16 chars \(10 bytes\)/);
+
+  const ns = await run('codec.netstring', 'hello ✓', {mode: 'Encode Netstring'});
+  assert.equal(ns, '9:hello ✓,');
+  assert.equal(await run('codec.netstring', ns, {mode: 'Decode Netstring'}), 'hello ✓');
+
+  const b91 = await run('codec.base91', 'Toolveris basE91 test!', {mode: 'Encode'});
+  assert.equal(await run('codec.base91', b91, {mode: 'Decode'}), 'Toolveris basE91 test!');
+});
+
+test('batch 12b: packagejson, tsconfig, transpose, jsondedup, securitytxt, preload, npv, distribution, resistor, iso_interval, doccomment and grep', async () => {
+  assert.match(await run('dev.packagejson', '{"name":"app","version":"1.0.0","license":"MIT","dependencies":{"a":"*"}}'), /Unpinned or remote dependency spec "a": "\*"/);
+  assert.match(await run('dev.tsconfig', '// comment\n{"compilerOptions":{"target":"ES2022","strict":false}}', {mode: 'Audit pasted tsconfig'}), /Enable "strict": true/);
+  assert.equal(await run('data.transpose', 'a,b\n1,2', {mode: 'Comma-delimited (CSV)'}), 'a,1\nb,2');
+
+  const deduped = JSON.parse(await run('data.jsondedup', '[{"id":2,"v":"b"},{"id":1,"v":"a"},{"id":2,"v":"new"}]', {keyField: 'id', mode: 'Keep last duplicate', sortOrder: 'Ascending'}));
+  assert.deepEqual(deduped, [{id: 1, v: 'a'}, {id: 2, v: 'new'}]);
+
+  assert.match(await run('web.securitytxt', 'Contact: mailto:sec@a.test\nExpires: 2027-01-01T00:00:00Z'), /RFC 9116 required fields present/);
+  assert.match(await run('web.preload', '/app.css', {mode: 'preload', asType: 'auto'}), /as="style"[\s\S]*Link: <\/app\.css>; rel=preload; as=style/);
+  assert.match(await run('math.npv', '-1000, 600, 600', {rate: 10}), /Net Present Value \(NPV\): 41\.32/);
+  assert.match(await run('math.distribution', '', {mode: 'Normal Z-score & CDF', valA: 0}), /Cumulative P\(Z <= 0\) = 0\.500000/);
+  assert.match(await run('eng.resistor', 'brown black red gold', {mode: '4-band color code → Ω'}), /Resistance: 1 kΩ \(1000 Ω\)[\s\S]*±5%/);
+  assert.match(await run('time.iso_interval', 'P1DT2H30M', {mode: 'Parse ISO 8601 duration'}), /95,400 s/);
+  assert.match(await run('text.doccomment', 'Hello Toolveris docs', {mode: 'JSDoc /** ... */', width: 40}), /\/\*\*\n \* Hello Toolveris docs\n \*\//);
+  assert.match(await run('text.grep', 'ok 1\nerr 2\nok 3', {query: 'err', mode: 'Keep matches (contains)', lineNums: 'Show line #'}), /Matched 1 of 3[\s\S]*2: err 2/);
+});
+
+test('batch 13a: tile store zip, audio filter/sweep, css filters/clippath/focusring, uritemplate, makefile, mcf, htmltext and uuencode', async () => {
+  const tz = b13a.packStoreZip([{name: 't1.txt', bytes: new TextEncoder().encode('hello')}, {name: 't2.txt', bytes: new TextEncoder().encode('world')}]);
+  const tzReport = await run('archive.inspect', new File([tz], 'tiles.zip', {type: 'application/zip'}));
+  assert.match(tzReport, /t1\.txt .* CRC OK[\s\S]*t2\.txt .* CRC OK/);
+
+  const wf = new File([audio.encodeWav16(Float32Array.from({length: 4000}, (_, i) => Math.sin(i * 0.4) * 0.6), 1, 8000)], 'a.wav', {type: 'audio/wav'});
+  const lp = await run('audio.filter', wf, {mode: 'Low-pass filter', cutoffHz: 400});
+  assert.ok(lp.blob.size > 44);
+  const sw = await run('audio.sweep', '', {mode: 'Logarithmic chirp', startHz: 100, endHz: 2000, duration: 0.5});
+  const swp = audio.parseWavBytes(new Uint8Array(await sw.blob.arrayBuffer()));
+  assert.equal(swp.frames, 22050);
+
+  assert.match(await run('design.filters', '', {mode: 'filter', blur: 6, brightness: 110}), /filter: blur\(6px\) brightness\(110%\);/);
+  assert.match(await run('design.clippath', '', {mode: 'Hexagon'}), /clip-path: polygon\(25% 5%/);
+  assert.match(await run('design.focusring', '', {ringColor: '#315bdd', widthPx: 3, offsetPx: 2}), /outline: 3px solid rgb\(49, 91, 221\)/);
+
+  assert.equal(await run('dev.uritemplate', 'https://example.com/u/{id}{?q,page}', {other: '{"id":"ada","q":"toolveris"}'}),
+    'https://example.com/u/ada?q=toolveris');
+
+  assert.match(await run('dev.makefile', 'clean:\n  rm -rf build'), /ERROR L2: Recipe line starts with spaces/);
+  assert.match(await run('security.mcf', '$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW'), /Format: bcrypt \(MCF\)[\s\S]*Cost factor: 2\^12/);
+  assert.equal(await run('codec.htmltext', '<script>evil()</script><p>Hello <b>Toolveris &amp; Co</b>!</p><div>Line 2</div>'), 'Hello Toolveris & Co!\nLine 2');
+
+  const uu = await run('codec.uuencode', 'Hello Unix 🌍', {mode: 'UUencode', filename: 'hi.txt'});
+  assert.match(uu, /^begin 644 hi\.txt/);
+  assert.equal(await run('codec.uuencode', uu, {mode: 'UUdecode'}), 'Hello Unix 🌍');
+});
+
+test('batch 13b: jsonmerge, csvfilter, xmljson, regexreplace, cachecontrol, viewport, vector, linsolve, kinematics, pace, titlecase and cut', async () => {
+  const merged = JSON.parse(await run('dev.jsonmerge', '{"a":1,"b":{"x":1,"y":2}}', {other: '{"b":{"y":null,"z":3}}'}));
+  assert.deepEqual(merged, {a: 1, b: {x: 1, z: 3}});
+
+  assert.equal(await run('data.csvfilter', 'k,v\na,5\nb,20\nc,10', {col: 'v', mode: 'Greater than (>)', val: '6', sortDir: 'Descending'}), 'k,v\nb,20\nc,10');
+
+  const x2j = JSON.parse(await run('data.xmljson', '<book id="9"><title>Rust</title></book>', {mode: 'XML to JSON'}));
+  assert.deepEqual(x2j, {book: {'@attributes': {id: '9'}, title: 'Rust'}});
+  assert.match(await run('data.xmljson', JSON.stringify(x2j), {mode: 'JSON to XML'}), /<book id="9">\s*<title>Rust<\/title>\s*<\/book>/);
+
+  assert.equal(await run('dev.regexreplace', 'a-10 b-20', {pattern: '([a-z])-(\\d+)', replacement: '$1:$2', flags: 'g'}), 'a:10 b:20');
+  assert.match(await run('web.cachecontrol', 'public, immutable', {mode: 'Inspect Cache-Control'}), /WARN: immutable/);
+  assert.match(await run('web.viewport', '<meta name="viewport" content="width=device-width, user-scalable=no">', {mode: 'Audit viewport meta'}), /ERROR \(a11y\)/);
+
+  assert.match(await run('math.vector', '1, 0, 0', {other: '0, 1, 0'}), /Dot product \(A · B\): 0\.000000[\s\S]*Cross product \(A × B\): <0, 0, 1>[\s\S]*Angle between A and B: 90\.0000°/);
+  assert.equal(await run('math.linsolve', '2 1 5\n1 -1 1'), 'x = 2\ny = 1');
+  assert.match(await run('eng.kinematics', '', {mode: 'SUVAT 1D motion (u, a, t)', u: 0, a: 10, t: 4}), /Final velocity .* 40\.0000[\s\S]*Displacement .* 80\.0000/);
+  assert.match(await run('everyday.pace', '', {mode: '5K', hours: 0, minutes: 25, seconds: 0}), /Pace: 5:00 \/km[\s\S]*Speed: 12\.00 km\/h/);
+  assert.equal(await run('text.titlecase', 'getting started with the API in practice', {mode: 'Title Case (AP / Chicago)'}), 'Getting Started with the API in Practice');
+  assert.equal(await run('text.cut', 'alice:1001:/bin/zsh\nbob:1002:/bin/sh', {mode: 'Colon (:)', fieldNum: 3}), '/bin/zsh\n/bin/sh');
 });
