@@ -34,6 +34,7 @@ const symbols = {
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + symbols[name] + '"/></svg>';
 const modes = {
+  ...Object.fromEntries(Object.keys(printTools.handlers).map(id=>[id,['A4','Letter']])),
   'image.crop':['Square','Landscape 16:9','Portrait 4:5'],
   'image.convert':['JPEG','WebP','PNG'],
   'image.compress':['WebP','JPEG'],
@@ -329,10 +330,11 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split','image.channel','image.halftone'].includes(id);
+  const printPrompt = id.startsWith('pdf.') && printTools.prompts[id.slice(4)];
+  const mediaTool = Object.hasOwn(photoTools.handlers,id) || Object.hasOwn(printTools.handlers,id) || Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram','image.sprite','image.posterize','image.tilt','image.duotone','image.noise','image.vignette','image.edges','image.split','image.channel','image.halftone'].includes(id);
   const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter','audio.pan','audio.tremolo'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
-  const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
+  const multi = ['pdf.proof','pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
   const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep','audio.pan','audio.tremolo'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
@@ -346,15 +348,20 @@ function edit(tool) {
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
   if (mediaTool) {
-    if (id === 'pdf.text') {
-      field('direction','Writing direction','select',['Left to right','Right to left']);
+    if (id === 'pdf.text' || printPrompt) {
+      if (id === 'pdf.checklist') field('sheetTitle','Heading','text','Checklist');
+      if (id === 'pdf.calendar') field('weekStart','Week starts on','select',['Monday','Sunday']);
+      if (!printPrompt) field('direction','Writing direction','select',['Left to right','Right to left']);
       const label = document.createElement('label');
       label.className = 'document';
-      label.textContent = 'Document text';
+      label.textContent = printPrompt || 'Document text';
       const area = document.createElement('textarea');
       area.id = 'documentText';
       area.dir = 'auto';
-      area.placeholder = 'Paste or type your document…';
+      area.placeholder = ({
+        'pdf.calendar':'2027-02', 'pdf.cards':'Capital of Japan | Tokyo', 'pdf.labels':'Studio | Box 12',
+        'pdf.checklist':'Review draft\nSend final copy'
+      })[id] || 'Paste or type your document…';
       label.append(area);
       $('options').append(label);
     } else {
@@ -428,7 +435,18 @@ function edit(tool) {
     'data.csvprofile':'Delimiter','data.ndjsonfilter':'Predicate','web.permissions':'Action',
     'math.sequences':'Sequence type','text.box':'Frame style'
   };
-  if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (modes[id]) field('mode',id.startsWith('pdf.') ? 'Paper' : labels[id] || 'Format','select',modes[id]);
+  if (id==='pdf.poster') {
+    const span=field('span','Poster span (2–3 sheets)','number','2');
+    span.min='2'; span.max='3';
+  }
+  if (id==='image.trim') field('cutoff','Ignore opacity up to (0–254)','number','0');
+  if (id==='image.repeat') field('tiles','Tiles per side (2–6)','number','3');
+  if (id==='image.reflection') field('reflectPct','Reflection height (10–100%)','number','50');
+  if (['image.key','image.splash','image.matte'].includes(id)) {
+    field('pickColor',id==='image.matte'?'Background':id==='image.key'?'Remove color':'Keep color','color',id==='image.splash'?'#315bdd':'#ffffff');
+    if (id!=='image.matte') field('tolerance','Channel tolerance (0–255)','number','30');
+  }
   if (id === 'image.halftone') {
     field('cellSize','Dot cell size (px)','number','8');
     field('dotColor','Ink / dot color','color','#172640');
@@ -986,7 +1004,7 @@ function edit(tool) {
     field('angle','Angle (deg)','number','135');
   }
   const limitHint = mediaTool
-    ? (id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.'
+    ? (printPrompt ? ' Raster PDF · A4 or Letter.' : id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.'
       : ' PNG, JPEG or WebP up to 12 MiB, 12 MP and 8192 px per side.' + (multi ? ' Up to 12 files, 48 MiB combined.' : ''))
     : (audioFileTool || id === 'audio.tone') ? ' Uncompressed PCM or IEEE-float WAV up to 24 MiB. Runs locally.'
     : id === 'files.checksum' ? ' Up to 64 MiB per file. Runs locally.'

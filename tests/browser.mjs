@@ -59,47 +59,62 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 272')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 288')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),272);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),288);
     const check1 = await evaluate('('+smoke.toString()+')()');
     assert.equal(check1,227);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 272')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 288')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 272')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 288')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 272')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 288')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
     assert.equal(check4,9);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra3'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 272')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 288')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check5 = await evaluate('('+smokeExtra3.toString()+')()');
     assert.equal(check5,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra4'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 272')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 288')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check6 = await evaluate('('+smokeExtra4.toString()+')()');
     assert.equal(check6,8);
+    for (const [phase,count] of [['photo',10],['print',6]]) {
+      const query='?width='+width+'&phase='+phase;
+      await send('Page.navigate',{url:url+query});
+      for (let n=0;n<100;n++) {
+        if (await evaluate('location.search === "'+query+'" && document.querySelectorAll(".open").length === 288')) break;
+        await new Promise(done => setTimeout(done,50));
+      }
+      assert.equal(await evaluate('('+smokeExtra4.toString()+')("'+phase+'")'),count);
+    }
+    for (const kind of ['trim','key','matte','dither','levels','balance','median','reflection','repeat','splash']) {
+      const png = await waitForFile(resolve(folder,kind+'.png'));
+      assert.equal(png.readUInt32BE(0),0x89504e47);
+      assert.equal(png.readUInt32BE(16),kind==='repeat'?72:kind==='trim'?22:24);
+      assert.equal(png.readUInt32BE(20),kind==='repeat'?54:kind==='reflection'?27:18);
+    }
 
     for (const name of ['channel.png','halftone.png']) {
       const png = await waitForFile(resolve(folder,name));
@@ -185,10 +200,12 @@ try {
       assert.equal(w.toString('ascii',8,12),'WAVE');
     }
 
-    for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
+    for (const [name,count] of [['images.pdf',2],['text.pdf',3],['poster.pdf',4],['proof.pdf',2],
+      ['checklist.pdf',2],['labels.pdf',1],['cards.pdf',1],['calendar.pdf',1]]) {
       const path = resolve(folder,name);
       const pdf = (await waitForFile(path)).toString('latin1');
       assert.ok(pdf.startsWith('%PDF-1.4'));
+      if (name==='poster.pdf') assert.ok(pdf.includes('/MediaBox [0 0 842 595]'));
       assert.equal(pdf.split('/Type /Page ').length-1,count);
       const offset = Number(pdf.split('startxref\n').pop().split('\n')[0]);
       assert.equal(pdf.slice(offset,offset+4),'xref');
@@ -973,7 +990,7 @@ async function smokeExtra3() {
   return 8;
 }
 
-async function smokeExtra4() {
+async function smokeExtra4(phase) {
   const get = id => document.getElementById(id);
   const click = id => get(id).click();
   const set = (id,value) => {
@@ -1000,6 +1017,46 @@ async function smokeExtra4() {
     get('file').files = dt.files;
   };
 
+  if (phase) {
+    ctx.clearRect(0,0,2,18);
+    ctx.fillStyle='#ff0000'; ctx.fillRect(18,8,1,1);
+    const padded = new File([await new Promise(d => c.toBlob(d))], 'padded.png', {type:'image/png'});
+    const documents = {
+      checklist:Array.from({length:21},(_,i)=>'Review print sample '+(i+1)).join('\n'),
+      labels:'Design studio | Box 12\nWorkshop | Shelf 4',
+      cards:'Capital of Japan | Tokyo\nSix times seven | 42', calendar:'2024-02'
+    };
+    const jobs = Object.keys(phase==='photo'?photoTools.handlers:printTools.handlers);
+    for (const id of jobs) {
+      const kind=id.split('.')[1], name=tools.find(t=>t.id===id).display_name;
+      openTool(name);
+      if (documents[kind]) set('documentText',documents[kind]);
+      else setFiles(kind==='proof'?Array.from({length:7},(_,i)=>new File([imgFile],'sample'+i+'.png',{type:'image/png'})):[padded]);
+      if (kind==='calendar') set('mode','Letter');
+      click('run');
+      while (get('run').disabled) await new Promise(d=>setTimeout(d,5));
+      const images=document.querySelectorAll('#imagePreview canvas');
+      check(!get('save').hidden && images.length && fits(),name+' '+get('status').textContent);
+      if (id.startsWith('image.')) {
+        const at=(x,y)=>images[0].getContext('2d').getImageData(x,y,1,1).data;
+        if (kind==='matte') check(at(0,0).every(v=>v===255),kind);
+        if (kind==='key') check(at(20,0)[3]===0 && at(6,0)[3]===255,kind);
+        if (kind==='trim') check(at(0,0)[3]===255,kind);
+        if (kind==='median') check(at(18,8)[1]===255,kind);
+        if (kind==='reflection') check(at(8,18)[3]>at(8,26)[3] && at(8,18)[3]<150,kind);
+        if (kind==='repeat') check(at(32,19)[0]===49,kind);
+        if (kind==='splash') check(at(18,8)[0]===54 && at(6,0)[0]===49,kind);
+        if (kind==='dither') check(at(6,0)[0]===0 || at(6,0)[0]===255,kind);
+        if (kind==='levels') check(at(6,0)[0]===0,kind);
+        if (kind==='balance') check(at(6,0)[0]>49,kind);
+      } else {
+        check(images.length===({poster:4,proof:2,checklist:2}[kind] || 1),name);
+        check(images[0].width===(kind==='calendar'?306:kind==='poster'?421:298),name+' paper');
+      }
+      click('save'); click('back');
+    }
+    return jobs.length;
+  }
   openTool('Sobel edges & emboss');
   setFiles([imgFile]);
   click('run');

@@ -2,14 +2,17 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-Search **272 offline catalog entries**, mark favorites or return to recent tools. The browser preview runs from one HTML file. Work with images, audio, PDFs, text, structured data, design assets and calculations without uploading your files.
+Search **288 offline catalog entries**, mark favorites or return to recent tools. The browser preview runs from one HTML file. Work with images, audio, PDFs, text, structured data, design assets and calculations without uploading your files.
 
-The latest batch adds image channel extraction and halftone effects, stereo panning and tremolo for WAV files, CSV profiling, JSON path inspection, IPv4 range aggregation and weighted bill splitting. The CSV profiler expects a header and consistent rows of up to 512 columns.
+The latest batch adds ten image tools and six printable PDF layouts. Search for a task such as “trim transparent margins” or “study cards” to open it.
 
 ## Images, audio, PDF and files
 
 Select a tool, choose your input and preview the result before downloading a separate copy or copying the report.
 
+- Trim transparent margins, remove a color, flatten transparency, isolate a color or apply black-and-white dithering.
+- Stretch color levels, correct white balance, reduce speckle noise, add a fading reflection or preview a repeating texture.
+- Print tiled posters at actual size or review photos on proof sheets. Create checklists, cut-out labels, foldable study cards and monthly calendars on A4 or Letter paper.
 - Resize, center-crop, rotate or mirror static PNG, JPEG and WebP images. Adjust brightness, contrast and saturation.
 - Convert images between PNG, JPEG and WebP with quality control, or compress to a target KiB file size.
 - Inspect embedded image metadata (including EXIF orientation) and export a clean copy with metadata stripped.
