@@ -79,7 +79,23 @@ const modes = {
   'math.matrix':['Transpose','Determinant & Trace','Inverse','Multiply (A × B)'],
   'math.percent':['Percent of','Percent change','What % is A of B','Markup & margin'],
   'time.duration':['Difference (A to B)','Add / subtract offset'],
-  'text.morse':['Encode','Decode']
+  'text.morse':['Encode','Decode'],
+  'image.watermark':['Bottom right','Center','Tiled'],
+  'image.border':['Solid color','Transparent'],
+  'design.boxshadow':['Drop shadow','Inset'],
+  'dev.htmlentities':['Encode reserved','Encode non-ASCII','Decode'],
+  'dev.jsonschema':['Infer schema','Validate against schema'],
+  'codec.rot':['ROT13','Caesar shift','ROT47'],
+  'security.uuidv5':['DNS','URL','OID','X500','Custom UUID'],
+  'security.aes':['Encrypt','Decrypt'],
+  'math.geometry':['Circle','Rectangle','Triangle (3 sides)','Sphere','Cylinder','Cone'],
+  'math.roman':['Auto','Number to Roman','Roman to Number'],
+  'business.roi':['ROI & CAGR','Break-even'],
+  'business.salary':['Annual','Monthly','Bi-weekly','Weekly','Daily','Hourly'],
+  'web.opengraph':['website','article','product'],
+  'text.redact':['All standard patterns','Emails','IPv4 addresses','Bearer / tokens'],
+  'text.nato':['Encode','Decode'],
+  'data.ndjson':['NDJSON to JSON array','JSON array to NDJSON','Validate lines']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -162,13 +178,15 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
     'files.csvdiff':['Original CSV','Modified CSV'],
     'math.prime':['Integer A','Integer B (optional for GCD/LCM)'],
-    'math.matrix':['Matrix A','Matrix B (for A × B)']
+    'math.matrix':['Matrix A','Matrix B (for A × B)'],
+    'dev.jsonschema':['JSON data','JSON Schema (for validation)'],
+    'dev.gitignore':['.gitignore rules','File paths (one per line)']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -190,17 +208,19 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || id === 'image.watermark' || id === 'image.border';
   const audioFileTool = id === 'audio.inspect' || id === 'audio.trim' || id === 'audio.waveform';
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
   const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim' || id === 'audio.tone' || id === 'audio.waveform';
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
-    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' || id === 'security.totp' ||
-    id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' || id === 'security.password';
-  $('imagePreview').hidden = !(previewOnly || id === 'design.qr');
-  $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr';
-  if (id === 'design.qr') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
+    id === 'design.boxshadow' || id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
+    id === 'security.totp' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
+    id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'eng.ohm' ||
+    id === 'business.roi' || id === 'business.salary' || id === 'web.opengraph';
+  $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
+  $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
+  if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
   if (mediaTool) {
     if (id === 'pdf.text') {
       field('direction','Writing direction','select',['Left to right','Right to left']);
@@ -245,9 +265,73 @@ function edit(tool) {
     'math.units':'Category','dev.timestamp':'Input unit','everyday.random':'Mode',
     'audio.trim':'Gain','audio.tone':'Waveform','design.qr':'ECC level',
     'design.typography':'Scale ratio','design.gradient':'Type','math.base':'Input base',
-    'math.matrix':'Operation','math.percent':'Mode','time.duration':'Mode'
+    'math.matrix':'Operation','math.percent':'Mode','time.duration':'Mode',
+    'image.watermark':'Position','image.border':'Background','design.boxshadow':'Style',
+    'security.uuidv5':'Namespace','security.aes':'Action','math.geometry':'Shape',
+    'business.roi':'Calculation','business.salary':'Input period','web.opengraph':'og:type'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.watermark') {
+    field('text','Watermark text','text','Toolveris');
+    field('fontSize','Font size (px)','number','32');
+    field('opacity','Opacity (%)','number','35');
+    field('color','Color','color','#172640');
+  }
+  if (id === 'image.border') {
+    field('padding','Padding (px)','number','24');
+    field('radius','Corner radius (px)','number','0');
+    field('bgColor','Frame color','color','#ffffff');
+  }
+  if (id === 'design.boxshadow') {
+    field('x','Offset X (px)','number','0');
+    field('y','Offset Y (px)','number','12');
+    field('blur','Blur (px)','number','28');
+    field('spread','Spread (px)','number','-4');
+    field('shadowColor','Shadow color','text','rgba(23, 38, 64, 0.18)');
+  }
+  if (id === 'codec.rot') field('shift','Caesar shift','number','3');
+  if (id === 'security.uuidv5') field('customNs','Custom namespace UUID','text','');
+  if (id === 'security.aes') field('password','Passphrase (not saved)','password','');
+  if (id === 'math.geometry') {
+    field('dimA','Radius / Side A / Width','number','5');
+    field('dimB','Height / Side B','number','10');
+    field('dimC','Side C (triangle)','number','6');
+  }
+  if (id === 'math.quadratic') {
+    field('coefA','a (x²)','number','1');
+    field('coefB','b (x)','number','-5');
+    field('coefC','c','number','6');
+  }
+  if (id === 'eng.ohm') {
+    field('volts','Voltage V (0=solve)','number','12');
+    field('amps','Current A (0=solve)','number','0');
+    field('ohms','Resistance Ω (0=solve)','number','100');
+    field('watts','Power W (0=solve)','number','0');
+  }
+  if (id === 'business.roi') {
+    field('valA','Initial / Fixed cost','number','1000');
+    field('valB','Final / Variable cost','number','1500');
+    field('valC','Years / Unit price','number','3');
+  }
+  if (id === 'business.salary') {
+    field('amount','Amount','number','60000');
+    field('hoursWeek','Hours / week','number','40');
+    field('weeksYear','Weeks / year','number','52');
+  }
+  if (id === 'web.utm') {
+    field('source','utm_source','text','newsletter');
+    field('medium','utm_medium','text','email');
+    field('campaign','utm_campaign','text','launch');
+    field('term','utm_term (optional)','text','');
+    field('content','utm_content (optional)','text','');
+  }
+  if (id === 'web.opengraph') {
+    field('title','og:title','text','Toolveris');
+    field('desc','og:description','text','');
+    field('url','og:url','text','');
+    field('image','og:image','text','');
+  }
+  if (id === 'text.redact') field('custom','Extra phrase to redact (optional)','text','');
   if (id === 'audio.tone') {
     field('frequency','Frequency (Hz)','number','440');
     field('duration','Duration (s)','number','1');
@@ -368,8 +452,11 @@ function edit(tool) {
   }
   const colors = id === 'design.contrast';
   if (id !== 'everyday.random') $('source').hidden = hideSource;
-  $('preview').hidden = !(colors || id === 'design.color' || id === 'design.gradient');
+  $('preview').hidden = !(colors || id === 'design.color' || id === 'design.gradient' || id === 'design.boxshadow');
   $('preview').style.backgroundImage = '';
+  $('preview').style.boxShadow = '';
+  $('preview').style.backgroundColor = '';
+  $('preview').style.color = '';
   if (colors) {
     field('foreground','Text color','color','#203052');
     field('background','Background','color','#ffffff');
@@ -399,13 +486,21 @@ function edit(tool) {
     }
   }
   if (id === 'everyday.random') $('source').hidden = $('mode').value !== 'Pick from list';
-  if (colors || id === 'design.color' || id === 'design.gradient') preview();
+  if (colors || id === 'design.color' || id === 'design.gradient' || id === 'design.boxshadow') preview();
   $('run').textContent = id === 'text.replace' ? 'Preview replacements' : tool.display_name;
   $('title').focus();
 }
 
 function preview() {
   $('preview').style.backgroundImage = '';
+  $('preview').style.boxShadow = '';
+  if (current?.id === 'design.boxshadow') {
+    $('preview').style.backgroundColor = '#ffffff';
+    $('preview').style.color = '#172640';
+    const inset = $('mode')?.value === 'Inset' ? 'inset ' : '';
+    $('preview').style.boxShadow = `${inset}${$('x')?.value || 0}px ${$('y')?.value || 12}px ${$('blur')?.value || 28}px ${$('spread')?.value || -4}px ${$('shadowColor')?.value || 'rgba(23,38,64,0.18)'}`;
+    return;
+  }
   if (current?.id === 'design.gradient') {
     const mode = $('mode')?.value || 'Linear';
     const angle = Number($('angle')?.value || 135);
@@ -435,7 +530,7 @@ function preview() {
 $('editor').oninput = e => {
   if (e.target === $('output')) return;
   invalidate();
-  if ($('foreground') || current?.id === 'design.color' || current?.id === 'design.gradient') preview();
+  if ($('foreground') || current?.id === 'design.color' || current?.id === 'design.gradient' || current?.id === 'design.boxshadow') preview();
 };
 $('run').onclick = async () => {
   invalidate();

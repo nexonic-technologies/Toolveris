@@ -2,7 +2,7 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview has 80 offline tools. Search by task, favorite a tool or revisit a recent tool. Work offline with text, Unicode, Morse, Markdown, slugs, diffs, JSON/CSV/XML/YAML/TOML/SQL/INI, JSONPath, regex, cron expressions, URLs, HTTP/CSP/robots.txt/email headers, SemVer, UUIDs/ULIDs, JWT/PEM/TOTP/SRI, passwords/HMAC/hashes, hex/binary/Base64, units, statistics, primes, matrices, percentages, loans, invoices, scientific math, IPv4/IPv6/MAC, colors/gradients/typography/QR/SVG, images, WAV audio, PDFs, ZIP archives, sitemaps, JSON-LD and saved HTML.
+This development preview has 104 offline tools. Search by task, favorite a tool or revisit a recent tool. Work offline with text, Unicode, Morse, NATO phonetic, ROT ciphers, log redaction, Markdown, slugs, diffs, JSON/NDJSON/CSV/XML/YAML/TOML/SQL/INI, JSON Schema, JSONPath, regex, cURL, chmod, gitignore, cron expressions, URLs/UTM, HTTP/CSP/robots.txt/Open Graph/email headers, SemVer, UUIDs/UUID v5/ULIDs, JWT/PEM/TOTP/SRI, AES-GCM encryption, passwords/HMAC/hashes, hex/binary/Base64, units, statistics, primes, matrices, geometry, equations, Roman numerals, Ohm's law, percentages, loans, invoices, ROI, salary rates, scientific math, IPv4/IPv6/MAC, colors/gradients/box-shadows/typography/QR/Code 128 barcodes/SVG, images (with watermarks and borders), WAV audio, PDFs, ZIP archives, sitemaps, JSON-LD and saved HTML.
 
 ## Images, audio, PDF and files
 

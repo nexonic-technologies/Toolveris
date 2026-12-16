@@ -59,19 +59,26 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 80')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 104')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),80);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),104);
     const check1 = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check1,68);
+    assert.equal(check1,89);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 80')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 104')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
+    await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
+    for (let n=0;n<100;n++) {
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 104')) break;
+      await new Promise(done => setTimeout(done,50));
+    }
+    const check3 = await evaluate('('+smokeExtra.toString()+')()');
+    assert.equal(check3,3);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -118,6 +125,12 @@ try {
     assert.equal(wavePng.readUInt32BE(0),0x89504e47);
     const qrPng = await waitForFile(resolve(folder,'qrcode.png'));
     assert.equal(qrPng.readUInt32BE(0),0x89504e47);
+    const barPng = await waitForFile(resolve(folder,'barcode.png'));
+    assert.equal(barPng.readUInt32BE(0),0x89504e47);
+    const wmPng = await waitForFile(resolve(folder,'watermarked.png'));
+    assert.equal(wmPng.readUInt32BE(0),0x89504e47);
+    const frmPng = await waitForFile(resolve(folder,'framed.png'));
+    assert.equal(frmPng.readUInt32BE(0),0x89504e47);
 
     for (const [name,count] of [['images.pdf',2],['text.pdf',3]]) {
       const path = resolve(folder,name);
@@ -234,13 +247,34 @@ async function smoke() {
     ['Date duration','2026-12-01T00:00:00Z','Delta: 30d'],
     ['Morse code','SOS','... --- ...'],
     ['Inspect Unicode','Hi','U+0048'],
-    ['Compare CSV','id,v\n1,a','~ 1: v: "a" → "b"']
+    ['Compare CSV','id,v\n1,a','~ 1: v: "a" → "b"'],
+    ['CSS box-shadow','','box-shadow:'],
+    ['HTML entities','<a>','&lt;a&gt;'],
+    ['JSON Schema','{"x":1}','"type": "integer"'],
+    ['Parse cURL','curl https://example.com/','Method: GET'],
+    ['Unix chmod','755','rwxr-xr-x'],
+    ['Test gitignore','*.log','IGNORED | a.log'],
+    ['Text cipher (ROT)','Hello','Uryyb'],
+    ['UUID v5','python.org','886313e1-3b8a-5372-9b90-0c9aee199e5d'],
+    ['Encrypt text (AES-GCM)','hello','"alg":"AES-256-GCM"'],
+    ['Geometry calculator','','Area:'],
+    ['Equation solver','','x₁ = 3'],
+    ['Roman numerals','2026','MMXXVI'],
+    ["Ohm's law",'','Resistance (R): 100'],
+    ['ROI and break-even','','Total ROI:'],
+    ['Pay period converter','','Annual: 60000.00'],
+    ['Calendar and ISO week','2026-12-16','2026-W51'],
+    ['UTM campaign URL','https://example.com/','utm_source=newsletter'],
+    ['Open Graph tags','','og:title'],
+    ['Redact patterns','a@b.com','[EMAIL]'],
+    ['NATO phonetic','AB','Alfa Bravo'],
+    ['NDJSON and JSON','{"a":1}','[\n  {\n    "a": 1\n  }\n]']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
     if (!get('source').hidden) set('input',input);
     if (get('otherWrap') && !get('otherWrap').hidden) {
-      set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : 'a\nc');
+      set('other', name === 'Compare CSV' ? 'id,v\n1,b' : name === 'Primes and GCD/LCM' ? '18' : name === 'Test gitignore' ? 'a.log' : 'a\nc');
     }
     if (get('find')) { set('find','l'); set('replacement','X'); }
     if (get('pattern')) set('pattern','\\d+');
@@ -472,6 +506,54 @@ async function smokeMedia() {
   check(document.querySelectorAll('figure').length===3,'Pagination');
   click('save');
   return 14;
+}
+
+async function smokeExtra() {
+  const get = id => document.getElementById(id);
+  const click = id => get(id).click();
+  const set = (id,value) => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  function check(value,name) { if (!value) throw Error(name); }
+  const fits = () => document.documentElement.scrollWidth <= innerWidth;
+  const openTool = name => {
+    set('search',name);
+    const item = [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name);
+    check(item,name+' missing');
+    item.click();
+  };
+  const canvas = document.createElement('canvas');
+  canvas.width = 40; canvas.height = 30;
+  canvas.getContext('2d').fillRect(0,0,40,30);
+  const pngFile = new File([await new Promise(d => canvas.toBlob(d))],'sample.png',{type:'image/png'});
+  const setFile = f => {
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    get('file').files = dt.files;
+  };
+
+  openTool('Watermark image');
+  setFile(pngFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && fits(),'Watermark image');
+  click('save'); click('back');
+
+  openTool('Frame and pad image');
+  setFile(pngFile);
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && fits(),'Frame and pad image');
+  click('save'); click('back');
+
+  openTool('Code 128 barcode');
+  set('input','TOOLVERIS-104');
+  click('run');
+  while (get('run').disabled) await new Promise(d => setTimeout(d,5));
+  check(!get('save').hidden && fits(),'Code 128 barcode');
+  click('save');
+  return 3;
 }
 
 async function inspectPNG(encoded) {

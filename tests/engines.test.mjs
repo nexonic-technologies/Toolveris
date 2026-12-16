@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 80);
+  assert.equal(registry.length, 104);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -167,9 +167,10 @@ test('image containers parse EXIF orientation and reject corrupt or animated inp
 
   const acTL = Buffer.alloc(8);
   const animatedPng = makeMinimalPNG(4, 4, [pngChunk('acTL', acTL)]);
-  for (const id of Object.keys(engines).filter(id => id.startsWith('image.') && id !== 'image.contact')) {
-    await assert.rejects(run(id, new Blob([pngExif.subarray(0, 33)])), /Incomplete/);
-    await assert.rejects(run(id, new Blob([animatedPng])), /Animated PNG/);
+  for (const id of Object.keys(engines).filter(id=>id.startsWith('image.') && id!=='image.contact')) {
+    const opts = id === 'image.watermark' ? {text: 'x'} : {};
+    await assert.rejects(run(id, new Blob([pngExif.subarray(0, 33)]), opts), /Incomplete/);
+    await assert.rejects(run(id, new Blob([animatedPng]), opts), /Animated PNG/);
   }
 
   const jpgExif = makeMinimalJPEG(16, 8, 6);
@@ -546,4 +547,90 @@ test('security.totp, security.sri, net.ipv6, net.mac, math.prime, math.matrix, m
 
   const cdiff = await run('files.csvdiff', 'id,val\n1,a\n2,b', {other: 'id,val\n1,a\n2,c\n3,d', keyCol: 'id'});
   assert.match(cdiff, /\+1 added · -0 removed · ~1 modified/);
+});
+
+test('batch 7a: barcode, boxshadow, htmlentities, jsonschema, curl, chmod, gitignore, rot, uuidv5 and aes', async () => {
+  const {b7a} = await import('../src/engines.js');
+  const bc = b7a.encodeCode128('TV-104');
+  assert.ok(bc.totalModules > 50);
+  await assert.rejects(run('design.barcode', 'bad\nchar'), /printable ASCII/);
+
+  assert.equal(await run('design.boxshadow', '', {mode: 'Inset', x: 1, y: 2, blur: 4, spread: 0, shadowColor: '#000000'}),
+    'box-shadow: inset 1px 2px 4px 0px rgba(0, 0, 0, 1);');
+
+  const esc = await run('dev.htmlentities', '<a title="x&y">', {mode: 'Encode reserved'});
+  assert.equal(esc, '&lt;a title=&quot;x&amp;y&quot;&gt;');
+  assert.equal(await run('dev.htmlentities', esc, {mode: 'Decode'}), '<a title="x&y">');
+
+  const inferred = JSON.parse(await run('dev.jsonschema', '{"name":"Toolveris","count":10}', {mode: 'Infer schema'}));
+  assert.equal(inferred.properties.count.type, 'integer');
+  assert.equal(await run('dev.jsonschema', '{"name":"Toolveris","count":10}', {
+    mode: 'Validate against schema',
+    other: JSON.stringify(inferred)
+  }), 'Valid: matches schema');
+  assert.match(await run('dev.jsonschema', '{"name":123}', {
+    mode: 'Validate against schema',
+    other: JSON.stringify(inferred)
+  }), /Validation failed/);
+
+  const curl = await run('dev.curl', "curl -X POST -H 'Content-Type: application/json' -d '{\"a\":1}' https://example.com/api");
+  assert.match(curl, /Method: POST/);
+  assert.match(curl, /fetch\("https:\/\/example\.com\/api"/);
+
+  assert.match(await run('dev.chmod', '755'), /Symbolic: rwxr-xr-x/);
+  assert.match(await run('dev.chmod', 'rwxr-x---'), /Octal: 0750/);
+
+  const gi = await run('dev.gitignore', '*.log\n!keep.log\nbuild/', {other: 'app.log\nkeep.log\nbuild/out.js\nsrc/app.js'});
+  assert.match(gi, /IGNORED \| app\.log/);
+  assert.match(gi, /KEPT \| keep\.log/);
+  assert.match(gi, /IGNORED \| build\/out\.js/);
+  assert.match(gi, /KEPT \| src\/app\.js/);
+
+  assert.equal(await run('codec.rot', 'Hello!', {mode: 'ROT13'}), 'Uryyb!');
+  assert.equal(await run('codec.rot', 'Uryyb!', {mode: 'ROT13'}), 'Hello!');
+
+  // RFC 4122 / 9562 Appendix B / standard UUID v5 for DNS + "python.org" -> 886313e1-3b8a-5372-9b90-0c9aee199e5d
+  assert.equal(await run('security.uuidv5', 'python.org', {mode: 'DNS'}), '886313e1-3b8a-5372-9b90-0c9aee199e5d');
+
+  const cipher = await run('security.aes', 'Secret Toolveris Note 🔐', {mode: 'Encrypt', password: 'strong-passphrase'});
+  assert.equal(await run('security.aes', cipher, {mode: 'Decrypt', password: 'strong-passphrase'}), 'Secret Toolveris Note 🔐');
+  await assert.rejects(run('security.aes', cipher, {mode: 'Decrypt', password: 'wrong'}), /Decryption failed/);
+});
+
+test('batch 7b: geometry, quadratic, roman, ohm, roi, salary, calendar, utm, opengraph, redact, nato and ndjson', async () => {
+  assert.match(await run('math.geometry', '', {mode: 'Triangle (3 sides)', dimA: 3, dimB: 4, dimC: 5}), /Area \(Heron\): 6/);
+  await assert.rejects(run('math.geometry', '', {mode: 'Triangle (3 sides)', dimA: 1, dimB: 2, dimC: 10}), /triangle inequality/);
+
+  assert.match(await run('math.quadratic', '', {coefA: 1, coefB: -5, coefC: 6}), /x₁ = 3\nx₂ = 2/);
+  assert.match(await run('math.quadratic', '', {coefA: 1, coefB: 0, coefC: 4}), /2 complex roots/);
+
+  assert.equal(await run('math.roman', '2026', {mode: 'Auto'}), 'MMXXVI');
+  assert.equal(await run('math.roman', 'MMXXVI', {mode: 'Auto'}), '2026');
+  await assert.rejects(run('math.roman', 'IIII'), /Non-canonical/);
+
+  assert.match(await run('eng.ohm', '', {volts: 12, amps: 0, ohms: 4, watts: 0}), /Current \(I\): 3 A\nResistance \(R\): 4 Ω\nPower \(P\): 36 W/);
+
+  assert.match(await run('business.roi', '', {mode: 'ROI & CAGR', valA: 1000, valB: 2000, valC: 2}), /Total ROI: 100\.00%/);
+  assert.match(await run('business.roi', '', {mode: 'Break-even', valA: 500, valB: 10, valC: 35}), /Break-even units: 20/);
+
+  assert.match(await run('business.salary', '', {mode: 'Hourly', amount: 50, hoursWeek: 40, weeksYear: 52}), /Annual: 104000\.00/);
+
+  assert.match(await run('time.countdown', '2026-12-16'), /ISO Week: 2026-W51 · Day of year: 350\/365/);
+
+  assert.equal(await run('web.utm', 'https://example.com/blog?ref=1', {source: 'news', medium: 'email', campaign: 'beta'}),
+    'https://example.com/blog?ref=1&utm_source=news&utm_medium=email&utm_campaign=beta');
+
+  assert.match(await run('web.opengraph', '', {mode: 'article', title: 'Toolveris', desc: 'Offline'}), /og:type" content="article"/);
+
+  const red = await run('text.redact', 'Contact a@b.com from 10.0.0.1 Bearer abcdef12345678', {mode: 'All standard patterns'});
+  assert.match(red, /Redacted 3 match/);
+  assert.match(red, /\[EMAIL\] from \[IP\] Bearer \[TOKEN\]/);
+
+  const nato = await run('text.nato', 'A1 Z', {mode: 'Encode'});
+  assert.equal(nato, 'Alfa One / Zulu');
+  assert.equal(await run('text.nato', nato, {mode: 'Decode'}), 'A1 Z');
+
+  const nd = await run('data.ndjson', '{"a":1}\n{"a":2}', {mode: 'NDJSON to JSON array'});
+  assert.deepEqual(JSON.parse(nd), [{a: 1}, {a: 2}]);
+  assert.equal(await run('data.ndjson', nd, {mode: 'JSON array to NDJSON'}), '{"a":1}\n{"a":2}');
 });
