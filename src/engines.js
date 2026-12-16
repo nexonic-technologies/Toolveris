@@ -35,9 +35,11 @@ function luminance(hex) {
 }
 
 const library = typeof module !== 'undefined' ? require('./media.js') : media;
-const {fitImage} = library;
+const extra = typeof module !== 'undefined' ? require('./tools.js') : extraTools;
+const {fitImage, inspectImageBytes} = library;
 const engines = {
   ...library.handlers,
+  ...extra.handlers,
   'data.format': (s, o) => formatJSON(s, o.mode),
   'text.replace': (s, {find, replacement = ''}) => {
     if (!find) throw Error('Enter text to find.');
@@ -83,11 +85,12 @@ const engines = {
 
 async function processTool(id, s, options = {}) {
   if (!Object.hasOwn(engines, id)) throw Error('Unknown tool.');
-  if (Object.hasOwn(library.handlers,id)) return engines[id](s,options);
+  if (Object.hasOwn(library.handlers, id) || Object.hasOwn(extra.handlers, id))
+    return engines[id](s, options);
   if (utf8.encode(s).length > 262144) throw Error('Input exceeds 256 KiB.');
   const output = await engines[id](s, options);
   if (utf8.encode(output).length > 2097152) throw Error('Output exceeds 2 MiB.');
   return output;
 }
 
-if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage};
+if (typeof module !== 'undefined') module.exports = {processTool, engines, fitImage, inspectImageBytes, extra};

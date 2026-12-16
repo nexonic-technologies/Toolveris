@@ -36,6 +36,42 @@
     "last_verified": "2026-12-16"
   },
   {
+    "id": "data.csv",
+    "display_name": "CSV and JSON",
+    "category": "Developer",
+    "icon": "table",
+    "capability_definition": "Convert between CSV and JSON or inspect delimiter formatting.",
+    "aliases": [
+      "csv to json",
+      "json to csv",
+      "spreadsheet"
+    ],
+    "tags": [
+      "developer",
+      "data"
+    ],
+    "input_schema": "CSV or JSON array, delimiter and formula option",
+    "output_schema": "JSON or CSV",
+    "engine_id": "data.csv",
+    "implementation_path": "src/tools.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 524288
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "UTF-8 text only. Disambiguates duplicate headers on JSON export.",
+    "last_verified": "2026-12-16"
+  },
+  {
     "id": "text.replace",
     "display_name": "Find and replace",
     "category": "Text",
@@ -247,7 +283,7 @@
     "license_review": "No external packages",
     "acceptance_tests": "tests/engines.test.mjs",
     "maturity": "engine_tested",
-    "limitations": "UTF-8 text only. No file or password storage.",
+    "limitations": "UTF-8 text only. Use File checksum for binary files.",
     "last_verified": "2026-12-16"
   },
   {
@@ -288,20 +324,22 @@
   },
   {
     "id": "image.resize",
-    "display_name": "Resize PNG",
+    "display_name": "Resize image",
     "category": "Images",
     "icon": "image",
-    "capability_definition": "Fit a PNG inside a box and save a separate copy.",
+    "capability_definition": "Fit a PNG, JPEG or WebP inside a box and save a PNG copy.",
     "aliases": [
-      "resize image",
+      "resize png",
       "scale photo",
       "shrink picture"
     ],
     "tags": [
       "image",
-      "png"
+      "png",
+      "jpeg",
+      "webp"
     ],
-    "input_schema": "Static PNG, maximum width and height in pixels",
+    "input_schema": "Static PNG, JPEG or WebP and maximum width/height in pixels",
     "output_schema": "PNG preview and download",
     "engine_id": "image.resize",
     "implementation_path": "src/media.js",
@@ -322,23 +360,24 @@
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
     "maturity": "engine_tested",
-    "limitations": "Static PNG only. Keeps proportions without enlarging. Original metadata is discarded.",
+    "limitations": "Static PNG, JPEG or WebP only. Keeps proportions without enlarging. Original metadata is stripped.",
     "last_verified": "2026-12-16"
   },
   {
     "id": "image.crop",
-    "display_name": "Crop PNG",
+    "display_name": "Crop image",
     "category": "Images",
     "icon": "crop",
-    "capability_definition": "Crop the center to a square, landscape or portrait.",
+    "capability_definition": "Crop the center of an image to a square, landscape or portrait.",
     "aliases": [
       "trim",
-      "aspect ratio"
+      "aspect ratio",
+      "crop png"
     ],
     "tags": [
       "images"
     ],
-    "input_schema": "PNG and aspect ratio",
+    "input_schema": "Static PNG, JPEG or WebP and aspect ratio",
     "output_schema": "PNG",
     "engine_id": "image.crop",
     "implementation_path": "src/media.js",
@@ -367,7 +406,7 @@
     "display_name": "Rotate and flip",
     "category": "Images",
     "icon": "turn",
-    "capability_definition": "Turn a PNG or mirror it across either axis.",
+    "capability_definition": "Turn an image or mirror it across either axis.",
     "aliases": [
       "rotate",
       "mirror",
@@ -376,7 +415,7 @@
     "tags": [
       "images"
     ],
-    "input_schema": "PNG and transform",
+    "input_schema": "Static PNG, JPEG or WebP and transform",
     "output_schema": "PNG",
     "engine_id": "image.transform",
     "implementation_path": "src/media.js",
@@ -397,24 +436,25 @@
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
     "maturity": "engine_tested",
-    "limitations": "Right angles only.",
+    "limitations": "Right angles only. EXIF orientation is normalized before rotating.",
     "last_verified": "2026-12-16"
   },
   {
     "id": "image.convert",
-    "display_name": "PNG to JPEG",
+    "display_name": "Convert image",
     "category": "Images",
     "icon": "image",
-    "capability_definition": "Flatten transparency on white and choose JPEG quality.",
+    "capability_definition": "Convert static images between PNG, JPEG and WebP.",
     "aliases": [
       "jpg",
-      "convert image"
+      "webp",
+      "png to jpeg"
     ],
     "tags": [
       "images"
     ],
-    "input_schema": "PNG and quality",
-    "output_schema": "JPEG",
+    "input_schema": "Static PNG, JPEG or WebP, output format and quality",
+    "output_schema": "PNG, JPEG or WebP",
     "engine_id": "image.convert",
     "implementation_path": "src/media.js",
     "platforms": [
@@ -434,7 +474,84 @@
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
     "maturity": "engine_tested",
-    "limitations": "Lossy output. Transparent pixels become white.",
+    "limitations": "JPEG flattens transparency on white. Quality applies to JPEG and WebP only.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.compress",
+    "display_name": "Reduce image size",
+    "category": "Images",
+    "icon": "image",
+    "capability_definition": "Compress a PNG, JPEG or WebP to fit a target KiB size.",
+    "aliases": [
+      "compress image",
+      "shrink file size",
+      "target size"
+    ],
+    "tags": [
+      "images"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP, target KiB and format",
+    "output_schema": "WebP or JPEG",
+    "engine_id": "image.compress",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Adjusts lossy quality at full pixel dimensions. Resize first if the target is below the minimum quality floor.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "image.metadata",
+    "display_name": "Image metadata",
+    "category": "Images",
+    "icon": "file",
+    "capability_definition": "Inspect embedded EXIF or chunk metadata and save a clean copy.",
+    "aliases": [
+      "remove metadata",
+      "strip exif",
+      "inspect image"
+    ],
+    "tags": [
+      "images",
+      "privacy"
+    ],
+    "input_schema": "Static PNG, JPEG or WebP",
+    "output_schema": "Metadata summary and clean image copy",
+    "engine_id": "image.metadata",
+    "implementation_path": "src/media.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "inputBytes": 12582912,
+      "maxPixels": 12000000,
+      "maxSide": 8192
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Re-encodes pixels in the same format with EXIF orientation applied and EXIF, XMP, IPTC, comment and text blocks removed (browser encoders may retain a standard color profile).",
     "last_verified": "2026-12-16"
   },
   {
@@ -451,7 +568,7 @@
     "tags": [
       "images"
     ],
-    "input_schema": "PNG and three percentages",
+    "input_schema": "Static PNG, JPEG or WebP and three percentages",
     "output_schema": "PNG",
     "engine_id": "image.adjust",
     "implementation_path": "src/media.js",
@@ -480,7 +597,7 @@
     "display_name": "Extract palette",
     "category": "Images",
     "icon": "contrast",
-    "capability_definition": "Find up to six dominant colors in a PNG.",
+    "capability_definition": "Find up to six dominant colors in an image.",
     "aliases": [
       "hex",
       "swatches"
@@ -488,7 +605,7 @@
     "tags": [
       "images"
     ],
-    "input_schema": "PNG",
+    "input_schema": "Static PNG, JPEG or WebP",
     "output_schema": "Hex colors as text",
     "engine_id": "image.palette",
     "implementation_path": "src/media.js",
@@ -525,7 +642,7 @@
     "tags": [
       "images"
     ],
-    "input_schema": "PNG list, order and columns",
+    "input_schema": "Image list, order and columns",
     "output_schema": "PNG",
     "engine_id": "image.contact",
     "implementation_path": "src/media.js",
@@ -556,15 +673,16 @@
     "display_name": "Images to PDF",
     "category": "PDF",
     "icon": "pdf",
-    "capability_definition": "Make a PDF with one PNG per page.",
+    "capability_definition": "Make a PDF with one image per page.",
     "aliases": [
       "png to pdf",
+      "jpg to pdf",
       "photo book"
     ],
     "tags": [
       "pdf"
     ],
-    "input_schema": "PNG list, order and paper",
+    "input_schema": "Image list, order and paper",
     "output_schema": "PDF",
     "engine_id": "pdf.images",
     "implementation_path": "src/media.js",
@@ -587,7 +705,7 @@
     "license_review": "No external packages",
     "acceptance_tests": "tests/browser.mjs",
     "maturity": "engine_tested",
-    "limitations": "Raster pages on white. No original metadata.",
+    "limitations": "Raster pages on white. Accepts static PNG, JPEG or WebP.",
     "last_verified": "2026-12-16"
   },
   {
@@ -623,6 +741,156 @@
     "acceptance_tests": "tests/browser.mjs",
     "maturity": "engine_tested",
     "limitations": "Raster pages. Text is not selectable. Uses installed fonts.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "files.checksum",
+    "display_name": "File checksum",
+    "category": "Files",
+    "icon": "hash",
+    "capability_definition": "Calculate and verify a SHA-256, SHA-384 or SHA-512 file hash.",
+    "aliases": [
+      "verify hash",
+      "file digest",
+      "sha256sum"
+    ],
+    "tags": [
+      "files",
+      "security"
+    ],
+    "input_schema": "File, algorithm and optional expected digest",
+    "output_schema": "Hexadecimal digest and verification status",
+    "engine_id": "files.checksum",
+    "implementation_path": "src/tools.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 67108864
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Hashes one selected file up to 64 MiB in browser memory.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "archive.zip",
+    "display_name": "Create ZIP",
+    "category": "Files",
+    "icon": "archive",
+    "capability_definition": "Pack selected files into a standard ZIP archive offline.",
+    "aliases": [
+      "zip files",
+      "compress archive"
+    ],
+    "tags": [
+      "files",
+      "archive"
+    ],
+    "input_schema": "File list and compression mode",
+    "output_schema": "ZIP archive",
+    "engine_id": "archive.zip",
+    "implementation_path": "src/tools.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "User-initiated download"
+    ],
+    "resource_limits": {
+      "maxFiles": 24,
+      "combinedBytes": 50331648
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Up to 24 files and 48 MiB combined. Sanitizes paths and does not encrypt.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "archive.inspect",
+    "display_name": "Inspect ZIP",
+    "category": "Files",
+    "icon": "file",
+    "capability_definition": "List ZIP entries, flag unsafe paths and verify CRC-32 checksums.",
+    "aliases": [
+      "unzip check",
+      "verify zip",
+      "zipinfo"
+    ],
+    "tags": [
+      "files",
+      "archive",
+      "security"
+    ],
+    "input_schema": "ZIP archive and verification mode",
+    "output_schema": "Entry list and integrity report",
+    "engine_id": "archive.inspect",
+    "implementation_path": "src/tools.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "Selected file read",
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 50331648,
+      "maxEntries": 2000,
+      "maxUncompressedBytes": 268435456
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Read-only inspection. Rejects Zip64 and skips encrypted entry verification.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "web.inspect",
+    "display_name": "Inspect saved HTML",
+    "category": "Web",
+    "icon": "globe",
+    "capability_definition": "Audit title, meta tags, canonical links, headings and image alt text offline.",
+    "aliases": [
+      "seo audit",
+      "html metadata",
+      "canonical check"
+    ],
+    "tags": [
+      "web",
+      "seo"
+    ],
+    "input_schema": "HTML markup, output mode and optional base URL",
+    "output_schema": "Text summary or JSON report",
+    "engine_id": "web.inspect",
+    "implementation_path": "src/tools.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 1048576
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Analyzes supplied HTML only without fetching URLs, executing scripts or checking HTTP headers.",
     "last_verified": "2026-12-16"
   }
 ]
