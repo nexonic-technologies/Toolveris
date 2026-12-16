@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {engines, processTool as run} from '../src/engines.js';
+import {engines, fitImage, processTool as run} from '../src/engines.js';
+
+test('resize fits both axes without upscaling and rejects unsafe inputs',async () => {
+  assert.deepEqual(fitImage(4000,3000,1200,1200),[1200,900]);
+  assert.deepEqual(fitImage(3,7,1200,1200),[3,7]);
+  assert.deepEqual(fitImage(1,8000,1,1),[1,1]);
+  for (const w of [0,-1,1.1,NaN,8193]) assert.throws(() => fitImage(4,3,w,2));
+  assert.throws(() => fitImage(4000,3001,100,100),/megapixels/);
+  await assert.rejects(run('image.resize',{size:12582913}),/12 MiB/);
+  await assert.rejects(run('image.resize',new Blob(['bad'])),/valid PNG/);
+});
 
 test('registry covers each engine once', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
