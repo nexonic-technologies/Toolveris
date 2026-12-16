@@ -259,6 +259,7 @@ function catalog() {
 }
 
 function invalidate() {
+  pageTools.cancel();
   revision++;
   if ($('save').hasAttribute('href')) URL.revokeObjectURL($('save').href);
   $('save').removeAttribute('href');
@@ -335,7 +336,8 @@ function edit(tool) {
   const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.bitcrush','audio.delay','audio.filter','audio.pan','audio.tremolo'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = ['pdf.proof','pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join','image.sprite'].includes(id);
-  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep','audio.pan','audio.tremolo'].includes(id);
+  const pageTool=Object.hasOwn(pageTools.handlers,id);
+  const previewOnly = pageTool || mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence','audio.gain','audio.normalize','audio.dither','audio.dtmf','audio.bitcrush','audio.delay','audio.filter','audio.sweep','audio.pan','audio.tremolo'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
     id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
     id === 'design.clamp' || id === 'design.pattern' || id === 'design.keyframes' || id === 'design.shadowtext' || id === 'design.radius' || id === 'design.spacing' ||
@@ -347,7 +349,65 @@ function edit(tool) {
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
-  if (mediaTool) {
+  if (pageTool) {
+    const picker=field('file',id==='pdf.merge'?'Choose 2–12 PDFs':'Choose a PDF','file','');
+    picker.accept='.pdf,application/pdf';
+    if (id==='pdf.merge') {
+      picker.multiple=true;
+      field('layout','Combine pages','select',['Append','Interleave']);
+      const list=document.createElement('ol');
+      list.className='pdfOrder';
+      $('options').append(list);
+      picker.onchange=()=>{
+        const files=Array.from(picker.files);
+        list.replaceChildren();
+        if (files.length>12) {
+          $('status').textContent='Choose up to 12 files.';
+          return;
+        }
+        function move(i,step) {
+          const dt=new DataTransfer();
+          [files[i],files[i+step]]=[files[i+step],files[i]];
+          for (const file of files) dt.items.add(file);
+          picker.files=dt.files;
+          invalidate();
+          picker.onchange();
+          list.children[i+step].focus();
+        }
+        files.forEach((file,i)=>{
+          const row=document.createElement('li');
+          row.tabIndex=-1;
+          const name=document.createElement('b');
+          name.textContent=(i+1)+'. '+file.name;
+          row.append(name);
+          for (const step of [-1,1]) {
+            const button=document.createElement('button');
+            button.textContent=step<0?'Up':'Down';
+            button.setAttribute('aria-label','Move '+file.name+' '+button.textContent.toLowerCase());
+            button.disabled=!files[i+step];
+            button.onclick=()=>move(i,step);
+            row.append(button);
+          }
+          list.append(row);
+        });
+      };
+    }
+    if (id==='pdf.split') {
+      const size=field('groupSize','Pages per PDF','number','1');
+      const cuts=field('splitAfter','Or split after pages','text','');
+      cuts.placeholder='Example: 3, 7, 10';
+      cuts.oninput=()=>{ size.disabled=!!cuts.value.trim(); };
+    }
+    if (id==='pdf.extract') field('action','Selection','select',['Keep in order','Exclude']);
+    if (['pdf.extract','pdf.rotate','pdf.crop'].includes(id)) {
+      const range=field('pageRange','Pages · all or 1, 3-5, 8','text',id==='pdf.extract'?'1':'all');
+      range.autocomplete='off';
+    }
+    if (id==='pdf.rotate') field('turn','Clockwise degrees','select',['90','180','270']);
+    if (id==='pdf.crop') field('inset','Inset all edges (points)','number','18');
+    if (id==='pdf.number') field('firstNumber','First number','number','1');
+    if (id==='pdf.blank') field('insertAfter','After page (0 for start)','number','0');
+  } else if (mediaTool) {
     if (id === 'pdf.text' || printPrompt) {
       if (id === 'pdf.checklist') field('sheetTitle','Heading','text','Checklist');
       if (id === 'pdf.calendar') field('weekStart','Week starts on','select',['Monday','Sunday']);
@@ -1003,7 +1063,10 @@ function edit(tool) {
     field('color3','Color 3 (optional hex)','text','');
     field('angle','Angle (deg)','number','135');
   }
-  const limitHint = mediaTool
+  const limitHint = pageTool
+    ? ' Static PDFs only. 16 MiB per file, 32 MiB and 200 pages total. Encrypted, incremental and form PDFs are unsupported.' +
+      (id==='pdf.inspect'?'':' Copies omit annotations, links, bookmarks and document tags. Keep your original.')
+    : mediaTool
     ? (printPrompt ? ' Raster PDF · A4 or Letter.' : id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.'
       : ' PNG, JPEG or WebP up to 12 MiB, 12 MP and 8192 px per side.' + (multi ? ' Up to 12 files, 48 MiB combined.' : ''))
     : (audioFileTool || id === 'audio.tone') ? ' Uncompressed PCM or IEEE-float WAV up to 24 MiB. Runs locally.'
@@ -1024,6 +1087,7 @@ function edit(tool) {
   if (id === 'everyday.random') $('source').hidden = $('mode').value !== 'Pick from list';
   if (colors || id === 'design.color' || id === 'design.gradient' || id === 'design.boxshadow') preview();
   $('run').textContent = id === 'text.replace' ? 'Preview replacements' : tool.display_name;
+  if (id==='pdf.split') $('splitAfter').oninput();
   $('title').focus();
 }
 
