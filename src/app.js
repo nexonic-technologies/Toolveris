@@ -109,7 +109,23 @@ const modes = {
   'dev.envdiff':['Show values','Mask values'],
   'web.cookies':['Parse Set-Cookie / Cookie header','Build Set-Cookie header'],
   'eng.bandwidth':['Mbps (megabits/s)','Gbps (gigabits/s)','Kbps (kilobits/s)','MB/s (megabytes/s)','MiB/s (mebibytes/s)'],
-  'text.frequency':['Words','Characters','Lines','Bigrams']
+  'text.frequency':['Words','Characters','Lines','Bigrams'],
+  'image.stitch':['Horizontal strip','Vertical stack'],
+  'design.bezier':['easeOutCubic','easeInOutSine','easeOutExpo','easeInBack','springOvershoot','Custom input'],
+  'design.grid':['Auto-fit cards','Fixed columns'],
+  'security.hkdf':['SHA-256','SHA-512'],
+  'security.rsa':['Generate RSA-OAEP 2048','Encrypt','Decrypt'],
+  'security.jwtsign':['Sign HS256','Sign HS384','Sign HS512','Verify HMAC JWT'],
+  'codec.base58':['Encode','Decode','Base58Check Encode','Base58Check Decode'],
+  'dev.css':['Format','Minify','List CSS variables'],
+  'dev.json2ts':['TypeScript interfaces','JSDoc typedefs'],
+  'web.manifest':['Inspect manifest','Generate starter manifest'],
+  'web.cors':['Inspect CORS headers','Build CORS headers'],
+  'math.complex':['Analyze single z','Add (A + B)','Subtract (A - B)','Multiply (A × B)','Divide (A ÷ B)'],
+  'eng.decibel':['dB to Linear Ratios','Amplitude ratio to dB','Power ratio to dB','dBm to Watts & Vrms','Watts to dBm & Vrms'],
+  'business.compound':['Monthly','Quarterly','Annually','Daily'],
+  'text.mdtable':['Align Markdown table','CSV / TSV to Markdown table'],
+  'text.extract':['Emails','URLs','IPv4 addresses','Numbers']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -192,7 +208,7 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff'].includes(tool.id);
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix','dev.jsonschema','dev.gitignore','security.ecdsa','dev.diffjson','dev.envdiff','security.rsa','math.complex'].includes(tool.id);
   $('otherWrap').hidden = !dualInput;
   const dualLabels = {
     'text.diff':['Original text','Modified text'],
@@ -203,7 +219,9 @@ function edit(tool) {
     'dev.gitignore':['.gitignore rules','File paths (one per line)'],
     'security.ecdsa':['Message text','P-256 JWK key (for sign / verify)'],
     'dev.diffjson':['Original JSON (A)','Modified JSON (B)'],
-    'dev.envdiff':['Original .env (A)','Modified .env (B)']
+    'dev.envdiff':['Original .env (A)','Modified .env (B)'],
+    'security.rsa':['Plaintext or ciphertext (base64url)','RSA JWK key (public / private)'],
+    'math.complex':['Complex number A (e.g. 3 + 4i)','Complex number B (for binary op)']
   };
   $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
   $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
@@ -225,17 +243,17 @@ function edit(tool) {
     return el;
   };
   const id = tool.id;
-  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico'].includes(id);
-  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed'].includes(id);
+  const mediaTool = Object.hasOwn(media.handlers,id) || ['image.watermark','image.border','image.filter','image.pixelate','image.ico','image.compare','image.stitch','image.histogram'].includes(id);
+  const audioFileTool = ['audio.inspect','audio.trim','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence'].includes(id);
   const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
-  const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
-  const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim' || id === 'audio.tone' || id === 'audio.waveform' || id === 'audio.reverse' || id === 'audio.speed';
+  const multi = ['pdf.images','image.contact','archive.zip','image.compare','image.stitch','audio.join'].includes(id);
+  const previewOnly = mediaTool || id === 'archive.zip' || ['audio.trim','audio.tone','audio.waveform','audio.reverse','audio.speed','audio.join','audio.silence'].includes(id);
   const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
-    id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' ||
+    id === 'design.boxshadow' || id === 'design.aspect' || id === 'design.glass' || id === 'design.grid' ||
     id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
-    id === 'security.totp' || id === 'security.pbkdf2' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
+    id === 'security.totp' || id === 'security.pbkdf2' || id === 'security.hkdf' || id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' ||
     id === 'security.password' || id === 'math.geometry' || id === 'math.quadratic' || id === 'math.combinatorics' ||
-    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'web.opengraph';
+    id === 'eng.ohm' || id === 'eng.bandwidth' || id === 'business.roi' || id === 'business.salary' || id === 'business.compound' || id === 'web.opengraph';
   $('imagePreview').hidden = !(previewOnly || id === 'design.qr' || id === 'design.barcode');
   $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr' || id === 'design.barcode';
   if (id === 'design.qr' || id === 'design.barcode') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
@@ -290,9 +308,72 @@ function edit(tool) {
     'image.filter':'Filter','image.pixelate':'Region','image.ico':'Icon sizes',
     'audio.speed':'Channels','design.palette':'Harmony','security.pbkdf2':'Hash',
     'security.ecdsa':'Action','codec.punycode':'Direction','dev.envdiff':'Secret display',
-    'web.cookies':'Action','eng.bandwidth':'Speed unit','text.frequency':'Token unit'
+    'web.cookies':'Action','eng.bandwidth':'Speed unit','text.frequency':'Token unit',
+    'image.stitch':'Layout','design.bezier':'Preset','design.grid':'Layout',
+    'security.hkdf':'Hash','security.rsa':'Action','security.jwtsign':'Action',
+    'dev.json2ts':'Output','web.manifest':'Action','web.cors':'Action',
+    'math.complex':'Operation','eng.decibel':'Conversion','business.compound':'Compounding',
+    'text.mdtable':'Mode','text.extract':'Token type'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'image.compare') field('threshold','Channel tolerance (0–100)','number','8');
+  if (id === 'image.stitch') {
+    field('gap','Gap (px)','number','8');
+    field('bgColor','Background color','color','#ffffff');
+  }
+  if (id === 'audio.join') field('crossfadeMs','Crossfade (ms)','number','0');
+  if (id === 'audio.silence') {
+    field('thresholdDb','Threshold (dBFS)','number','-40');
+    field('padMs','Edge padding (ms)','number','20');
+  }
+  if (id === 'design.bezier') field('durationMs','Transition duration (ms)','number','280');
+  if (id === 'design.grid') {
+    field('columns','Fixed columns','number','3');
+    field('minWidth','Auto-fit min card width (px)','number','240');
+    field('gap','Gap (px)','number','16');
+    field('maxWidth','Max container width (px)','number','1200');
+  }
+  if (id === 'design.svgpath') {
+    field('scale','Scale factor','number','1');
+    field('dx','Translate X','number','0');
+    field('dy','Translate Y','number','0');
+  }
+  if (id === 'security.hkdf') {
+    field('ikm','Input keying material (IKM)','password','');
+    field('salt','Salt (optional)','text','');
+    field('info','Context info','text','toolveris-context');
+    field('bits','Key bits','select',['256','128','512']);
+  }
+  if (id === 'security.jwtsign') {
+    field('secret','HMAC secret (not saved)','password','');
+    field('ttlSeconds','Expiration TTL seconds (0=none)','number','3600');
+  }
+  if (id === 'dev.json2ts') field('rootName','Root type name','text','Root');
+  if (id === 'web.manifest') {
+    field('appName','App name (starter)','text','Toolveris');
+    field('shortName','Short name (starter)','text','Toolveris');
+    field('display','Display mode (starter)','select',['standalone','minimal-ui','fullscreen','browser']);
+  }
+  if (id === 'web.cors') {
+    field('origin','Allowed origin (build)','text','https://example.com');
+    field('credentials','Credentials (build)','select',['No credentials','Allow credentials']);
+    field('methods','Allowed methods','text','GET, POST, OPTIONS');
+    field('maxAge','Max-Age s (optional)','text','86400');
+  }
+  if (id === 'eng.decibel') field('impedance','Impedance Ω (for dBm/Vrms)','number','50');
+  if (id === 'business.compound') {
+    field('principal','Starting principal','number','10000');
+    field('monthly','Monthly contribution','number','250');
+    field('rate','Annual rate (%)','number','7');
+    field('years','Years (1–100)','number','10');
+  }
+  if (id === 'time.overlap') {
+    field('date','Date (YYYY-MM-DD, optional)','text','');
+    field('startHour','Workday start hour (0–23)','number','9');
+    field('endHour','Workday end hour (1–24)','number','17');
+  }
+  if (id === 'text.mdtable') field('align','Column alignment','select',['Left','Center','Right']);
+  if (id === 'text.extract') field('dedup','Duplicates','select',['Unique only','Keep duplicates']);
   if (id === 'image.filter') field('amount','Intensity (%)','number','100');
   if (id === 'image.pixelate') field('blockSize','Block size (px)','number','12');
   if (id === 'audio.speed') field('speed','Speed factor (0.25–4.0)','number','1.25');
