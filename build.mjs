@@ -1,0 +1,19 @@
+import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
+import {engines} from './src/engines.js';
+const read = name => readFileSync(name, 'utf8');
+const tools = JSON.parse(read('docs/registry/tools.json'));
+const ids = new Set(tools.map(t => t.id));
+if (ids.size !== tools.length || ids.size !== Object.keys(engines).length ||
+    tools.some(t => !Object.hasOwn(engines, t.id) || t.connectivity !== 'offline')) {
+  throw Error('Registry and offline engines must match.');
+}
+const page = read('src/index.html')
+  .replace('/* styles */', () => read('src/style.css'))
+  .replace('/* scripts */', () => [
+    read('src/engines.js'),
+    'const tools = ' + JSON.stringify(tools).replaceAll('<', '\\u003c') + ';',
+    read('src/app.js')
+  ].join('\n'));
+mkdirSync('build', {recursive:true});
+writeFileSync('build/Toolveris.html', page);
+console.log('Built build/Toolveris.html with', tools.length, 'offline tools');

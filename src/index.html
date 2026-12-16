@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Toolveris</title>
+<style>/* styles */</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#315bdd"/><path fill="white" d="M7 9h22l-3 6h-6v12h-5V15H7z"/><path fill="#96eddf" d="M23 18h5v5h-5z"/></svg>Toolveris</div>
+  <nav aria-label="Tool collections" id="nav"></nav>
+  <small class="local">● &nbsp; Offline workspace</small>
+</aside>
+<main>
+  <header><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" aria-label="Find a tool" placeholder="Find a tool or task…" maxlength="100"><kbd id="shortcut">Ctrl K</kbd></label></header>
+  <section id="catalog">
+    <h1 id="heading">All tools</h1>
+    <p id="summary" role="status"></p>
+    <div id="grid"></div>
+  </section>
+  <section id="editor" hidden>
+    <button id="back">← Back to tools</button>
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="description"></p>
+    <div id="options"></div>
+    <div class="panes">
+      <div id="source"><label for="input">Input</label><textarea id="input" spellcheck="false" placeholder="Paste or type here…" dir="auto"></textarea></div>
+      <div id="preview" hidden>Sample text</div>
+      <div><label for="output">Result</label><textarea id="output" readonly placeholder="Your result will appear here" dir="auto"></textarea></div>
+    </div>
+    <div class="actions"><button id="run">Run</button><button id="copy" disabled>Copy result</button><button id="clear">Reset</button></div>
+    <p role="status" id="status"></p>
+    <small id="limit"></small>
+  </section>
+</main>
+<script>/* scripts */</script>
+</body>
+</html>
