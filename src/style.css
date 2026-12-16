@@ -66,6 +66,10 @@ button:disabled{opacity:.55;cursor:default}
 .symbol.PDF{background:#ffe8ec;color:#b02845}
 .symbol.Files{background:#e4f4f6;color:#0b6573}
 .symbol.Web{background:#ece9ff;color:#4a36b8}
+.symbol.Math{background:#e7f4e4;color:#1d6b2b}
+.symbol.Everyday{background:#fff3d6;color:#8a5600}
+#otherWrap{margin-top:14px}
+#otherWrap textarea{min-height:135px}
 #imagePreview{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 #imagePreview span{border-top:54px solid;background:white;border-radius:10px;padding:10px;font:15px monospace}
 #imagePreview figure{max-width:100%;margin:0;text-align:center;color:#53647e;font-size:14px}

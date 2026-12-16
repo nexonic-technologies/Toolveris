@@ -59,12 +59,12 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 24')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 36')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),24);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),36);
     const check = await evaluate('('+smoke.toString()+')()');
-    assert.equal(check,24);
+    assert.equal(check,36);
 
     const bytes = await waitForFile(resolve(folder,'resized-copy.png'));
     assert.equal(bytes.readUInt32BE(16),40);
@@ -161,16 +161,33 @@ async function smoke() {
     ['Find and replace','hello','heXXo'],['Count words','one two','Words: 2'],
     ['Change case','hello','HELLO'],['Base64','hi','aGk='],['URL component','a b','a%20b'],
     ['Hash text','abc','ba7816bf'],['Color contrast','','Normal text: AAA'],
-    ['Inspect saved HTML','<html lang="en"><title>Demo</title><link rel="canonical" href="/x">','https://example.com/x']
+    ['Inspect saved HTML','<html lang="en"><title>Demo</title><link rel="canonical" href="/x">','https://example.com/x'],
+    ['Compare text','a\nb','+1 added'],
+    ['Sort lines','b\na','a\nb'],
+    ['Test regex','foo12 bar3','2 matches'],
+    ['Generate IDs','','-'],
+    ['Inspect JWT','eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig','"sub": "1"'],
+    ['Time and zones','1700000000','2023-11-14T22:13:20.000Z'],
+    ['Convert units','10','10 m = 0.01 km'],
+    ['Data statistics','1 2 3','Mean: 2'],
+    ['IPv4 and CIDR','10.0.0.5/24','Usable hosts: 254'],
+    ['HMAC signature','hello','HMAC-SHA-256:'],
+    ['Color converter','#315bdd','rgb(49, 91, 221)'],
+    ['Random picker','one\ntwo','one']
   ];
   for (const [name,input,expected] of cases) {
     [...document.querySelectorAll('.open')].find(b => b.querySelector('strong').textContent === name).click();
-    set('input',input);
+    if (!get('source').hidden) set('input',input);
+    if (get('otherWrap') && !get('otherWrap').hidden) set('other','a\nc');
     if (get('find')) { set('find','l'); set('replacement','X'); }
+    if (get('pattern')) set('pattern','\\d+');
+    if (get('secret')) set('secret','my-secret');
     if (get('baseUrl')) set('baseUrl','https://example.com/');
+    if (name === 'Random picker') { set('mode','Roll dice'); set('count','2'); }
     click('run');
     while (get('run').disabled) await new Promise(done => setTimeout(done,5));
-    check(get('output').value.includes(expected) && fits(), name+' '+get('status').textContent);
+    const checkOut = name === 'Random picker' ? get('output').value.includes('2d6') : get('output').value.includes(expected);
+    check(checkOut && fits(), name+' '+get('status').textContent);
     click('back');
   }
 
@@ -323,7 +340,7 @@ async function smoke() {
   await run('Text to PDF',{mode:'Letter',documentText:Array(90).fill('Hello 世界 · مرحبا').join('\n')});
   check(document.querySelectorAll('figure').length===3,'Pagination');
   click('save');
-  return 24;
+  return 36;
 }
 
 async function inspectPNG(encoded) {
