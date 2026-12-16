@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 288);
+  assert.equal(registry.length, 296);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -1132,4 +1132,114 @@ test('print sheets validate row shape, page limits and image selections',async()
   await assert.rejects(run('pdf.proof',Array(13).fill({size:1})),/12 images/);
   await assert.rejects(run('pdf.poster',null,{span:4}),/span/);
   assert.deepEqual(sheets.posterGrid(200,100,100,100,2),{cols:2,rows:1,scale:1});
+});
+
+import pageTools from '../src/pdf-pages.js';
+import {deflateSync} from 'node:zlib';
+
+function staticPdf(packed=false,extra='') {
+  let file='%PDF-1.7\n';
+  const offsets=[0];
+  function add(n,s) {
+    offsets[n]=file.length;
+    file+=n+' 0 obj\n'+s+'\nendobj\n';
+  }
+  const stream=(d,data)=>'<< '+d+' /Length '+data.length+' >>\nstream\n'+data+'\nendstream';
+  add(1,'<< /Type /Catalog /Pages 2 0 R '+extra+' >>');
+  add(2,'<< /Type /Pages /Count 2 /Kids [3 0 R 4 0 R] /Rotate 90 /MediaBox [0 0 400 600] /Resources << >> >>');
+  const page=n=>'<< /Type /Page /Parent 2 0 R /Contents '+n+' 0 R >>';
+  if (!packed) {
+    add(3,page(5));add(4,page(6));
+  }
+  add(5,stream('','% alpha endstream (ref) 2 0 R\n'));
+  add(6,stream('','% beta\n'));
+  if (packed) {
+    const header='3 0 4 '+(page(5).length+1)+' ';
+    const zip=s=>deflateSync(Buffer.from(s,'latin1')).toString('latin1');
+    add(7,stream('/Type /ObjStm /N 2 /First '+header.length+' /Filter /FlateDecode',zip(header+page(5)+' '+page(6))));
+    offsets[8]=file.length;
+    const raw=Buffer.alloc(9*6);
+    for (let i=1;i<=8;i++) {
+      const compressed=i===3 || i===4;
+      raw[i*6]=compressed?2:1;
+      raw.writeUInt32BE(compressed?7:offsets[i],i*6+1);
+      raw[i*6+5]=i===4?1:0;
+    }
+    add(8,stream('/Type /XRef /Size 9 /Root 1 0 R /W [1 4 1] /Filter /FlateDecode',zip(raw.toString('latin1'))));
+    file+='startxref\n'+offsets[8];
+  } else {
+    const at=file.length;
+    file+='xref\n0 7\n0000000000 65535 f \n';
+    for (const off of offsets.slice(1)) file+=String(off).padStart(10,'0')+' 00000 n \n';
+    file+='trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+at;
+  }
+  return new File([Buffer.from(file+'\n%%EOF\n','latin1')],'source.pdf');
+}
+
+const readPages=async blob=>pageTools.parse(new Uint8Array(await blob.arrayBuffer()));
+test('page ranges preserve order and bound output',()=>{
+  assert.deepEqual(pageTools.select('3-1, 2',3),[2,1,0,1]);
+  for (const bad of ['0','1,,2','-1','2-4','2.0','1-99999999','']) assert.throws(()=>pageTools.select(bad,3));
+  assert.throws(()=>pageTools.select('1-200,1',200),/200/);
+});
+
+test('classic and packed PDF objects preserve inherited page attributes and stream bytes',async()=>{
+  for (const packed of [false,true]) {
+    const source=staticPdf(packed);
+    const {blob}=await run('pdf.extract',source,{pageRange:'1,1'});
+    const pages=await readPages(blob);
+    assert.deepEqual(pages.map(p=>p.angle),[90,90]);
+    assert.deepEqual(pages[0].media,[0,0,400,600]);
+    const text=await blob.text();
+    assert.ok(text.includes('% alpha endstream (ref) 2 0 R') && !text.includes('beta'));
+    const excluded=await run('pdf.extract',source,{pageRange:'1',action:'Exclude'});
+    assert.ok(!(await excluded.blob.text()).includes('alpha'));
+  }
+});
+
+test('PDF merge interleaves sources, split produces checked ZIP, rotation is relative',async()=>{
+  const f=staticPdf(), r=await run('pdf.rotate',f,{pageRange:'2',turn:270});
+  assert.deepEqual((await readPages(r.blob)).map(p=>p.angle),[90,0]);
+  const m=await run('pdf.merge',[new File([r.blob],'a.pdf'),staticPdf(true)],{layout:'Interleave'});
+  assert.deepEqual((await readPages(m.blob)).map(p=>p.angle),[90,90,0,90]);
+  const zip=await run('pdf.split',m.blob,{groupSize:3});
+  const report=await run('archive.inspect',new File([zip.blob],'parts.zip'));
+  assert.equal((report.match(/CRC OK/g)||[]).length,2);
+  assert.match(report,/pages-004-004.pdf/);
+});
+
+test('PDF crop, insert, report and numbering create separate copies',async()=>{
+  const f=staticPdf(true);
+  const cropped=await readPages((await run('pdf.crop',f,{inset:10,pageRange:'1'})).blob);
+  assert.deepEqual(cropped.map(p=>p.crop),[[10,10,390,590],[0,0,400,600]]);
+  const inserted=await readPages((await run('pdf.blank',f,{insertAfter:1})).blob);
+  assert.deepEqual(inserted.map(p=>p.streams.length),[1,0,1]);
+  assert.match(await (await run('pdf.inspect',f)).blob.text(),/Page 2 · 400 × 600 pt · 90°/);
+  const stamped=await readPages((await run('pdf.number',f)).blob);
+  assert.equal(stamped[0].streams.length,3);
+  assert.equal((await readPages(f))[0].streams.length,1);
+});
+
+test('reject unsupported PDFs, invalid operations and invalid sizes before output',async()=>{
+  const f=staticPdf();
+  await assert.rejects(run('pdf.inspect',new Blob(['%PDF-1.7\ntruncated'])),/unsupported/);
+  await assert.rejects(run('pdf.inspect',staticPdf(false,'/AcroForm << >>')),/Forms/);
+  await assert.rejects(run('pdf.inspect',new Blob([(await f.text()).replace('trailer\n<<','trailer\n<< /Encrypt 7 0 R')])),/Encrypted/);
+  await assert.rejects(run('pdf.merge',[f]),/2 to 12/);
+  await assert.rejects(run('pdf.split',f,{groupSize:2}),/group size/);
+  await assert.rejects(run('pdf.rotate',f,{turn:45}),/quarter/);
+  await assert.rejects(run('pdf.crop',f,{inset:200}),/inset/);
+  await assert.rejects(run('pdf.blank',f,{insertAfter:3}),/insertion/);
+  await assert.rejects(run('pdf.number',f,{firstNumber:-1}),/numbering/);
+  await assert.rejects(run('pdf.extract',f,{action:'Exclude',pageRange:'all'}),/at least one/);
+  await assert.rejects(run('pdf.inspect',{size:16777217}),/16 MiB/);
+});
+
+test('custom PDF split points take precedence and reject duplicate or unordered cuts',async()=>{
+  const f=staticPdf();
+  const {blob}=await run('pdf.merge',[f,f,f]);
+  const zip=await run('pdf.split',blob,{splitAfter:'1, 4',groupSize:2});
+  const report=await run('archive.inspect',new File([zip.blob],'parts.zip'));
+  for (const part of ['001-001','002-004','005-006']) assert.ok(report.includes('pages-'+part+'.pdf'));
+  for (const splitAfter of ['2,2','4,3','0','6','1,']) await assert.rejects(run('pdf.split',blob,{splitAfter}),/increasing/);
 });

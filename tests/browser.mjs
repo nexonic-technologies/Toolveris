@@ -1,3 +1,4 @@
+import pageTools from '../src/pdf-pages.js';
 import {spawn} from 'node:child_process';
 import {mkdtempSync,rmSync,readFileSync,existsSync,copyFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -59,43 +60,43 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:820,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:url+'?width='+width});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 288')) break;
+      if (await evaluate('location.search === "?width='+width+'" && document.querySelectorAll(".open").length === 296')) break;
       await new Promise(done => setTimeout(done,50));
     }
-    assert.equal(await evaluate('document.querySelectorAll(".open").length'),288);
+    assert.equal(await evaluate('document.querySelectorAll(".open").length'),296);
     const check1 = await evaluate('('+smoke.toString()+')()');
     assert.equal(check1,227);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=media'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 288')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=media" && document.querySelectorAll(".open").length === 296')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check2 = await evaluate('('+smokeMedia.toString()+')()');
     assert.equal(check2,14);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 288')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra" && document.querySelectorAll(".open").length === 296')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check3 = await evaluate('('+smokeExtra.toString()+')()');
     assert.equal(check3,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra2'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 288')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra2" && document.querySelectorAll(".open").length === 296')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check4 = await evaluate('('+smokeExtra2.toString()+')()');
     assert.equal(check4,9);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra3'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 288')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra3" && document.querySelectorAll(".open").length === 296')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check5 = await evaluate('('+smokeExtra3.toString()+')()');
     assert.equal(check5,8);
     await send('Page.navigate',{url:url+'?width='+width+'&phase=extra4'});
     for (let n=0;n<100;n++) {
-      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 288')) break;
+      if (await evaluate('location.search === "?width='+width+'&phase=extra4" && document.querySelectorAll(".open").length === 296')) break;
       await new Promise(done => setTimeout(done,50));
     }
     const check6 = await evaluate('('+smokeExtra4.toString()+')()');
@@ -104,7 +105,7 @@ try {
       const query='?width='+width+'&phase='+phase;
       await send('Page.navigate',{url:url+query});
       for (let n=0;n<100;n++) {
-        if (await evaluate('location.search === "'+query+'" && document.querySelectorAll(".open").length === 288')) break;
+        if (await evaluate('location.search === "'+query+'" && document.querySelectorAll(".open").length === 296')) break;
         await new Promise(done => setTimeout(done,50));
       }
       assert.equal(await evaluate('('+smokeExtra4.toString()+')("'+phase+'")'),count);
@@ -216,6 +217,36 @@ try {
       }
       if (process.env.KEEP_PDF_FIXTURES === '1') copyFileSync(path,resolve('build',name));
     }
+    // Print two real, text-bearing Chrome pages, then reopen the app offline.
+    await evaluate(`document.body.style.display='block';
+      document.body.replaceChildren(...['First page','Second page'].map((line,i)=>{
+        const p=document.createElement('p');
+        if (i) p.style.breakBefore='page';
+        p.textContent=line;
+        return p;
+      })); true`);
+    const pdfSource=(await send('Page.printToPDF',{generateTaggedPDF:false})).data;
+    const pdfQuery='?width='+width+'&phase=pdf';
+    await send('Page.navigate',{url:url+pdfQuery});
+    for (let n=0;n<100;n++) {
+      if (await evaluate('location.search === "'+pdfQuery+'" && document.querySelectorAll(".open").length === 296')) break;
+      await new Promise(done=>setTimeout(done,50));
+    }
+    assert.equal(await evaluate('('+smokePages.toString()+')("'+pdfSource+'")'),8);
+    for (const [kind,count] of Object.entries({merge:4,rotate:2,extract:1,blank:3,crop:2,number:2})) {
+      const path=resolve(folder,kind+'.pdf');
+      const pages=await pageTools.parse(await waitForFile(path));
+      assert.equal(pages.length,count,kind);
+      if (kind==='rotate') assert.deepEqual(pages.map(p=>p.angle),[0,90]);
+      if (kind==='blank') assert.equal(pages[0].streams.length,0);
+      if (kind==='crop') assert.equal(pages[0].crop[0],18);
+      if (kind==='number') assert.ok(pages[1].streams.length>=3);
+      if (process.env.KEEP_PDF_FIXTURES==='1') copyFileSync(path,resolve('build','chrome-'+kind+'.pdf'));
+    }
+    const parts=await waitForFile(resolve(folder,'split.zip'));
+    const splitReport=await processTool('archive.inspect',new File([parts],'split.zip'));
+    assert.equal((splitReport.match(/CRC OK/g)||[]).length,2);
+    assert.match((await waitForFile(resolve(folder,'page-report.txt'))).toString(),/Page 2/);
     console.log(width+'px offline browser checks passed');
   }
   assert.deepEqual(errors,[]);
@@ -1113,4 +1144,47 @@ async function inspectPNG(encoded) {
   context.drawImage(bitmap,0,0);
   bitmap.close();
   return [...context.getImageData(5,5,1,1).data,context.getImageData(35,5,1,1).data[3]];
+}
+
+async function smokePages(encoded) {
+  const get=id=>document.getElementById(id);
+  const check=(ok,label)=>{if(!ok) throw Error(label+' '+get('status').textContent);};
+  const data=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  let tested=0;
+  for (const id of Object.keys(pageTools.handlers)) {
+    const title=tools.find(t=>t.id===id).display_name;
+    get('search').value=title;
+    get('search').dispatchEvent(new Event('input',{bubbles:true}));
+    document.querySelector('.open').click();
+    check(get('title').textContent===title && get('file').accept.includes('application/pdf'),title);
+    const dt=new DataTransfer();
+    dt.items.add(new File([data],'first.pdf',{type:'application/pdf'}));
+    if (id==='pdf.merge') dt.items.add(new File([data],'second.pdf',{type:'application/pdf'}));
+    get('file').files=dt.files;
+    get('file').dispatchEvent(new Event('change',{bubbles:true}));
+    if (id==='pdf.merge') {
+      document.querySelector('.pdfOrder button:not(:disabled)').click();
+      check(get('file').files[0].name==='second.pdf','Reorder PDF files');
+    }
+    if (id==='pdf.split') {
+      get('splitAfter').value='1';
+      get('splitAfter').dispatchEvent(new Event('input',{bubbles:true}));
+      check(get('groupSize').disabled,'Split method');
+    }
+    if (id==='pdf.rotate') get('pageRange').value='2';
+    if (id==='pdf.extract') {
+      get('pageRange').value='3';
+      get('run').click();
+      while (get('run').disabled) await new Promise(done=>setTimeout(done,5));
+      check(get('save').hidden && get('status').textContent.includes('between 1 and 2'),'Invalid page');
+      get('pageRange').value='2';
+    }
+    get('run').click();
+    while (get('run').disabled) await new Promise(done=>setTimeout(done,5));
+    check(!get('save').hidden && document.documentElement.scrollWidth<=innerWidth,title);
+    get('save').click();
+    get('back').click();
+    tested++;
+  }
+  return tested;
 }

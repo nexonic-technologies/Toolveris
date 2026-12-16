@@ -35,6 +35,7 @@ const page = read('src/index.html')
     read('src/batch14b.js'),
     read('src/photo.js'),
     read('src/print.js'),
+    read('src/pdf-pages.js'),
     read('src/engines.js'),
     'const tools = ' + JSON.stringify(tools).replaceAll('<', '\\u003c') + ';',
     read('src/app.js')

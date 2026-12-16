@@ -2,9 +2,21 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-Search **288 offline catalog entries**, mark favorites or return to recent tools. The browser preview runs from one HTML file. Work with images, audio, PDFs, text, structured data, design assets and calculations without uploading your files.
+Search **296 offline catalog entries**, mark favorites or return to recent tools. The browser preview runs from one HTML file. Work with images, audio, PDFs, text, structured data, design assets and calculations without uploading your files.
 
-The latest batch adds ten image tools and six printable PDF layouts. Search for a task such as “trim transparent margins” or “study cards” to open it.
+## Work with existing PDFs offline
+
+Search for a task, choose a static PDF, review the page settings and save a separate copy. These tools copy existing page content without rasterizing it.
+
+- **Merge** 2–12 PDFs. Use Up and Down to change file order. Append documents or interleave their pages.
+- **Split** into equal groups or enter cut points. For example, splitting after `3, 7` creates pages 1–3, 4–7 and the rest. Download 2–24 PDFs as a ZIP.
+- **Extract** pages in any order. Enter `5, 1-3, 5` to repeat a page, `5-1` to reverse a range, or choose Exclude to remove pages.
+- **Rotate** all pages or a range by 90, 180 or 270 degrees clockwise relative to the current view.
+- **Crop** margins in points, **number** pages, **insert a blank page** or **inspect** page dimensions and rotation.
+
+Use single-revision static PDFs up to 16 MiB each, 32 MiB combined and 200 pages. The worker has a 30-second time limit. Output is limited to 48 MiB, or 47 MiB of PDF parts before ZIP packaging.
+
+Encrypted files, forms, incremental updates, layers, hybrid indexes and some compression formats are unsupported. Copies omit annotations, links, bookmarks and document tags. Keep your originals and check the saved pages. Cropping only changes the visible area. These tools do not redact or sanitize files.
 
 ## Images, audio, PDF and files
 
@@ -22,7 +34,7 @@ Select a tool, choose your input and preview the result before downloading a sep
 - Inspect WAV audio files (format, duration, peak/RMS dBFS, clipping), render a waveform PNG, generate sine/square/triangle/sawtooth test tones, or trim, fade and normalize to a 16-bit PCM WAV copy.
 - Pack files into a standard Deflate/Store ZIP archive, or inspect an archive for unsafe paths and CRC-32 integrity.
 
-PDFs use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. Image batches accept up to 12 files totaling 48 MiB. Editing existing PDFs is outside this preview.
+Newly generated printable layouts use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. Image batches accept up to 12 files totaling 48 MiB. Editing existing PDFs is outside this preview.
 
 ## Run locally
 

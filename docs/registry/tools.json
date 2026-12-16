@@ -10486,5 +10486,345 @@
     "maturity": "engine_tested",
     "limitations": "One Gregorian month from 1000-01 to 9999-12. Headings use browser locale.",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "pdf.merge",
+    "display_name": "Merge PDFs",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Combine documents in your chosen order or alternate pages from each file.",
+    "aliases": [
+      "join PDFs"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "2–12 static PDFs, order and combination mode",
+    "output_schema": "New PDF copy without annotations or bookmarks",
+    "engine_id": "pdf.merge",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 12,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Choose two to twelve files. Interleaving skips exhausted documents.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.split",
+    "display_name": "Split PDF",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Split at chapter boundaries or every few pages and download the PDFs together as a ZIP.",
+    "aliases": [
+      "separate pages"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF and group size or increasing split points",
+    "output_schema": "ZIP of PDF parts",
+    "engine_id": "pdf.split",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912,
+      "maxParts": 24,
+      "maxPartBytesCombined": 49283072
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Creates 2–24 parts. The final group may be shorter.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.rotate",
+    "display_name": "Rotate PDF pages",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Turn all pages or a selected range clockwise by 90, 180 or 270 degrees.",
+    "aliases": [
+      "turn PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF, page ranges and angle",
+    "output_schema": "New PDF copy without annotations or bookmarks",
+    "engine_id": "pdf.rotate",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Rotation is relative to each page’s existing orientation.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.extract",
+    "display_name": "Extract PDF pages",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Keep, reorder, repeat or exclude pages to create a new PDF.",
+    "aliases": [
+      "remove pages",
+      "reorder PDF",
+      "reverse PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF, page ranges and inclusion mode",
+    "output_schema": "New PDF copy without annotations or bookmarks",
+    "engine_id": "pdf.extract",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Use 4-1 for reverse order. Exclusion keeps the remaining pages in original order.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.crop",
+    "display_name": "Crop PDF margins",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Inset the visible page boundary by a fixed amount on selected pages.",
+    "aliases": [
+      "trim PDF"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF, page ranges and inset in points",
+    "output_schema": "New PDF copy without annotations or bookmarks",
+    "engine_id": "pdf.crop",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "72 points per inch. Cropping hides content and cannot redact it.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.number",
+    "display_name": "Number PDF pages",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Draw consecutive page numbers at the bottom center of each page.",
+    "aliases": [
+      "page numbers"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF and starting number",
+    "output_schema": "New PDF copy without annotations or bookmarks",
+    "engine_id": "pdf.number",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "A small white backing covers existing content under each number.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.blank",
+    "display_name": "Insert blank PDF page",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Add an empty sheet at the start or after a chosen page.",
+    "aliases": [
+      "add PDF page"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF and insertion position",
+    "output_schema": "New PDF copy without annotations or bookmarks",
+    "engine_id": "pdf.blank",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Matches the preceding page size and orientation, or the first page when prepending.",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pdf.inspect",
+    "display_name": "Inspect PDF pages",
+    "category": "PDF",
+    "icon": "pdf",
+    "capability_definition": "Review visible page dimensions and rotations and save a plain text report.",
+    "aliases": [
+      "PDF page count"
+    ],
+    "tags": [
+      "pdf",
+      "offline"
+    ],
+    "input_schema": "Static PDF",
+    "output_schema": "Text page report",
+    "engine_id": "pdf.inspect",
+    "implementation_path": "src/pdf-pages.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "user-selected files",
+      "optional local download"
+    ],
+    "resource_limits": {
+      "maxBytes": 16777216,
+      "totalBytes": 33554432,
+      "maxPages": 200,
+      "maxFiles": 1,
+      "workerSeconds": 30,
+      "maxOutputBytes": 50331648,
+      "maxObjectsPerInput": 20000,
+      "maxDecodedIndexBytes": 12582912
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs and tests/browser.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Reports crop box dimensions in points before display rotation.",
+    "last_verified": "2026-12-17"
   }
 ]
