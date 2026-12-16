@@ -68,7 +68,18 @@ const modes = {
   'codec.hex':['Text to Hex','Hex to Text','Text to Binary','Binary to Text'],
   'security.password':['Evaluate strength','Generate passphrase'],
   'math.base':['Auto','Decimal (10)','Hex (16)','Binary (2)','Octal (8)'],
-  'text.slug':['kebab-case','snake_case','camelCase','PascalCase','CONSTANT_CASE']
+  'text.slug':['kebab-case','snake_case','camelCase','PascalCase','CONSTANT_CASE'],
+  'audio.tone':['Sine','Square','Triangle','Sawtooth'],
+  'design.qr':['M','L'],
+  'design.typography':['Major Third (1.250)','Minor Second (1.067)','Major Second (1.125)','Minor Third (1.200)','Perfect Fourth (1.333)','Golden Ratio (1.618)'],
+  'dev.xml':['Format','Minify'],
+  'dev.yaml':['YAML to JSON','JSON to YAML'],
+  'security.totp':['SHA-1','SHA-256','SHA-512'],
+  'security.sri':['SHA-384','SHA-256','SHA-512'],
+  'math.matrix':['Transpose','Determinant & Trace','Inverse','Multiply (A × B)'],
+  'math.percent':['Percent of','Percent change','What % is A of B','Markup & margin'],
+  'time.duration':['Difference (A to B)','Add / subtract offset'],
+  'text.morse':['Encode','Decode']
 };
 let group = 'All tools', current, lastButton, revision = 0;
 let pins = [];
@@ -151,8 +162,17 @@ function edit(tool) {
   invalidate();
   $('input').value = '';
   $('other').value = '';
-  $('otherWrap').hidden = tool.id !== 'text.diff';
-  $('inputLabel').textContent = tool.id === 'text.diff' ? 'Original text' : 'Input';
+  const dualInput = ['text.diff','files.csvdiff','math.prime','math.matrix'].includes(tool.id);
+  $('otherWrap').hidden = !dualInput;
+  const dualLabels = {
+    'text.diff':['Original text','Modified text'],
+    'files.csvdiff':['Original CSV','Modified CSV'],
+    'math.prime':['Integer A','Integer B (optional for GCD/LCM)'],
+    'math.matrix':['Matrix A','Matrix B (for A × B)']
+  };
+  $('inputLabel').textContent = dualInput ? dualLabels[tool.id][0] : 'Input';
+  $('otherWrap').querySelector('label').textContent = dualInput ? dualLabels[tool.id][1] : 'Modified text';
+  $('output').parentElement.hidden = false;
   $('catalog').hidden = true;
   $('editor').hidden = false;
   $('title').textContent = tool.display_name;
@@ -171,15 +191,16 @@ function edit(tool) {
   };
   const id = tool.id;
   const mediaTool = Object.hasOwn(media.handlers,id);
-  const audioTool = Object.hasOwn(audioTools.handlers,id);
-  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || audioTool;
+  const audioFileTool = id === 'audio.inspect' || id === 'audio.trim' || id === 'audio.waveform';
+  const fileTool = id === 'files.checksum' || id === 'archive.zip' || id === 'archive.inspect' || id === 'security.sri' || audioFileTool;
   const multi = id === 'pdf.images' || id === 'image.contact' || id === 'archive.zip';
-  const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim';
-  const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' ||
-    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' ||
-    id === 'dev.uuid' || id === 'math.loan' || id === 'security.password';
-  $('imagePreview').hidden = !previewOnly;
-  $('panes').hidden = $('copy').hidden = previewOnly;
+  const previewOnly = mediaTool || id === 'archive.zip' || id === 'audio.trim' || id === 'audio.tone' || id === 'audio.waveform';
+  const hideSource = previewOnly || id === 'design.contrast' || id === 'design.gradient' || id === 'design.typography' ||
+    id === 'files.checksum' || id === 'archive.inspect' || id === 'audio.inspect' || id === 'security.totp' ||
+    id === 'dev.uuid' || id === 'math.loan' || id === 'math.percent' || id === 'security.password';
+  $('imagePreview').hidden = !(previewOnly || id === 'design.qr');
+  $('panes').hidden = $('copy').hidden = previewOnly || id === 'design.qr';
+  if (id === 'design.qr') { $('panes').hidden = false; $('output').parentElement.hidden = true; }
   if (mediaTool) {
     if (id === 'pdf.text') {
       field('direction','Writing direction','select',['Left to right','Right to left']);
@@ -210,20 +231,61 @@ function edit(tool) {
     if (id === 'image.convert') field('quality','Quality (%)','number','90');
     if (id === 'image.compress') field('target','Target size (KiB)','number','150');
   } else if (fileTool) {
-    const picker = field('file',multi?'Choose files':audioTool?'Choose a WAV file':'Choose a file','file','');
+    const picker = field('file',multi?'Choose files':audioFileTool?'Choose a WAV file':id==='security.sri'?'Optional file':'Choose a file','file','');
     picker.multiple = multi;
     if (id === 'archive.inspect') picker.accept = '.zip,application/zip';
-    if (audioTool) picker.accept = '.wav,audio/wav,audio/x-wav';
+    if (audioFileTool) picker.accept = '.wav,audio/wav,audio/x-wav';
   }
   const labels = {
     'image.transform':'Transform','image.convert':'Format','image.compress':'Format',
     'image.crop':'Center crop','image.contact':'Columns','pdf.images':'Paper','pdf.text':'Paper',
     'files.checksum':'Algorithm','security.digest':'Algorithm','security.hmac':'Algorithm',
+    'security.totp':'Algorithm','security.sri':'Algorithm',
     'archive.zip':'Compression','archive.inspect':'Mode','web.inspect':'Output',
     'math.units':'Category','dev.timestamp':'Input unit','everyday.random':'Mode',
-    'audio.trim':'Gain','design.gradient':'Type','math.base':'Input base'
+    'audio.trim':'Gain','audio.tone':'Waveform','design.qr':'ECC level',
+    'design.typography':'Scale ratio','design.gradient':'Type','math.base':'Input base',
+    'math.matrix':'Operation','math.percent':'Mode','time.duration':'Mode'
   };
   if (modes[id]) field('mode',labels[id] || 'Format','select',modes[id]);
+  if (id === 'audio.tone') {
+    field('frequency','Frequency (Hz)','number','440');
+    field('duration','Duration (s)','number','1');
+    field('sampleRate','Sample rate (Hz)','select',['44100','48000','22050','8000']);
+    field('gainDb','Gain (dBFS)','number','-6');
+  }
+  if (id === 'design.typography') {
+    field('base','Base size (px)','number','16');
+    field('steps','Steps','number','6');
+  }
+  if (id === 'dev.jsonpath') field('path','JSONPath','text','$.items[*]');
+  if (id === 'web.robots') {
+    field('agent','User-agent','text','*');
+    field('testPath','Test path','text','/');
+  }
+  if (id === 'security.totp') {
+    field('secret','Base32 secret (not saved)','password','');
+    field('period','Period (s)','number','30');
+    field('digits','Digits','select',['6','8']);
+    field('timestamp','Unix/ISO time (optional)','text','');
+    field('code','Verify code (optional)','text','');
+  }
+  if (id === 'math.percent') {
+    field('valA','Value A (%)','number','25');
+    field('valB','Value B','number','200');
+  }
+  if (id === 'business.invoice') {
+    field('currency','Currency','select',['USD','EUR','GBP','PKR','AED','SAR','CAD','AUD','JPY','INR']);
+    field('discount','Discount (%)','number','0');
+    field('tax','Tax (%)','number','0');
+  }
+  if (id === 'time.duration') {
+    field('endDate','End date/time','text','2026-12-31T00:00:00Z');
+    field('days','Offset days','number','0');
+    field('hours','Offset hours','number','0');
+    field('minutes','Offset minutes','number','0');
+  }
+  if (id === 'files.csvdiff') field('keyCol','Key column (# or name)','text','1');
   if (id === 'audio.trim') {
     field('start','Start (s)','number','0');
     field('end','End (s, 0=full)','number','0');
@@ -321,11 +383,11 @@ function edit(tool) {
   const limitHint = mediaTool
     ? (id === 'pdf.text' ? ' 16,000 UTF-16 units, 12 pages.'
       : ' PNG, JPEG or WebP up to 12 MiB, 12 MP and 8192 px per side.' + (multi ? ' Up to 12 files, 48 MiB combined.' : ''))
-    : audioTool ? ' Uncompressed PCM or IEEE-float WAV up to 24 MiB. Runs locally.'
+    : (audioFileTool || id === 'audio.tone') ? ' Uncompressed PCM or IEEE-float WAV up to 24 MiB. Runs locally.'
     : id === 'files.checksum' ? ' Up to 64 MiB per file. Runs locally.'
     : id === 'archive.zip' ? ' Up to 24 files, 48 MiB combined. Runs locally.'
     : id === 'archive.inspect' ? ' Up to 48 MiB ZIP archive. Runs locally.'
-    : ['web.inspect','design.svg','web.sitemap','web.jsonld'].includes(id) ? ' Up to 1 MiB. No network requests or scripts run.'
+    : ['web.inspect','design.svg','web.sitemap','web.jsonld','dev.xml'].includes(id) ? ' Up to 1 MiB. No network requests or scripts run.'
     : id === 'data.csv' ? ' Input limit 512 KiB.'
     : ' Input limit 256 KiB · Output limit 2 MiB';
   $('limit').textContent = tool.limitations + limitHint;
@@ -380,10 +442,11 @@ $('run').onclick = async () => {
   const version = revision;
   const fields = [...$('options').querySelectorAll('select,input:not([type=file])')];
   const options = Object.fromEntries(fields.map(el => [el.id,el.type==='number'?el.valueAsNumber:el.value]));
-  if (current.id === 'text.diff') options.other = $('other').value;
+  if (!$('otherWrap').hidden) options.other = $('other').value;
   const picker = $('file');
   let input = options.foreground || $('input').value;
-  if (picker) input = picker.multiple ? Array.from(picker.files) : picker.files[0];
+  if (picker && (current.id !== 'security.sri' || picker.files.length))
+    input = picker.multiple ? Array.from(picker.files) : picker.files[0];
   if ($('documentText')) input = $('documentText').value;
   options.check = () => { if (revision !== version) throw Error('Canceled'); };
   $('status').textContent = 'Processing…';

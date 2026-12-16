@@ -78,7 +78,7 @@ test('resize fits both axes without upscaling and rejects unsafe inputs', async 
 
 test('registry covers each engine once with valid offline metadata', () => {
   const registry = JSON.parse(readFileSync('docs/registry/tools.json'));
-  assert.equal(registry.length, 56);
+  assert.equal(registry.length, 80);
   assert.deepEqual(registry.map(t => t.id).sort(), Object.keys(engines).sort());
   for (const t of registry) {
     assert.ok(t.limitations && t.input_schema && t.output_schema);
@@ -448,4 +448,102 @@ test('security.password, security.pem, math.loan, math.expression, math.base, te
   const jsonld = await run('web.jsonld', '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Toolveris"}</script>');
   assert.match(jsonld, /JSON-LD blocks valid: 1/);
   assert.match(jsonld, /"name": "Toolveris"/);
+});
+
+test('audio.tone, design.qr, design.typography, dev.xml, dev.yaml, dev.toml, dev.jsonpath, dev.http, dev.csp, web.robots and web.email', async () => {
+  const {audio, b6a} = await import('../src/engines.js');
+  const tone = await run('audio.tone', '', {mode: 'Sine', frequency: 1000, duration: 0.5, sampleRate: '8000', gainDb: -6});
+  assert.equal(tone.name, 'tone.wav');
+  const parsedTone = audio.parseWavBytes(new Uint8Array(await tone.blob.arrayBuffer()));
+  assert.equal(parsedTone.frames, 4000);
+  assert.equal(parsedTone.sampleRate, 8000);
+
+  const qr = b6a.encodeQRMatrix('https://toolveris.example/', 'M');
+  assert.equal(qr.matrix[0][0], 1);
+  assert.equal(qr.matrix[qr.size - 1][0], 1);
+  assert.equal(qr.matrix[0][qr.size - 1], 1);
+  assert.throws(() => b6a.encodeQRMatrix('x'.repeat(272), 'L'), /271/);
+
+  const type = await run('design.typography', '', {mode: 'Major Third (1.250)', base: 16, steps: 5});
+  assert.match(type, /--text-base: 1\.000rem/);
+
+  assert.equal(await run('dev.xml', '<root><item id="1">hi</item></root>', {mode: 'Format'}), '<root>\n  <item id="1">\n    hi\n  </item>\n</root>');
+  await assert.rejects(run('dev.xml', '<root></other>'), /Mismatched closing tag/);
+
+  const y2j = JSON.parse(await run('dev.yaml', 'app: Toolveris\ntags:\n  - offline\n  - tools', {mode: 'YAML to JSON'}));
+  assert.deepEqual(y2j, {app: 'Toolveris', tags: ['offline', 'tools']});
+  assert.match(await run('dev.yaml', '{"a":1}', {mode: 'JSON to YAML'}), /^a: 1$/);
+
+  const toml = JSON.parse(await run('dev.toml', 'title = "Toolveris"\n[server]\nport = 8080\n[[items]]\nname = "a"'));
+  assert.deepEqual(toml, {title: 'Toolveris', server: {port: 8080}, items: [{name: 'a'}]});
+
+  const jp = JSON.parse(await run('dev.jsonpath', '{"items":[{"id":1},{"id":2}]}', {path: '$.items[*].id'}));
+  assert.deepEqual(jp, [1, 2]);
+
+  const http = await run('dev.http', 'HTTP/1.1 200 OK\nContent-Type: text/html\nSet-Cookie: sid=1; Secure');
+  assert.match(http, /Set-Cookie without HttpOnly/);
+  assert.match(await run('dev.http', '429'), /429 Too Many Requests/);
+
+  const csp = await run('dev.csp', "default-src 'self'; script-src 'unsafe-inline' *");
+  assert.match(csp, /allows 'unsafe-inline'/);
+  assert.match(csp, /uses wildcard \*/);
+
+  const robots = await run('web.robots', 'User-agent: *\nDisallow: /admin/\nAllow: /admin/public', {agent: 'Googlebot', testPath: '/admin/public'});
+  assert.match(robots, /Decision|Allowed/);
+  assert.match(robots, /Allowed/);
+
+  const mail = await run('web.email', 'From: a@example.com\nTo: b@example.com\nSubject: Hi\nReceived: from mx1\nAuthentication-Results: spf=pass dkim=pass');
+  assert.match(mail, /Received hops: 1/);
+  assert.match(mail, /spf=pass dkim=pass/);
+});
+
+test('security.totp, security.sri, net.ipv6, net.mac, math.prime, math.matrix, math.percent, business.invoice, time.duration, text.morse, text.ascii and files.csvdiff', async () => {
+  // RFC 6238 SHA-1 test vector: secret "12345678901234567890" (Base32 GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ) at t=59 -> 94287082 (8 digits)
+  const totp = await run('security.totp', '', {
+    mode: 'SHA-1', secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', period: 30, digits: '8', timestamp: '59', code: '94287082'
+  });
+  assert.match(totp, /: 94287082/);
+  assert.match(totp, /Match \(current window\)/);
+
+  const sri = await run('security.sri', 'console.log(1);', {mode: 'SHA-256'});
+  assert.match(sri, /Integrity: sha256-[A-Za-z0-9+/=]+/);
+
+  const v6 = await run('net.ipv6', '2001:0db8:0000:0000:0000:ff00:0042:8329/64');
+  assert.match(v6, /Canonical \(RFC 5952\): 2001:db8::ff00:42:8329\/64/);
+  assert.match(v6, /Global Unicast/);
+
+  const mac = await run('net.mac', '00-1A-2B-3C-4D-5E');
+  assert.match(mac, /Colon format: 00:1A:2B:3C:4D:5E/);
+  assert.match(mac, /Unicast/);
+  assert.match(mac, /fe80::21a:2bff:fe3c:4d5e/);
+
+  const prime = await run('math.prime', '360', {other: '48'});
+  assert.match(prime, /Prime factorization: 2\^3 × 3\^2 × 5/);
+  assert.match(prime, /GCD\(360, 48\): 24\nLCM\(360, 48\): 720/);
+
+  const inv = await run('math.matrix', '4 7\n2 6', {mode: 'Inverse'});
+  assert.match(inv, /0\.6\t-0\.7\n-0\.2\t0\.4/);
+  await assert.rejects(run('math.matrix', '1 2\n2 4', {mode: 'Inverse'}), /singular/);
+
+  const pct = await run('math.percent', '', {mode: 'Markup & margin', valA: 50, valB: 100});
+  assert.match(pct, /Markup: 100%\nGross margin: 50%/);
+
+  const invc = await run('business.invoice', 'Design, 2, 100\nHosting, 1, 50', {currency: 'USD', discount: 10, tax: 10});
+  assert.match(invc, /Subtotal: \$250\.00/);
+  assert.match(invc, /Total \(USD\): \$247\.50/);
+
+  const dur = await run('time.duration', '2026-12-14T00:00:00Z', {mode: 'Difference (A to B)', endDate: '2026-12-18T12:00:00Z'});
+  assert.match(dur, /Delta: 4d 12h 0m 0s/);
+  assert.match(dur, /Weekdays \(Mon–Fri\): 4/);
+
+  const morse = await run('text.morse', 'SOS 2026', {mode: 'Encode'});
+  assert.equal(morse, '... --- ... / ..--- ----- ..--- -....');
+  assert.equal(await run('text.morse', morse, {mode: 'Decode'}), 'SOS 2026');
+
+  const uni = await run('text.ascii', 'A🎨');
+  assert.match(uni, /U\+0041/);
+  assert.match(uni, /U\+1F3A8/);
+
+  const cdiff = await run('files.csvdiff', 'id,val\n1,a\n2,b', {other: 'id,val\n1,a\n2,c\n3,d', keyCol: 'id'});
+  assert.match(cdiff, /\+1 added · -0 removed · ~1 modified/);
 });

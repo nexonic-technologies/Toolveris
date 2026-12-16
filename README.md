@@ -2,7 +2,7 @@
 
 **Coming soon** · Native editions for macOS, Windows and Android are planned.
 
-This development preview has 56 offline tools. Search by task, favorite a tool or revisit a recent tool. Work offline with text, Markdown, slugs, diffs, JSON/CSV/SQL/INI, regex, cron expressions, URLs, SemVer, UUIDs/ULIDs, JWT/PEM inspection, passwords/HMAC/hashes, hex/binary/Base64, units, statistics, loans, scientific math, IPv4/CIDR, colors/gradients/SVG, images, WAV audio, PDFs, ZIP archives, sitemaps, JSON-LD and saved HTML.
+This development preview has 80 offline tools. Search by task, favorite a tool or revisit a recent tool. Work offline with text, Unicode, Morse, Markdown, slugs, diffs, JSON/CSV/XML/YAML/TOML/SQL/INI, JSONPath, regex, cron expressions, URLs, HTTP/CSP/robots.txt/email headers, SemVer, UUIDs/ULIDs, JWT/PEM/TOTP/SRI, passwords/HMAC/hashes, hex/binary/Base64, units, statistics, primes, matrices, percentages, loans, invoices, scientific math, IPv4/IPv6/MAC, colors/gradients/typography/QR/SVG, images, WAV audio, PDFs, ZIP archives, sitemaps, JSON-LD and saved HTML.
 
 ## Images, audio, PDF and files
 
@@ -14,7 +14,7 @@ Select a tool, choose your input and preview the result before downloading a sep
 - Sample up to six dominant colors as hex values, or arrange thumbnails on a labeled contact sheet.
 - Create a PDF with one image per page, or paginate text with left-to-right or right-to-left layout. Text uses installed fonts and is rasterized, so it cannot be searched or selected.
 - Hash binary files with SHA-256, SHA-384 or SHA-512 and compare against an expected digest.
-- Inspect WAV audio files (format, duration, peak/RMS dBFS, clipping) and trim, fade or normalize to a 16-bit PCM WAV copy.
+- Inspect WAV audio files (format, duration, peak/RMS dBFS, clipping), render a waveform PNG, generate sine/square/triangle/sawtooth test tones, or trim, fade and normalize to a 16-bit PCM WAV copy.
 - Pack files into a standard Deflate/Store ZIP archive, or inspect an archive for unsafe paths and CRC-32 integrity.
 
 PDFs use A4 or Letter paper, white backgrounds and JPEG page images. The limit is 12 pages and 16,000 UTF-16 units for text. Image batches accept up to 12 files totaling 48 MiB. Editing existing PDFs is outside this preview.
