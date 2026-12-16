@@ -1,0 +1,59 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f7f9fc;color:#172640;font:16px/1.5 system-ui,sans-serif;display:flex;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:9px}
+button:hover{background:#edf2fc}
+:focus-visible{outline:3px solid #1465da;outline-offset:3px}
+aside{background:white;width:238px;flex:none;border-right:1px solid #e1e7f0;padding:32px 18px;display:flex;flex-direction:column}
+.brand,.search,nav button,.actions,#options{display:flex;align-items:center;gap:12px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;padding:0 12px;margin-bottom:42px}
+.brand svg{width:36px}
+nav button{width:100%;padding:12px 14px;font-weight:540;color:#4d607a;margin-bottom:5px}
+nav button[aria-current=true]{background:#e9efff;color:#264fc6}
+nav small{display:block;text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:700;margin:32px 14px 12px}
+svg:not(.brand svg){width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.local{margin-top:auto;padding:32px 12px 0;color:#08735c;font-weight:600}
+main{width:100%;min-width:0;padding:32px 5vw 56px;max-width:1400px;margin:0 auto}
+.search{border:1px solid #dae1eb;background:white;max-width:660px;border-radius:14px;padding:12px 16px;color:#5a6a83;box-shadow:0 2px 4px #20397505}
+.search input{border:0;min-width:0;flex:1;outline:none;background:none;color:#182842}
+.search:focus-within{outline:2px solid #315bdd}
+kbd{white-space:nowrap;border:1px solid #dde3ea;border-radius:5px;padding:2px 6px;font:12px system-ui}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.2;letter-spacing:-1.2px;margin:40px 0 8px}
+p,small{color:#53647e}
+p{margin:0 0 26px}
+#grid,.panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:18px}
+article{background:white;border:1px solid #dfe5ef;border-radius:17px;position:relative;box-shadow:0 3px 6px #25325104}
+article:hover{border-color:#a6bce9;box-shadow:0 5px 16px #2844770c}
+.open{display:block;text-align:left;width:100%;padding:22px;height:100%;border-radius:16px}
+.open:hover{background:transparent}
+.symbol{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#e8efff;color:#2451d0}
+.symbol.Text{background:#dbf6ee;color:#087360}
+.symbol.Design{background:#f4e9ff;color:#7943b9}
+.symbol svg{transform:scale(1.2)}
+.open strong{display:block;font-size:18px;margin:20px 0 5px;letter-spacing:-.4px}
+.open small{display:block;min-height:44px;font-size:14px}
+.pin{position:absolute;top:14px;right:12px;width:44px;height:44px;color:#708099}
+.pin[aria-pressed=true] svg{fill:#fbd477;color:#945800}
+#back{color:#264fc6;padding:8px 0;margin-top:24px}
+#editor h1{margin-top:12px}
+#options,.actions{flex-wrap:wrap;margin:20px 0}
+#options label{display:grid;gap:5px;max-width:100%}
+textarea,select,#options input,.actions button,#preview{border:1px solid #cfd9e7;border-radius:10px;background:white;padding:10px 14px}
+#options input{width:100%;min-width:0}
+#options input[type=color]{width:100px;height:48px;padding:4px}
+textarea{width:100%;min-height:245px;resize:vertical;display:block;margin-top:8px;font:15px/1.6 ui-monospace,monospace}
+label,.actions button{font-weight:600;font-size:14px}
+#preview{display:grid;place-items:center;font-size:26px;font-weight:650}
+#run{background:#315bdd;color:white;border-color:#315bdd}
+#run:hover{background:#2346bd}
+button:disabled{opacity:.55;cursor:default}
+#status{margin:0 0 8px;overflow-wrap:anywhere}
+#status.error{color:#ad263b}
+@media(max-width:800px){
+ body{display:block}aside{width:auto;padding:18px 4vw 6px;border-bottom:1px solid #dae1eb}
+ .brand{margin:0 0 14px;padding:0}nav{display:flex;flex-wrap:wrap;gap:3px}
+ nav button{width:auto;font-size:14px;padding:12px 9px;gap:6px;margin:0}
+ nav small,.local,kbd{display:none}main{padding:20px 4vw}h1{margin-top:24px}
+ .panes{grid-template-columns:1fr}textarea{min-height:145px}#preview{min-height:100px}
+}

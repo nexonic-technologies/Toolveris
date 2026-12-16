@@ -1,0 +1,289 @@
+[
+  {
+    "id": "data.format",
+    "display_name": "Format JSON",
+    "category": "Developer",
+    "icon": "braces",
+    "capability_definition": "Indent or compact JSON without changing numbers.",
+    "aliases": [
+      "pretty print",
+      "minify",
+      "validate"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "JSON",
+    "output_schema": "JSON",
+    "engine_id": "data.format",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Preserves duplicate keys without resolving them.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.replace",
+    "display_name": "Find and replace",
+    "category": "Text",
+    "icon": "replace",
+    "capability_definition": "Preview literal replacements across a document.",
+    "aliases": [
+      "substitute",
+      "edit"
+    ],
+    "tags": [
+      "text"
+    ],
+    "input_schema": "Text, search and replacement",
+    "output_schema": "Text",
+    "engine_id": "text.replace",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Case-sensitive literal matches only.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.stats",
+    "display_name": "Count words",
+    "category": "Text",
+    "icon": "lines",
+    "capability_definition": "Count words, characters, lines and UTF-8 bytes.",
+    "aliases": [
+      "length",
+      "statistics",
+      "characters"
+    ],
+    "tags": [
+      "text"
+    ],
+    "input_schema": "Text",
+    "output_schema": "Counts",
+    "engine_id": "text.stats",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Word boundaries depend on browser locale.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "text.case",
+    "display_name": "Change case",
+    "category": "Text",
+    "icon": "case",
+    "capability_definition": "Switch between uppercase and lowercase.",
+    "aliases": [
+      "caps",
+      "lowercase",
+      "uppercase"
+    ],
+    "tags": [
+      "text"
+    ],
+    "input_schema": "Text",
+    "output_schema": "Text",
+    "engine_id": "text.case",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Uses browser locale.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.base64",
+    "display_name": "Base64",
+    "category": "Developer",
+    "icon": "code",
+    "capability_definition": "Encode text or decode UTF-8 Base64.",
+    "aliases": [
+      "encode",
+      "decode"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "Text or standard Base64",
+    "output_schema": "Base64 or text",
+    "engine_id": "codec.base64",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Padded standard alphabet, no binary files.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "codec.url",
+    "display_name": "URL component",
+    "category": "Developer",
+    "icon": "link",
+    "capability_definition": "Escape or decode a single URL component.",
+    "aliases": [
+      "percent",
+      "encode",
+      "decode"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "Text or escaped component",
+    "output_schema": "Text",
+    "engine_id": "codec.url",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Plus signs remain literal when decoding.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "security.digest",
+    "display_name": "Hash text",
+    "category": "Developer",
+    "icon": "hash",
+    "capability_definition": "Calculate a SHA digest of your text.",
+    "aliases": [
+      "checksum",
+      "sha-256",
+      "sha-384",
+      "sha-512"
+    ],
+    "tags": [
+      "developer"
+    ],
+    "input_schema": "Text and algorithm",
+    "output_schema": "Hexadecimal digest",
+    "engine_id": "security.digest",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "UTF-8 text only. No file or password storage.",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "design.contrast",
+    "display_name": "Color contrast",
+    "category": "Design",
+    "icon": "contrast",
+    "capability_definition": "Check text readability against a background.",
+    "aliases": [
+      "colour",
+      "wcag",
+      "accessibility"
+    ],
+    "tags": [
+      "design"
+    ],
+    "input_schema": "Two opaque hex colors",
+    "output_schema": "Ratio and AA / AAA thresholds",
+    "engine_id": "design.contrast",
+    "implementation_path": "src/engines.js",
+    "platforms": [
+      "browser"
+    ],
+    "connectivity": "offline",
+    "permissions": [
+      "explicit clipboard copy only"
+    ],
+    "resource_limits": {
+      "inputBytes": 262144,
+      "outputBytes": 2097152
+    },
+    "source_evidence": "Original implementation",
+    "license_review": "No external packages",
+    "acceptance_tests": "tests/engines.test.mjs",
+    "maturity": "engine_tested",
+    "limitations": "Solid sRGB colors only.",
+    "last_verified": "2026-12-16"
+  }
+]
